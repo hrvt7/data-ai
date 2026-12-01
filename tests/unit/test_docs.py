@@ -30,6 +30,8 @@ def adr_files() -> list[Path]:
         "README.md",
         "docs/architecture.md",
         "docs/phase-0-plan.md",
+        "docs/phase-0-review.md",
+        "docs/phase-1-plan.md",
         "docs/adr/README.md",
         "docs/adr/0000-template.md",
     ],
