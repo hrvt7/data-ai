@@ -15,3 +15,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0009](0009-pyyaml-for-lesson-files.md) | PyYAML a lecke- és haladásfájlokhoz | Javasolt – Ádám jóváhagyására vár |
 | [0010](0010-web-app-and-api.md) | Helyi webalkalmazás (Next.js) és vékony API (FastAPI) a Python-motor előtt | Elfogadva |
 | [0011](0011-workspace-and-processing-rules.md) | Munkaterület ügyfelenként és ideiglenes feldolgozási szabály | Elfogadva |
+| [0012](0012-frontend-vercel-demo-adapter.md) | Webes felület a `frontend/` mappában, Vercel, adatforrás-adapter | Javasolt |

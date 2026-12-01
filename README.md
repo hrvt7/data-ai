@@ -20,7 +20,9 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/simulator.md](docs/simulator.md) | Az Alpenkorn Foods szimulátor: futtatás, kimenet, paraméterek |
 | [docs/architecture.md](docs/architecture.md) | Rétegek, adatfolyam, adatmodell röviden |
 | [docs/data-model.md](docs/data-model.md) | Mezőszótár: minden tábla és mező jelentése |
-| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0009) |
+| [docs/workspace.md](docs/workspace.md) | Munkaterület és feldolgozási pipeline (feltöltés → minőség → core) |
+| [docs/frontend-architecture.md](docs/frontend-architecture.md) | Webes felület: oldalak, adatforrás-adapter, Vercel, API-integráció terve |
+| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0012) |
 
 ---
 
@@ -87,6 +89,16 @@ uv run cri powerbi-export data/generated/seed-42/clean   # Power BI-próba fájl
 ```
 
 ---
+
+## Webes felület (`frontend/`)
+
+Next.js alapú belső felület a Python-motor eredményeihez (áttekintés, vevők, termékek, elemzések, adatimport, adatminőség). Ma szintetikus demóadattal működik, amelyet a motor állít elő; a motor HTTP-API-ja még nincs összekötve.
+
+```bash
+cd frontend && npm install && npm run dev   # http://localhost:3000
+```
+
+Vercel: Root Directory = `frontend`. Részletek: [docs/frontend-architecture.md](docs/frontend-architecture.md).
 
 ## Függőségi csoportok
 
