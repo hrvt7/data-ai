@@ -61,6 +61,8 @@ class TemplateData:
 
     frames: dict[str, pd.DataFrame] = field(default_factory=dict)
     sources: dict[str, tuple[str, str]] = field(default_factory=dict)  # table -> (file, sha256)
+    #: Original row number of every frame row (1 = first data row), when known.
+    rows: dict[str, list[int]] = field(default_factory=dict)
 
     def row_counts(self) -> dict[str, int]:
         return {table: len(frame) for table, frame in self.frames.items()}

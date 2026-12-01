@@ -1,0 +1,5 @@
+Währung;Monat;Kurs;Kursquelle
+EUR;01.03.2026;1,000000;fixed: base currency
+EUR;01.04.2026;1,000000;fixed: base currency
+CHF;01.03.2026;1,040000;golden: fixed test rate
+CHF;01.04.2026;1,050000;golden: fixed test rate

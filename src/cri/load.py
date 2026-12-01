@@ -74,18 +74,26 @@ def insert_raw(
     file_sha256: str,
     ingested_at: datetime,
     first_row: int = 1,
+    source_rows: list[int] | None = None,
 ) -> int:
     """Append text rows to ``raw.<table>`` with lineage; returns the number of rows.
 
     ``text`` must have exactly the business columns of the raw table (any order).
-    ``source_row`` counts data rows from ``first_row`` (1 = first row after the header).
+    ``source_row`` counts data rows from ``first_row`` (1 = first row after the header),
+    unless ``source_rows`` gives the original row number of every row (mapped imports,
+    where blank rows of the client file were skipped).
     """
     expected = raw_columns()[table]
     if sorted(text.columns) != sorted(expected):
         raise ValueError(f"raw.{table}: columns {sorted(text.columns)} != {sorted(expected)}")
     raw = text[expected].copy()
     raw["source_file"] = source_file
-    raw["source_row"] = range(first_row, first_row + len(raw))
+    if source_rows is not None:
+        if len(source_rows) != len(raw):
+            raise ValueError(f"raw.{table}: {len(source_rows)} row numbers for {len(raw)} rows")
+        raw["source_row"] = list(source_rows)
+    else:
+        raw["source_row"] = range(first_row, first_row + len(raw))
     raw["file_sha256"] = file_sha256
     raw["ingested_at"] = ingested_at
     con.register("_raw_import", raw)

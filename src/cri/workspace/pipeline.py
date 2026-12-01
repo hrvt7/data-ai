@@ -28,7 +28,8 @@ from cri.quality.categories import CATEGORIES, category_of
 from cri.quality.rules import RULES
 from cri.schema.contracts import RAW_TABLES, validate_database
 from cri.simulator.dims import build_calendar
-from cri.workspace.catalog import Workspace, WorkspaceError
+from cri.workspace.catalog import MAPPING_FILE, Workspace, WorkspaceError
+from cri.workspace.mapping import apply_mapping
 from cri.workspace.template import TemplateError, read_template
 
 __all__ = ["DATABASE_NAME", "ProcessingError", "process_upload", "quality_findings"]
@@ -108,7 +109,20 @@ def process_upload(ws: Workspace, upload_id: str) -> dict:
                 "Az előző, félbemaradt próbálkozás adatbázisát újraépítem.",
             )
 
-        data = read_template(ws.upload_files(upload_id))
+        mapping_file = folder / MAPPING_FILE
+        if mapping_file.exists():
+            spec = json.loads(mapping_file.read_text("utf-8"))
+            data = apply_mapping(ws.upload_files(upload_id), spec)
+            ws.log(
+                upload_id,
+                "info",
+                "map",
+                "Ügyfélformátum átalakítva a mentett hozzárendeléssel: "
+                + ", ".join(f"{t} ← {e['source']}" for t, e in sorted(spec["tables"].items()))
+                + ".",
+            )
+        else:
+            data = read_template(ws.upload_files(upload_id))
         counts = data.row_counts()
         ws.log(
             upload_id,
@@ -132,6 +146,7 @@ def process_upload(ws: Workspace, upload_id: str) -> dict:
                     source_file=source_file,
                     file_sha256=sha,
                     ingested_at=now,
+                    source_rows=data.rows.get(table),
                 )
         con.execute("COMMIT")
         ws.log(upload_id, "info", "raw", "Nyers réteg betöltve, forrásmezőkkel.")

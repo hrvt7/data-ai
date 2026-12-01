@@ -28,6 +28,7 @@ from pathlib import Path
 import duckdb
 
 __all__ = [
+    "MAPPING_FILE",
     "MAX_FILE_BYTES",
     "UPLOAD_STATUSES",
     "Workspace",
@@ -36,6 +37,8 @@ __all__ = [
 ]
 
 MAX_FILE_BYTES = 200 * 1024 * 1024
+#: Confirmed client-format mapping, stored with an upload and per client (ADR 0013).
+MAPPING_FILE = "mapping.json"
 ALLOWED_SUFFIXES = (".csv", ".xlsx")
 UPLOAD_STATUSES = ("uploaded", "processing", "ready", "quality_failed", "failed")
 _SCHEMA = """
@@ -175,9 +178,17 @@ class Workspace:
     # ------------------------------------------------------------------ uploads
 
     def create_upload(
-        self, client_id: str, files: list[tuple[str, bytes]], label: str | None = None
+        self,
+        client_id: str,
+        files: list[tuple[str, bytes]],
+        label: str | None = None,
+        mapping: dict | None = None,
     ) -> dict:
-        """Store uploaded files unchanged and register the upload (status ``uploaded``)."""
+        """Store uploaded files unchanged and register the upload (status ``uploaded``).
+
+        With ``mapping`` (client format → template, ADR 0013) the mapping is stored next
+        to the files, used when processing, and saved as the client's mapping for reuse.
+        """
         self.get_client(client_id)
         if not files:
             raise WorkspaceError("Nincs feltöltött fájl.")
@@ -203,6 +214,10 @@ class Workspace:
             upload_id = self._next_id(con, "uploads", "upload_id", "up")
             folder = self.upload_dir(client_id, upload_id) / "files"
             folder.mkdir(parents=True)
+            if mapping is not None:
+                text = json.dumps(mapping, ensure_ascii=False, indent=1, sort_keys=True)
+                (folder.parent / MAPPING_FILE).write_text(text, "utf-8")
+                (self.root / "clients" / client_id / MAPPING_FILE).write_text(text, "utf-8")
             for name, (_, content) in zip(names, files, strict=True):
                 (folder / name).write_bytes(content)
                 con.execute(
@@ -216,6 +231,12 @@ class Workspace:
             )
         self.log(upload_id, "info", "upload", f"{len(files)} fájl feltöltve.")
         return self.get_upload(upload_id)
+
+    def client_mapping(self, client_id: str) -> dict | None:
+        """The client's last confirmed mapping, or None."""
+        self.get_client(client_id)
+        path = self.root / "clients" / client_id / MAPPING_FILE
+        return json.loads(path.read_text("utf-8")) if path.exists() else None
 
     def upload_dir(self, client_id: str, upload_id: str) -> Path:
         return self.root / "clients" / client_id / "uploads" / upload_id
