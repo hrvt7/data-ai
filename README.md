@@ -5,7 +5,16 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** Phase 0, T01 kész (repó és eszközlánc). Még nincs benne adatmodell, szimulátor és lecke – ezek a T02–T14 feladatokban jönnek, egyenként.
+> **Állapot:** Phase 0. T01 (repó és eszközlánc) kész, T02 (CLAUDE.md és döntési feljegyzések) átnézésre vár. Még nincs benne adatmodell, szimulátor és lecke – ezek a T03–T14 feladatokban jönnek, egyenként.
+
+## Dokumentáció
+
+| Dokumentum | Mire való |
+| --- | --- |
+| [CLAUDE.md](CLAUDE.md) | Szabályok a Claude Code számára: cél, architektúra, determinisztikus számítás, AI-korlátok, tesztelés, Learning Mode |
+| [docs/phase-0-plan.md](docs/phase-0-plan.md) | A Phase 0 feladatlistája (T01–T14) és állapota |
+| [docs/architecture.md](docs/architecture.md) | Rétegek, adatfolyam, adatmodell röviden |
+| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0007) |
 
 ---
 
@@ -97,7 +106,8 @@ data-ai/
 │  ├─ golden/            # kézzel számolt mini adatkészlet (T05)
 │  └─ generated/         # szimulátor kimenete – nincs gitben
 ├─ learning/lessons/     # leckék (T11–T12)
-├─ docs/adr/             # döntési feljegyzések (T02)
+├─ CLAUDE.md            # szabályok a Claude Code számára
+├─ docs/                # architecture.md, phase-0-plan.md, adr/
 └─ tests/                # unit, golden, property, simulator, lessons
 ```
 

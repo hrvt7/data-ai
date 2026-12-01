@@ -1,0 +1,13 @@
+# Döntési feljegyzések (ADR)
+
+Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adatkezelési szabályt érint. Új ADR a `0000-template.md` másolásával, a következő sorszámmal készül. Elfogadott ADR-t nem írunk át: ha a döntés változik, új ADR készül, és a régi állapota „Felváltva” lesz.
+
+| ADR | Cím | Állapot |
+| --- | --- | --- |
+| [0001](0001-duckdb-core-engine.md) | DuckDB a számítómotor, projektenként egy adatbázisfájl | Elfogadva |
+| [0002](0002-pandas-3.md) | pandas 3.x a Python-adatkezeléshez és a tanuláshoz | Elfogadva |
+| [0003](0003-parquet-to-power-bi.md) | Parquet-átadás a Power BI felé, üzleti logika nélkül a DAX-ban | Elfogadva, a T13 próbának kell igazolnia |
+| [0004](0004-no-ai-in-calculations.md) | Az AI nem számol: minden szám determinisztikus kódból jön | Elfogadva |
+| [0005](0005-uv-python-313.md) | uv és Python 3.13, rögzített függőségekkel | Elfogadva |
+| [0006](0006-lessons-markdown-source.md) | A leckék forrása Markdown, a notebook generált | Elfogadva |
+| [0007](0007-data-handling-rules.md) | Adatkezelési alapszabályok: listaár, nyers réteg, pénznem, jóváírás | Elfogadva |
