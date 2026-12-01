@@ -8,7 +8,7 @@ formats. A test makes sure no rule is left without a category.
 
 from __future__ import annotations
 
-__all__ = ["CATEGORIES", "category_of"]
+__all__ = ["CATEGORIES", "SEVERITY", "category_of"]
 
 # category id -> (Hungarian label, rule ids)
 CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -49,6 +49,20 @@ CATEGORIES: dict[str, tuple[str, tuple[str, ...]]] = {
         "Hibás formátum vagy kód",
         ("FMT_INT", "FMT_DECIMAL", "FMT_DATE", "FMT_BOOL", "FMT_CODE", "ENUM"),
     ),
+}
+# How badly a category damages the numbers if it went unnoticed (for sorting and
+# colour in the interface; every finding still stops core loading, ADR 0011):
+# high = amounts would be wrong or double-counted; medium = a record cannot be placed
+# correctly in time or is incomplete; low = a value cannot be read as typed.
+SEVERITY: dict[str, str] = {
+    "duplicate": "high",
+    "currency": "high",
+    "cost": "high",
+    "reference": "high",
+    "suspicious": "high",
+    "period": "medium",
+    "missing": "medium",
+    "format": "low",
 }
 _BY_RULE = {rule: cat for cat, (_, rules) in CATEGORIES.items() for rule in rules}
 
