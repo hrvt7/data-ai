@@ -39,3 +39,6 @@ Thumbs.db
 # Power BI (PBIP): helyi beállítások és gyorsítótár nem kerülnek gitbe
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
+
+# Phase 1: helyi munkaterület (ügyféladatok) – soha nem kerül gitbe
+/workspace/
