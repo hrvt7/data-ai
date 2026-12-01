@@ -21,7 +21,7 @@
 | T05 | Aranyadatkészlet | Elkészült, CI zöld – Fruzsina kézi ellenőrzésére vár |
 | T06 | Szimulátor: dimenziók | Kész, CI zöld – az ADR 0008 (numpy) Ádám jóváhagyására vár |
 | T07 | Szimulátor: sell-in és keresleti modell | Kész, CI zöld |
-| T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | – |
+| T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | Elkészült, CI zöld – Fruzsina szakmai átnézésére vár (paraméterek hihetősége) |
 | T09 | Szimulátor: szándékos adathibák | – |
 | T10 | Leckeellenőrző | – |
 | T11 | Notebook-generátor és L01 | – |
