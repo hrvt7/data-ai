@@ -2,7 +2,7 @@
 
 Az Alpenkorn Foods egy kitalált osztrák gabonapehely-gyártó. A szimulátor az ő kereskedelmi adataikat állítja elő, hogy a rendszer minden lépését valódi ügyféladat nélkül fejleszthessük és tesztelhessük. Az adat minden része kitalált: a láncnevek „Retailer A–E”, az EAN-kódok a GS1 belső használatú tartományából jönnek (`200…`), ezért egyik sem létező termék.
 
-Állapot: **T06–T08 kész** (dimenziók, számlasorok, akciók, jóváírások, számlán kívüli feltételek, sell-out, beépített igazságok). A szándékos adathibák (T09) még hiányoznak.
+Állapot: **T06–T09 kész** (dimenziók, számlasorok, akciók, jóváírások, számlán kívüli feltételek, sell-out, beépített igazságok, szándékos adathibák).
 
 ## Futtatás
 
@@ -14,8 +14,10 @@ from cri.simulator.config import SimulatorConfig
 from cri.simulator.output import write_run
 from cri.simulator.run import simulate
 config = SimulatorConfig(seed=42)
-run = simulate(config)
-print(write_run(run.tables, config, 'data/generated/seed-42', run.truths))
+run = simulate(config, defects=True)
+print(write_run(run.tables, config, 'data/generated/seed-42/clean', run.truths))
+print(write_run(run.dirty.frames, config, 'data/generated/seed-42/dirty',
+                load_core=False, defects=run.dirty.defects))
 "
 ```
 
@@ -29,6 +31,7 @@ A célmappának üresnek kell lennie, vagy nem létezhet; a szimulátor semmit n
 | `alpenkorn.duckdb` | `raw` séma: a CSV-k szövegként, forrásmezőkkel (`source_file`, `source_row`, `file_sha256`, `ingested_at`). `core` séma: típusos táblák. |
 | `parquet/<tábla>.parquet` | A `core` táblák Parquetben, a Power BI-nak és az elemzéshez. |
 | `truths.json` | A beépített igazságok: állítás, érték és az ellenőrző lekérdezés (T08). |
+| `defects.json` | Csak a piszkos másolatban: a beoltott hibák és a várt jelzések (T09). |
 | `manifest.json` | Seed, minden paraméter, kódverzió, sorszámok és minden fájl SHA-256 lenyomata. |
 
 A szimulátor saját adata eleve hibamentes, ezért a `core` sémába egyszerű típuskonverzióval kerül. A számlán kívüli feltételek EUR-értéke az időszak utolsó hónapjának árfolyamával készül. A számlasorok ezen felül megkapják a számlázás napján érvényes listaárat és a számlázási hónap rögzített árfolyamával számolt EUR-értékeket (ADR 0007/A és C); ha egy sorhoz nincs listaár vagy árfolyam, a betöltés hibát dob, sort nem hagy el csendben. a `core` megkötései így második ellenőrzésként működnek. Ügyféladat soha nem így kerül a `core`-ba, hanem dokumentált betöltési szabályokkal (Phase 1).
@@ -130,6 +133,23 @@ Minden állításnak van egy Pythonban számolt értéke és egy DuckDB-lekérde
 
 Az állítások szövege magyar, és minden szám benne a kódból jön.
 
+## Szándékos adathibák (T09)
+
+A `simulate(config, defects=True)` a tiszta futás mellé egy „piszkos” másolatot is készít. A tiszta adat ettől nem változik: a hibák véletlen húzásai a legvégén jönnek. A piszkos másolat ugyanazok a szöveges szállítási fájlok, hat beoltott hibafajtával. Csak a nyers rétegbe töltődik (`load_core=False`), mert hibás adat nem kerülhet a `core`-ba. Mellé kerül a `defects.json`: minden hibához pontosan megadja, melyik táblában, melyik forrássoron és melyik szabálynak kell jeleznie.
+
+| Hibafajta | Mi romlik el | Amit a minőségellenőrzésnek jeleznie kell |
+| --- | --- | --- |
+| Duplikált számlasor | egy számlasor kétszer szerepel az exportban (a másolat a fájl végén) | `DUP_FULL` mindkét soron |
+| Hiányzó COGS | egy termék második önköltség-időszaka 28 nappal később indul | `SI_NO_COGS` a termék minden, a résbe eső során |
+| Nem megfeleltethető láncos cikkszám | egy sell-out sor ismeretlen cikkszámot hordoz | `FK` azon a soron |
+| Hibás negatív mennyiség számlán | egy számlasor mennyisége és összegei előjelhibásak | `SI_INVOICE_NOT_POSITIVE` |
+| Hivatkozás nélküli jóváírás | egy jóváírásról hiányzik az eredeti számlasor | `SI_CREDIT_NO_REFERENCE` |
+| Hibás pénznem | egy EUR-os vevő számlasorán CHF áll | `SI_CURRENCY_MISMATCH` |
+
+Hibafajtánként 3 sor romlik el (`defects_per_type`); a duplikációnál ez 6 jelzés (eredeti és másolat). A hibás sorok egymástól függetlenek: soha nem jóváírt számlasor, nem a COGS-rés terméke, és mindegyiket csak egy hiba éri.
+
+**Eredmény:** a T04 minőségellenőrzés négy különböző seeddel is pontosan a `defects.json` jelzéseit adja: a találati arány 100%, a téves riasztás 0. A szabályos jóváírásokra nem jelez. Seed 42-vel ez 39 jelzés.
+
 ## Paraméterek
 
-Minden paraméter a `src/cri/simulator/config.py` `SimulatorConfig` osztályában van, a seeddel együtt. A termékkatalógus és a vevőlista rögzített bemenet. Véletlenszerű a bevezetési dátum, az ár eltérése, az áremelés mértéke, az önköltségarány, a költségnövekedés, a CHF-árfolyam, a választék, a kereslet, az akciós naptár, a jóváírások és a láncos cikkszámok. Minden véletlen érték egyetlen `numpy.random.Generator`-ból jön, rögzített sorrendben (ADR 0008).
+Minden paraméter a `src/cri/simulator/config.py` `SimulatorConfig` osztályában van, a seeddel együtt. A termékkatalógus és a vevőlista rögzített bemenet. Véletlenszerű a bevezetési dátum, az ár eltérése, az áremelés mértéke, az önköltségarány, a költségnövekedés, a CHF-árfolyam, a választék, a kereslet, az akciós naptár, a jóváírások, a láncos cikkszámok és a piszkos másolat hibáinak helye. Minden véletlen érték egyetlen `numpy.random.Generator`-ból jön, rögzített sorrendben (ADR 0008).

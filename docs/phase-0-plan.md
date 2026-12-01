@@ -22,7 +22,7 @@
 | T06 | Szimulátor: dimenziók | Kész, CI zöld – az ADR 0008 (numpy) Ádám jóváhagyására vár |
 | T07 | Szimulátor: sell-in és keresleti modell | Kész, CI zöld |
 | T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | Elkészült, CI zöld – Fruzsina szakmai átnézésére vár (paraméterek hihetősége) |
-| T09 | Szimulátor: szándékos adathibák | – |
+| T09 | Szimulátor: szándékos adathibák | Kész, CI zöld |
 | T10 | Leckeellenőrző | – |
 | T11 | Notebook-generátor és L01 | – |
 | T12 | L02 és L03 | – |
