@@ -16,7 +16,7 @@ import { EmptyState, LoadingState } from "@/components/ui/States";
 import { getDataSource } from "@/lib/api";
 import { eur, eurCompact, monthLabel, percent } from "@/lib/format";
 import { categoryLabel, t } from "@/lib/i18n";
-import type { Customer, CustomerTotals, LeakageTruth, Overview, OverviewFilters as Filters } from "@/types/cri";
+import type { Customer, CustomerTotals, Overview, PassThroughCustomer, OverviewFilters as Filters } from "@/types/cri";
 
 export function DashboardView({
   months,
@@ -24,14 +24,12 @@ export function DashboardView({
   categories,
   countries,
   leakage,
-  mode,
 }: {
   months: string[];
   customers: Customer[];
   categories: string[];
   countries: string[];
-  leakage: LeakageTruth[];
-  mode: "demo" | "api";
+  leakage: PassThroughCustomer[];
 }) {
   const [filters, setFilters] = useState<Filters>({});
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -64,7 +62,9 @@ export function DashboardView({
       sortValue: (r) => r.contribution_margin },
   ];
 
-  const filteredLeakage = leakage.filter((l) => !filters.customerId || l.customer_id === filters.customerId);
+  const filteredLeakage = leakage
+    .filter((l) => (l.leakage_eur > 0 || l.not_passed_through_count > 0) && (!filters.customerId || l.customer_id === filters.customerId))
+    .sort((a, b) => b.leakage_eur - a.leakage_eur);
   const period =
     overview && overview.months.length
       ? `${monthLabel(overview.months[0].month)} – ${monthLabel(overview.months.at(-1)!.month)}`
@@ -135,27 +135,26 @@ export function DashboardView({
                   }))}
               />
             </Section>
-            <Section title="Szivárgási jelek" description={mode === "demo"
-              ? "A szimulátorba beoltott, ismert szivárgások (truths.json), teljes időszak. Nem a motor felderítése — az még fejlesztés alatt."
-              : "Automatikus szivárgásfelderítés még nincs a motorban; a levonások az Elemzések / Bevételszivárgás modulban láthatók."}>
-              {mode === "api" ? (
-                <EmptyState title="Nincs még összekötve">A motor még nem keres szivárgást; helyettesítő számot nem mutatunk.</EmptyState>
-              ) : filteredLeakage.length === 0 ? (
-                <EmptyState title="Ennél a szűrésnél nincs igazolt szivárgás." />
+            <Section title="Szivárgási jelek" description="Késve vagy nem átvezetett listaár-emelés, a motor felderítése a számlákból (teljes időszak)."
+              actions={<Link href="/analysis/revenue-leakage" className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline">Részletek <ArrowUpRight size={13} /></Link>}>
+              {filteredLeakage.length === 0 ? (
+                <EmptyState title="Ennél a szűrésnél nincs árszivárgás." />
               ) : (
                 <ul className="flex flex-col">
                   {filteredLeakage.map((l) => (
-                    <li key={l.id} className="flex items-start justify-between gap-4 border-b border-line py-3">
+                    <li key={`${l.customer_id}-${l.increase_date}`} className="flex items-start justify-between gap-4 border-b border-line py-3">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Link href={`/customers/${l.customer_id}`} className="text-[13px] font-medium text-ink hover:text-accent">
                             {nameOf.get(l.customer_id)?.name ?? l.customer_id}
                           </Link>
-                          <Badge tone="negative">Késve átvezetett áremelés</Badge>
+                          <Badge tone="negative">{l.not_passed_through_count ? "Nem átvezetett áremelés" : "Késve átvezetett áremelés"}</Badge>
                         </div>
-                        <p className="mt-1 text-[12.5px] text-muted">{l.claim}</p>
+                        <p className="mt-1 text-[12.5px] text-muted">
+                          {l.delay_days !== null ? `${l.delay_days} nap késés, ${l.late_sku_count} termék, ${l.late_lines} számlasor` : `${l.not_passed_through_count} termék még régi áron`}
+                        </p>
                       </div>
-                      <span className="num shrink-0 text-[13px] text-negative">−{eur(l.value_eur)}</span>
+                      <span className="num shrink-0 text-[13px] text-negative">{l.leakage_eur > 0 ? `−${eur(l.leakage_eur)}` : "–"}</span>
                     </li>
                   ))}
                 </ul>

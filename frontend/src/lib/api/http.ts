@@ -91,7 +91,7 @@ export function httpSource(baseUrl: string): DataSource {
 
   return {
     kind: "api",
-    ...cubeMethods(load, async () => []),
+    ...cubeMethods(load),
     async meta(): Promise<DatasetMeta> {
       const [uploads, data, health] = await Promise.all([api.uploads(), loadFull(), api.health()]);
       const cur = await current();

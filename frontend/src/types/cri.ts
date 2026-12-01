@@ -175,6 +175,40 @@ export interface PromoEvaluation {
   by_customer: PromoSummary[];
 }
 
+/** One SKU × customer case of a list price increase (Python: `cri.metrics.leakage`). */
+export interface PassThroughFinding {
+  customer_id: string;
+  sku_id: string;
+  increase_date: string;
+  currency: string;
+  old_price: number;
+  new_price: number | null;
+  first_new_price_date: string | null;
+  delay_days: number | null;
+  late_lines: number;
+  late_units: number;
+  leakage_eur: number | null;
+  status: "late" | "not_passed_through" | "on_time";
+}
+
+/** Late pass-through per customer and increase date. */
+export interface PassThroughCustomer {
+  customer_id: string;
+  increase_date: string;
+  sku_count: number;
+  first_new_price_date: string | null;
+  delay_days: number | null;
+  late_sku_count: number;
+  not_passed_through_count: number;
+  late_lines: number;
+  leakage_eur: number;
+}
+
+export interface PassThrough {
+  findings: PassThroughFinding[];
+  by_customer: PassThroughCustomer[];
+}
+
 /** Analysis views of one processed upload (Python: `cri.views.dataset_view`). */
 export interface Dataset {
   period: Period | null;
@@ -186,6 +220,7 @@ export interface Dataset {
   waterfall_total: Totals | null;
   pvm: PvmBridge[];
   promo?: PromoEvaluation;
+  pass_through?: PassThrough;
 }
 
 export interface Client {

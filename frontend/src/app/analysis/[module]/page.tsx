@@ -6,13 +6,13 @@ import { ArrowLeft } from "lucide-react";
 import { ExportButton } from "@/components/analysis/ExportButton";
 import { Insight } from "@/components/analysis/Insight";
 import { NotConnected } from "@/components/analysis/NotConnected";
+import { PassThroughView } from "@/components/analysis/PassThroughView";
 import { PromoModule } from "@/components/analysis/PromoModule";
 import { PvmModule } from "@/components/analysis/PvmModule";
 import { ModuleStatusBadge } from "@/components/analysis/StatusBadge";
 import { WaterfallModule } from "@/components/analysis/WaterfallModule";
 import { CustomerTable } from "@/components/customers/CustomerTable";
 import { ProductTable } from "@/components/products/ProductTable";
-import { Badge } from "@/components/ui/Badge";
 import { NoData } from "@/components/ui/NoData";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
@@ -85,7 +85,9 @@ async function SkuProfitability() {
 
 async function RevenueLeakage() {
   const source = getDataSource();
-  const [customers, totals, leakage] = await Promise.all([source.customers(), source.customerTotals(), source.leakage()]);
+  const [customers, products, totals, leakage, passThrough] = await Promise.all([
+    source.customers(), source.products(), source.customerTotals(), source.leakage(), source.passThrough(),
+  ]);
   const name = new Map(customers.map((c) => [c.customer_id, c.name]));
   const rows = [...totals].sort((a, b) => (b.discount_rate ?? 0) - (a.discount_rate ?? 0));
   if (!rows.length) return <NoData />;
@@ -116,21 +118,9 @@ async function RevenueLeakage() {
           </table>
         </div>
       </Section>
-      {leakage.length > 0 && <Section title="Ismert szivárgások (szimulátor-igazság)"
-        description="A szimulátorba szándékosan beoltott, előre ismert szivárgások. Ellenőrzési mérce a jövőbeli felderítő algoritmushoz — nem a motor felderítése.">
-        <ul className="flex flex-col">
-          {leakage.map((l) => (
-            <li key={l.id} className="flex items-start justify-between gap-4 border-b border-line py-3">
-              <div>
-                <p className="flex items-center gap-2 text-[13px] font-medium text-ink">{name.get(l.customer_id)} <Badge tone="warning">truths.json</Badge></p>
-                <p className="mt-0.5 text-[12.5px] text-muted">{l.claim}</p>
-              </div>
-              <span className="num shrink-0 text-[13px] text-negative">−{eur(l.value_eur)}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>}
-      <Section title="Automatikus felderítés"><NotConnected module={moduleById("revenue-leakage")!} /></Section>
+      <PassThroughView data={passThrough} truths={leakage}
+        names={Object.fromEntries(customers.map((c) => [c.customer_id, c.name]))}
+        productNames={Object.fromEntries(products.map((p) => [p.sku_id, p.sku_name]))} />
     </>
   );
 }

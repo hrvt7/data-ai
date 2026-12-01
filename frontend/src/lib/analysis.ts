@@ -86,16 +86,18 @@ export const MODULES: AnalysisModule[] = [
   {
     id: "revenue-leakage",
     title: "Bevételszivárgás",
-    question: "Hol vész el bevétel szabálytalanul: késve átvezetett áremelés, megállapodáson túli kedvezmény?",
-    description: "A szivárgási lépcsők a motorból; automatikus szivárgásfelderítés még nincs.",
-    status: "partial",
-    engine: "Lépcsők: cri.metrics.waterfall · felderítő algoritmus: még nincs",
+    question: "Hol vész el bevétel szabálytalanul: késve vagy egyáltalán nem átvezetett áremelés, és mennyi a levonás vevőnként?",
+    description: "Késve átvezetett áremelés felderítése a számlákból, és a listaártól a nettó-nettóig tartó levonások vevőnként.",
+    status: "available",
+    engine: "cri.metrics.leakage.late_pass_through",
     method: [
-      "Elérhető: a listaártól a nettó-nettóig tartó levonások vevőnként (motor).",
-      "Elérhető: a szimulátorba beoltott, ismert szivárgások (truths.json) — ellenőrzési célra, nem felderítés.",
-      "Tervezett: szabályalapú felderítés (pl. áremelés átvezetésének késése vevőnként).",
+      "Áremelés: a dim_price_list új, magasabb ára egy terméknél, az érvényesség kezdőnapjával.",
+      "Régi ár: a vevő utolsó nem akciós számlaára az emelés előtt; első új árú számla: az első magasabb ár az emelés napjától.",
+      "Kiesés = Σ (a vevő saját új ára − számlázott ár) × mennyiség a közbeeső, még régi áras nem akciós sorokon, EUR-ra váltva a sor havi árfolyamával.",
+      "Ha a vevő az adat végéig sem kapta meg az új árat: „nem átvezetve”, kiesésösszeg nélkül (az új ár ismeretlen, nem becsüljük).",
+      "Akciós sorok és jóváírások kimaradnak. A levonások táblája az árlépcsőből jön.",
     ],
-    requires: ["Árlépcső", "dim_price_list érvényességi időszakai"],
+    requires: ["dim_price_list (legalább két árperiódus)", "fact_sell_in"],
   },
 ];
 

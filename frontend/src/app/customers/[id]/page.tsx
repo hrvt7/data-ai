@@ -62,8 +62,14 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
         />
         {leakage && (
           <div className="border-l-2 border-warning bg-warning-soft/50 px-4 py-3 text-[13px]">
-            <p className="font-medium text-ink">Késve átvezetett áremelés: −{eur(leakage.value_eur)}</p>
-            <p className="mt-0.5 text-ink-2">{leakage.claim}</p>
+            <p className="font-medium text-ink">
+              Késve átvezetett áremelés{leakage.leakage_eur > 0 ? `: −${eur(leakage.leakage_eur)}` : ""}
+            </p>
+            <p className="mt-0.5 text-ink-2">
+              A {leakage.increase_date}-i listaár-emelés {leakage.first_new_price_date ? `${leakage.delay_days} nap késéssel érkezett meg (első új árú számla: ${leakage.first_new_price_date}), ${leakage.late_sku_count} terméknél` : "még nem érkezett meg"}
+              {leakage.not_passed_through_count > 0 && `; ${leakage.not_passed_through_count} terméknél nincs átvezetve`}.{" "}
+              <Link href="/analysis/revenue-leakage" className="text-accent hover:underline">Részletek →</Link>
+            </p>
           </div>
         )}
         <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">

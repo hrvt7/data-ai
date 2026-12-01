@@ -15,6 +15,8 @@ import type {
   Overview,
   OverviewFilters,
   Product,
+  PassThrough,
+  PassThroughCustomer,
   PromoEvaluation,
   PvmBridge,
   QualityReport,
@@ -29,7 +31,8 @@ export interface CustomerDetail {
   months: Overview["months"];
   categories: Overview["categories"];
   rank: number;
-  leakage: LeakageTruth | null;
+  /** Engine-detected late pass-through of this customer (null if none). */
+  leakage: PassThroughCustomer | null;
 }
 
 export interface ProductDetail {
@@ -53,7 +56,10 @@ export interface DataSource {
   skuTotals(): Promise<SkuTotals[]>;
   customerDetail(customerId: string): Promise<CustomerDetail | null>;
   productDetail(skuId: string): Promise<ProductDetail | null>;
+  /** Simulator truths about planted leakage (demo only; empty with real data). */
   leakage(): Promise<LeakageTruth[]>;
+  /** Engine detection of late price pass-through. */
+  passThrough(): Promise<PassThrough>;
   /** Quality report of an upload (default: the newest processed one); null if none. */
   quality(uploadId?: string): Promise<QualityReport | null>;
   activity(): Promise<ActivityEvent[]>;

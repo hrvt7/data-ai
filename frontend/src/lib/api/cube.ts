@@ -2,7 +2,7 @@
  * Analysis methods over one dataset (cube of engine measures + engine totals).
  * Shared by the demo source and the API source, so both behave identically.
  */
-import type { CubeRow, Dataset, Overview, OverviewFilters, PromoEvaluation } from "@/types/cri";
+import type { CubeRow, Dataset, Overview, OverviewFilters, PassThrough, PromoEvaluation } from "@/types/cri";
 
 import { groupSum, sumMeasures, withRatios } from "./aggregate";
 import type { CustomerDetail, DataSource, ProductDetail } from "./source";
@@ -34,6 +34,8 @@ export function overviewOf(rows: CubeRow[]): Overview {
 
 export const EMPTY_PROMO: PromoEvaluation = { promotions: [], by_mechanic: [], by_customer: [] };
 
+export const EMPTY_PASS_THROUGH: PassThrough = { findings: [], by_customer: [] };
+
 export const EMPTY_DATASET: Dataset = {
   period: null,
   customers: [],
@@ -47,11 +49,11 @@ export const EMPTY_DATASET: Dataset = {
 
 type CubeMethods = Pick<
   DataSource,
-  "customers" | "products" | "months" | "overview" | "pvm" | "promotions" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
+  "customers" | "products" | "months" | "overview" | "pvm" | "promotions" | "passThrough" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
 >;
 
 /** Builds the analysis methods of a DataSource from a dataset loader. */
-export function cubeMethods(load: () => Promise<Dataset>, leakage: () => Promise<{ customer_id: string }[]>): CubeMethods {
+export function cubeMethods(load: () => Promise<Dataset>): CubeMethods {
   const countries = async () => new Map((await load()).customers.map((c) => [c.customer_id, c.country]));
   return {
     async customers() {
@@ -69,6 +71,9 @@ export function cubeMethods(load: () => Promise<Dataset>, leakage: () => Promise
     async pvm() {
       return (await load()).pvm ?? [];
     },
+    async passThrough() {
+      return (await load()).pass_through ?? EMPTY_PASS_THROUGH;
+    },
     async promotions() {
       return (await load()).promo ?? EMPTY_PROMO;
     },
@@ -85,14 +90,16 @@ export function cubeMethods(load: () => Promise<Dataset>, leakage: () => Promise
       if (!customer || !totals) return null;
       const ranked = [...data.customer_totals].sort((a, b) => b.contribution_eur - a.contribution_eur);
       const view = overviewOf(filterCube(data.cube, { customerId }));
-      const known = (await leakage()).find((l) => l.customer_id === customerId);
+      const known = (data.pass_through ?? EMPTY_PASS_THROUGH).by_customer
+        .filter((l) => l.customer_id === customerId && (l.leakage_eur > 0 || l.not_passed_through_count > 0))
+        .sort((a, b) => b.leakage_eur - a.leakage_eur)[0];
       return {
         customer,
         totals,
         months: view.months,
         categories: view.categories,
         rank: ranked.findIndex((c) => c.customer_id === customerId) + 1,
-        leakage: (known as CustomerDetail["leakage"]) ?? null,
+        leakage: known ?? null,
       };
     },
     async productDetail(skuId): Promise<ProductDetail | null> {

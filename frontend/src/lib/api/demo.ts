@@ -9,6 +9,7 @@ import customerTotalsJson from "@/data/demo/customer_totals.json";
 import customersJson from "@/data/demo/customers.json";
 import leakageJson from "@/data/demo/leakage.json";
 import metaJson from "@/data/demo/meta.json";
+import passThroughJson from "@/data/demo/pass_through.json";
 import productsJson from "@/data/demo/products.json";
 import pvmJson from "@/data/demo/pvm.json";
 import qualityJson from "@/data/demo/quality.json";
@@ -24,6 +25,7 @@ import type {
   DatasetMeta,
   LeakageTruth,
   Product,
+  PassThrough,
   PromoEvaluation,
   PvmBridge,
   QualityReport,
@@ -44,6 +46,7 @@ const dataset: Dataset = {
   sku_totals: skuTotalsJson as SkuTotals[],
   waterfall_total: waterfallTotalJson as Totals,
   pvm: pvmJson as PvmBridge[],
+  pass_through: passThroughJson as PassThrough,
 };
 const leakage = leakageJson as LeakageTruth[];
 const countryOf = new Map(dataset.customers.map((c) => [c.customer_id, c.country]));
@@ -58,7 +61,7 @@ export const demoIds = {
   products: dataset.products.map((p) => p.sku_id),
 };
 
-const cube = cubeMethods(async () => dataset, async () => leakage);
+const cube = cubeMethods(async () => dataset);
 
 export const demoSource: DataSource = {
   kind: "demo",
