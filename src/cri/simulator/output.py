@@ -7,6 +7,7 @@ A run directory looks like this::
     ├─ alpenkorn.duckdb        raw schema (text + lineage) and core schema (typed)
     ├─ parquet/<table>.parquet typed core tables, for Power BI and analysis
     ├─ truths.json             built-in truths with a checking query each (T08)
+    ├─ defects.json            dirty copy only: injected defects and expected findings (T09)
     └─ manifest.json           seed, parameters, code version, file hashes, row counts
 
 The raw layer is loaded exactly like an import (ADR 0007/B): text values with
@@ -207,10 +208,15 @@ def write_run(
     config: SimulatorConfig,
     out_dir: str | Path,
     truths: list[dict[str, object]] | None = None,
+    *,
+    load_core: bool = True,
+    defects: list[dict[str, object]] | None = None,
 ) -> Path:
     """Write delivery CSVs, the DuckDB database, Parquet files, ``truths.json`` (if
     given) and the manifest.
 
+    For the dirty copy (T09) use ``load_core=False``: only the delivery files and the
+    raw layer are written (defective data cannot enter core), plus ``defects.json``.
     ``out_dir`` must not exist or must be empty; nothing is overwritten. Returns the
     path of ``manifest.json``.
     """
@@ -218,7 +224,8 @@ def write_run(
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"Output directory is not empty, refusing to overwrite: {out}")
     (out / "delivery").mkdir(parents=True, exist_ok=True)
-    (out / "parquet").mkdir()
+    if load_core:
+        (out / "parquet").mkdir()
 
     files: dict[str, str] = {}
     con = db.create_database(out / DATABASE_NAME)
@@ -244,7 +251,7 @@ def write_run(
 
         # Core: calendar directly (it has no raw table), the rest by a plain cast.
         for table in ("dim_calendar", *RAW_TABLES):
-            if table not in tables:
+            if table not in tables or not load_core:
                 continue
             columns = _core_columns(con, table)
             if table == "fact_sell_in":
@@ -270,7 +277,7 @@ def write_run(
         con.execute("COMMIT")
 
         for table in ("dim_calendar", *RAW_TABLES):
-            if table not in tables:
+            if table not in tables or not load_core:
                 continue
             parquet_path = out / "parquet" / f"{table}.parquet"
             con.execute(
@@ -278,10 +285,11 @@ def write_run(
                 f"TO '{parquet_path.as_posix()}' (FORMAT parquet)"
             )
             files[f"parquet/{table}.parquet"] = _sha256(parquet_path)
+        layer = "core" if load_core else "raw"
         row_counts = {
-            table: con.execute(f"SELECT count(*) FROM core.{table}").fetchone()[0]
+            table: con.execute(f"SELECT count(*) FROM {layer}.{table}").fetchone()[0]
             for table in ("dim_calendar", *RAW_TABLES)
-            if table in tables
+            if table in tables and (load_core or table != "dim_calendar")
         }
     finally:
         con.close()
@@ -294,6 +302,15 @@ def write_run(
             "utf-8",
         )
         files["truths.json"] = _sha256(truths_path)
+
+    if defects is not None:
+        defects_path = out / "defects.json"
+        defects_path.write_text(
+            json.dumps({"seed": config.seed, "defects": defects}, indent=2, ensure_ascii=False)
+            + "\n",
+            "utf-8",
+        )
+        files["defects.json"] = _sha256(defects_path)
 
     manifest = {
         "generator": "cri.simulator",
