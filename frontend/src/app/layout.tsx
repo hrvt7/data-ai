@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="hu">
-      <body className="bg-canvas text-ink">
+      {/* Browser extensions (e.g. Kapture) add classes to <body>; that is not an app error. */}
+      <body className="bg-canvas text-ink" suppressHydrationWarning>
         <div className="flex min-h-dvh flex-col lg:flex-row">
           <Sidebar mode={engineConnection().configured ? "api" : "demo"} />
           <main className="min-w-0 flex-1 bg-paper">
