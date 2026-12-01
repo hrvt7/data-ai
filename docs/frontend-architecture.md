@@ -39,7 +39,7 @@ A demóadat frissítése: `uv run cri frontend-demo --out frontend/src/data/demo
 | CSV-fejléc ellenőrzése feltöltéskor | Formai előellenőrzés; a 31 szabályos validáció csak a motorban fut. |
 | „Megfigyelések” szöveg | Szabályalapú mondat a motor számaiból (pl. melyik levonás a legnagyobb); új számot nem állít elő, és nem AI. |
 
-Ami **nincs** a felületen: PVM, akcióértékelés, szivárgásfelderítés számítása – ezek „Nincs még összekötve” állapotban vannak, amíg a Python Metric Library el nem készíti őket.
+Ami **nincs** a felületen: akcióértékelés és szivárgásfelderítés számítása – ezek „Nincs még összekötve” állapotban vannak, amíg a Python Metric Library el nem készíti őket.
 
 ## Oldalak
 
@@ -48,7 +48,7 @@ Ami **nincs** a felületen: PVM, akcióértékelés, szivárgásfelderítés sz�
 | `/` | KPI-sáv, szűrők (időszak, vevő, kategória, piac), árbevétel- és fedezettrend, árlépcső, vevői profitabilitás, kategóriák, szivárgási jelek, eseménynapló | demó (motor) |
 | `/customers`, `/customers/[id]` | vevőlista, vevői árlépcső, havi trend, kategóriák, ismert szivárgás | demó (motor) |
 | `/products`, `/products/[sku]` | 48 SKU szűrhető táblája, árlépcső, termékadatok | demó (motor) |
-| `/analysis`, `/analysis/[modul]` | 6 modul: árlépcső, vevői és SKU-profitabilitás (elérhető), bevételszivárgás (részben), PVM és akcióértékelés (nincs összekötve) | demó / nincs |
+| `/analysis`, `/analysis/[modul]` | 6 modul: árlépcső, vevői és SKU-profitabilitás, PVM (elérhető), bevételszivárgás (részben), akcióértékelés (nincs összekötve) | demó / nincs |
 | `/import` | fájlválasztás (CSV/XLSX), méret- és fejlécellenőrzés, sablonfejléc letöltése, korábbi feldolgozások; motor módban feltöltés és feldolgozás | böngésző + demó / motor |
 | `/quality[?upload=]` | megállapítások kategóriánként, súlyossággal, forrássorral (demó: a hibás demó-feltöltés 39 hibája) | demó / motor |
 | `/reports` | riportkönyvtár, mi érhető el most | statikus |
@@ -91,7 +91,7 @@ Ezután az Adatimport oldalon: fájlok kiválasztása → ügyfél (vagy új üg
 ### Ami motor módban szándékosan üres
 
 - Szivárgási jelek és az ismert szivárgások listája: a motorban még nincs felderítés, ezért nem jelenik meg szám.
-- PVM és akcióértékelés: „Nincs még összekötve”.
+- Akcióértékelés: „Nincs még összekötve”.
 
 ### Miért nem a Vercelen fut a motor
 

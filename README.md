@@ -21,6 +21,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/architecture.md](docs/architecture.md) | Rétegek, adatfolyam, adatmodell röviden |
 | [docs/data-model.md](docs/data-model.md) | Mezőszótár: minden tábla és mező jelentése |
 | [docs/workspace.md](docs/workspace.md) | Munkaterület és feldolgozási pipeline (feltöltés → minőség → core) |
+| [docs/metrics.md](docs/metrics.md) | A Metric Library módszertana: árlépcső, PVM |
 | [docs/frontend-architecture.md](docs/frontend-architecture.md) | Webes felület: oldalak, adatforrás-adapter, Vercel, API-integráció terve |
 | [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0012) |
 
