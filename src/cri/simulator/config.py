@@ -18,9 +18,13 @@ import numpy as np
 
 __all__ = [
     "CATEGORIES",
+    "CATEGORY_DEMAND",
     "CUSTOMERS",
+    "CUSTOMER_TERMS",
+    "CategoryDemand",
     "CategorySpec",
     "CustomerSpec",
+    "CustomerTerms",
     "PackSpec",
     "SegmentSpec",
     "SimulatorConfig",
@@ -141,6 +145,59 @@ CUSTOMERS: tuple[CustomerSpec, ...] = (
 
 
 @dataclass(frozen=True)
+class CustomerTerms:
+    """Ordering pattern and commercial terms of one customer (T07).
+
+    - ``size``: demand scale relative to the largest customer.
+    - ``order_weekday``: 0 = Monday; a public holiday moves the order to the next day.
+    - ``assortment_share``: probability that a SKU is listed at this customer.
+    - ``price_discount_pct``: negotiated customer price = list price x (1 - this).
+    - ``on_invoice_discount_pct``: discount printed on the invoice, on regular lines.
+    - ``pass_through_delay_weeks``: a list price change takes effect this many weeks
+      later for this customer; until then the previous list price is invoiced.
+    """
+
+    customer_id: str
+    size: float
+    order_weekday: int
+    assortment_share: float
+    price_discount_pct: str
+    on_invoice_discount_pct: str
+    pass_through_delay_weeks: int
+
+
+CUSTOMER_TERMS: tuple[CustomerTerms, ...] = (
+    CustomerTerms("C01", 1.00, 0, 0.95, "0.00", "0.030", 0),
+    CustomerTerms("C02", 0.80, 1, 0.90, "0.00", "0.025", 4),
+    CustomerTerms("C03", 0.90, 0, 0.55, "0.04", "0.000", 8),
+    CustomerTerms("C04", 0.70, 2, 0.50, "0.03", "0.000", 6),
+    CustomerTerms("C05", 0.35, 3, 0.45, "0.00", "0.020", 0),
+    CustomerTerms("C06", 0.40, 1, 0.75, "0.05", "0.040", 2),
+    CustomerTerms("C07", 0.25, 2, 0.30, "0.00", "0.000", 0),
+    CustomerTerms("C08", 0.30, 3, 0.35, "0.02", "0.020", 3),
+)
+
+
+@dataclass(frozen=True)
+class CategoryDemand:
+    """Weekly demand drivers of a category (T07)."""
+
+    category: str
+    base_units_per_week: float  # mean units per SKU and week at the largest customer
+    season_amplitude: float  # 0.2 = +-20 % around the yearly mean
+    season_peak_week: int  # ISO week of the seasonal peak
+    case_size: int  # units per case; orders are whole cases
+
+
+CATEGORY_DEMAND: tuple[CategoryDemand, ...] = (
+    CategoryDemand("granola", 1200.0, 0.08, 2, 8),
+    CategoryDemand("muesli", 1000.0, 0.12, 3, 6),
+    CategoryDemand("cereal_bar", 1600.0, 0.10, 36, 12),
+    CategoryDemand("porridge", 900.0, 0.35, 3, 6),
+)
+
+
+@dataclass(frozen=True)
 class SimulatorConfig:
     """All parameters of one simulation run. Change a value, get a different world."""
 
@@ -177,6 +234,14 @@ class SimulatorConfig:
     chf_eur_start: float = 1.05
     chf_monthly_volatility: float = 0.01
     fx_rate_source: str = "synthetic: simulator monthly rate (not ECB)"
+    # Demand model (T07): mean units = base x customer size x pack factor x noise
+    #   x season x (effective list price / first list price) ** -price_elasticity
+    #   x (1 + promo_uplift_per_depth x promo depth).
+    pack_velocity: tuple[float, float, float] = (1.1, 1.0, 0.6)  # small, medium, large pack
+    demand_noise_sigma: float = 0.4  # log-normal spread of base demand between pairs
+    price_elasticity: float = 1.8
+    promo_uplift_per_depth: float = 5.0  # 20 % off -> twice the volume
+    first_invoice_number: int = 100001
     # Fixed "import time" written to the lineage columns, so output is reproducible.
     generated_at: datetime = datetime(2026, 11, 30, 6, 0, 0)
 

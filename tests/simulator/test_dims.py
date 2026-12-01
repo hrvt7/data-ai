@@ -266,8 +266,11 @@ def test_different_seed_gives_different_prices() -> None:
 
 def test_documented_row_counts_match_the_generator() -> None:
     """docs/simulator.md quotes row counts for seed 42; they must come from the code."""
+    from cri.simulator.run import simulate
+
     doc = (Path(__file__).resolve().parents[2] / "docs" / "simulator.md").read_text("utf-8")
     documented = dict(re.findall(r"^\| `(\w+)` \| (\d+) \|", doc, flags=re.MULTILINE))
-    assert set(documented) == set(DIMENSION_TABLES)
+    tables = simulate(CONFIG).tables
+    assert set(DIMENSION_TABLES) <= set(documented)
     for table, count in documented.items():
-        assert int(count) == len(DIMS[table]), table
+        assert int(count) == len(tables[table]), table

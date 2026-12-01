@@ -14,6 +14,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
+import numpy as np
 import pandas as pd
 
 from cri.simulator.config import CATEGORIES, CUSTOMERS, SimulatorConfig
@@ -131,9 +132,15 @@ def _periods(
     return result
 
 
-def generate_dimensions(config: SimulatorConfig) -> dict[str, pd.DataFrame]:
-    """Generate all dimension tables of one run, keyed by table name."""
-    rng = config.rng()
+def generate_dimensions(
+    config: SimulatorConfig, rng: np.random.Generator | None = None
+) -> dict[str, pd.DataFrame]:
+    """Generate all dimension tables of one run, keyed by table name.
+
+    ``rng`` is the run's single generator; when omitted, a fresh one is created from
+    the seed (the dimensions are always drawn first, so the result is the same).
+    """
+    rng = config.rng() if rng is None else rng
     specs = [
         (category, segment, pack)
         for category in CATEGORIES
