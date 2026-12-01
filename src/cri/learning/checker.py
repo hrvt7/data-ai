@@ -68,6 +68,9 @@ class CheckResult:
         head = "✅ Helyes!" if self.passed else "❌ Még nem jó."
         return "\n".join([f"{head} ({self.lesson_id})", *self.messages])
 
+    def __repr__(self) -> str:  # plain-text display in a notebook
+        return str(self)
+
     def _repr_markdown_(self) -> str:  # nicer output in JupyterLab
         return str(self).replace("\n", "  \n")
 

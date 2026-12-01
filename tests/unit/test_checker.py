@@ -296,6 +296,17 @@ def test_cli_learn_check_and_hint(
     assert main(["learn", "check", "L42", str(good)]) == 2
 
 
+def test_cli_learn_build(project: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    lesson = project / "learning" / "lessons" / "L00_teszt"
+    (lesson / "lesson.md").write_text(
+        "# L00\n\n## 3. Kód\n\n```sql\nSELECT 1\n```\n\n## 4. Gyakorlófeladat\n\nFeladat.\n",
+        "utf-8",
+    )
+    assert main(["learn", "build"]) == 0
+    assert (project / "learning" / "notebooks" / "L00_teszt.ipynb").is_file()
+    assert "jupyter lab" in capsys.readouterr().out
+
+
 def test_cli_generate_and_validate(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out = tmp_path / "generated"
     assert main(["generate", "--seed", "42", "--out", str(out), "--with-defects"]) == 0

@@ -1,4 +1,4 @@
-"""Command line: ``cri generate``, ``cri validate``, ``cri learn check``, ``cri learn hint``.
+"""Command line: ``cri generate``, ``cri validate`` and ``cri learn check|hint|build``.
 
 Built on argparse (CLAUDE.md: no click/typer). Messages are in Hungarian. Exit code
 is 0 on success, 1 when a check fails or the data has findings, 2 on wrong usage.
@@ -63,6 +63,15 @@ def _learn_check(args: argparse.Namespace) -> int:
     return 0 if result.passed else 1
 
 
+def _learn_build(args: argparse.Namespace) -> int:
+    from cri.learning.build_notebooks import build_all
+
+    for path in build_all():
+        print(f"Notebook: {path}")
+    print("Megnyitás: uv run --group learn jupyter lab")
+    return 0
+
+
 def _learn_hint(args: argparse.Namespace) -> int:
     from cri.learning.checker import hint
 
@@ -96,6 +105,8 @@ def _parser() -> argparse.ArgumentParser:
         "--no-progress", action="store_true", help="ne frissítse a progress.yaml-t"
     )
     learn_check.set_defaults(func=_learn_check)
+    learn_build = learn_commands.add_parser("build", help="notebookok generálása a leckékből")
+    learn_build.set_defaults(func=_learn_build)
     learn_hint = learn_commands.add_parser("hint", help="tipp kérése")
     learn_hint.add_argument("lesson", help="lecke azonosítója, pl. L01")
     learn_hint.add_argument("--level", type=int, default=1, help="1 = irány, 3 = részlet")
