@@ -1,7 +1,7 @@
 # Phase 1 – CRI webalkalmazás: audit és architektúraterv
 
-> Állapot: **tervezet, Ádám döntésére vár** (W01). Készült: 2026-12-01.
-> Kapcsolódó: ADR 0010 (webes felület és API), ADR 0011 (munkaterület és feldolgozási szabályok) – mindkettő „Javasolt”.
+> Állapot: **jóváhagyva** (Ádám, 2026-12-01): ADR 0010 és 0011 elfogadva; első elemzések: Price Waterfall és Customer Profitability vevő × hónap szinten; első körben a CRI-sablon a támogatott feltöltési formátum.
+> A `CLAUDE.md` frissítése (webes felület és API engedélyezése) Ádám feladata.
 > A `docs/phase-1-plan.md` korábbi tervezetét ez a terv váltja fel. Az ott leírt motorfeladatok (ingest, betöltés, `run_id`, árlépcső) beépülnek az alábbi sorrendbe.
 
 ## 1. Audit – mi van a repóban
@@ -42,9 +42,10 @@ cri motor (meglévő Python) – beolvasás → raw → Pandera-ellenőrzés →
    │
    ├─ workspace/catalog.duckdb              ügyfelek, feltöltések, feladatok, napló (metaadat)
    └─ workspace/clients/<ügyfél>/
-        ├─ uploads/<feltöltés>/<fájl>        az eredeti fájl, változatlanul
-        ├─ cri.duckdb                       raw, core, gold
-        └─ runs/<run_id>/                   minőségi jelentés, elemzési eredmény, manifest
+        └─ uploads/<feltöltés>/
+             ├─ <eredeti fájlok>             változatlanul
+             ├─ cri.duckdb                  raw, core, gold – ebből a feltöltésből
+             └─ quality.md, manifest.json   hibalista, futási adatok
 ```
 
 **Miért FastAPI, és nem a `cri` parancs meghívása?** A FastAPI-ból géppel ellenőrzött JSON-szerződés (OpenAPI) lesz, amelyből a TypeScript-típusok generálhatók. A háttérfeladatok állapota követhető, a tesztelés egyszerű (`TestClient`), és nem kell konzolkimenetet értelmezni. A réteg vékony: minden számítás a meglévő Python-motorban marad, a TypeScript nem számol.

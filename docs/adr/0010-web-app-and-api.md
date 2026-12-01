@@ -1,6 +1,6 @@
 # ADR 0010 – Helyi webalkalmazás (Next.js) és vékony API (FastAPI) a Python-motor előtt
 
-- **Állapot:** Javasolt – Ádám jóváhagyására vár
+- **Állapot:** Elfogadva (Ádám, 2026-12-01)
 - **Dátum:** 2026-12-01
 - **Döntéshozók:** Ádám (jóváhagyás), Claude Code (javaslat)
 

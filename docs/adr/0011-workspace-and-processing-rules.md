@@ -1,6 +1,6 @@
 # ADR 0011 – Munkaterület ügyfelenként és ideiglenes feldolgozási szabály
 
-- **Állapot:** Javasolt – Ádám jóváhagyására vár (a feldolgozási szabályt Fruzsinának is látnia kell)
+- **Állapot:** Elfogadva (Ádám, 2026-12-01); Fruzsinát tájékoztatni kell a feldolgozási szabályról
 - **Dátum:** 2026-12-01
 - **Döntéshozók:** Ádám, Fruzsina (jóváhagyás), Claude Code (javaslat)
 
@@ -10,7 +10,7 @@ A webalkalmazás (ADR 0010) valódi ügyfélfájlokat fogad. A `CLAUDE.md` 8. po
 
 ## Döntés
 
-- **Munkaterület:** a `workspace/` mappa (nincs gitben). Ügyfelenként `workspace/clients/<ügyfél>/`: az eredeti feltöltések változatlanul (`uploads/<feltöltés>/`), egy saját `cri.duckdb` (`raw`, `core`, `gold`) és a futások eredményei (`runs/<run_id>/`). A metaadatok (ügyfelek, feltöltések, feladatok, napló) a `workspace/catalog.duckdb` fájlban vannak. Két ügyfél adata soha nincs közös adatbázisban (ADR 0001).
+- **Munkaterület:** a `workspace/` mappa (nincs gitben). Ügyfelenként `workspace/clients/<ügyfél>/`, azon belül feltöltésenként `uploads/<feltöltés>/`: az eredeti fájlok változatlanul, és a feltöltésből épült saját `cri.duckdb` (`raw`, `core`, `gold`). Egy feltöltés egy teljes adatállomány, így minden feldolgozás önállóan visszakövethető és megismételhető. A metaadatok (ügyfelek, feltöltések, feladatok, napló) a `workspace/catalog.duckdb` fájlban vannak. Két ügyfél adata soha nincs közös adatbázisban (ADR 0001).
 - **Támogatott formátum az első körben:** a CRI-sablon – táblánként egy CSV a mi oszlopneveinkkel, vagy egy Excel-munkafüzet táblánkénti munkalapokkal. Más szerkezetű fájlt a rendszer érthető hibával utasít el; az oszlop-megfeleltetés későbbi feladat.
 - **Ideiglenes feldolgozási szabály:** minden feltöltés a `raw` rétegbe kerül, és minőségellenőrzés fut rajta. **Ha van minőségi hiba, az adat nem kerül a `core`-ba, és elemzés sem fut rajta**; a hibák soronként, okkal együtt megtekinthetők, és semmi nem törlődik. Ha nincs hiba, az adat a `core`-ba kerül, és az elkészült elemzések futtathatók. Minden lépés a feldolgozási naplóba kerül.
 - **Párhuzamosság:** ügyfelenként egyszerre egy feldolgozási feladat fut; olvasás csak csak-olvasható kapcsolattal történik.
