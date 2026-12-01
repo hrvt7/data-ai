@@ -1,13 +1,14 @@
 # CRI webes felület – architektúra
 
-> Állapot: Phase 1, első felület. Kapcsolódó döntés: [ADR 0012](adr/0012-frontend-vercel-demo-adapter.md) (részben felváltja az ADR 0010-et).
+> Állapot: Phase 1, W04 (API-bekötés kész). Kapcsolódó döntések: [ADR 0010](adr/0010-web-app-and-api.md), [ADR 0012](adr/0012-frontend-vercel-demo-adapter.md).
 
 ## Röviden
 
 - **Hol:** `frontend/` – Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Recharts, Lucide.
 - **Mit mutat:** a Python-motor kimenetét. A felület **nem számol üzleti mutatót**.
-- **Adat ma:** szintetikus Alpenkorn Foods demóadat, amelyet a valódi Python-pipeline állít elő. Minden oldal tetején „Szintetikus demóadat” sáv jelzi.
-- **Python-motor API:** még nincs. A felület ezt mindenhol kimondja („Nincs összekötve”).
+- **Két üzemmód:**
+  - **Demó** (alapértelmezés, Vercel): szintetikus Alpenkorn Foods adat, amelyet a valódi Python-pipeline állít elő. Minden oldal tetején „Szintetikus demóadat” sáv.
+  - **Motor** (`NEXT_PUBLIC_CRI_API_URL` beállítva, helyben): a felület a Python-motor HTTP-API-jából olvas; a feltöltés a böngészőből valóban feldolgozódik. A sáv a megjelenített feltöltést mutatja.
 
 ## Rétegek
 
@@ -18,6 +19,8 @@ simulator → workspace pipeline → quality       src/data/demo/*.json   (gener
           → metrics.waterfall                        │
           → frontend_demo.export_demo  ──JSON──►     ▼
                                                src/lib/api/demo.ts     DataSource "demo"
+cri.api (FastAPI) ◄──────── HTTP ──────────    src/lib/api/http.ts     DataSource "api" + engineClient
+                                               src/lib/api/cube.ts     közös elemző metódusok
                                                src/lib/api/index.ts    getDataSource()
                                                      │
                                                src/app/**/page.tsx     oldalak (szerverkomponens)
@@ -46,21 +49,53 @@ Ami **nincs** a felületen: PVM, akcióértékelés, szivárgásfelderítés sz�
 | `/customers`, `/customers/[id]` | vevőlista, vevői árlépcső, havi trend, kategóriák, ismert szivárgás | demó (motor) |
 | `/products`, `/products/[sku]` | 48 SKU szűrhető táblája, árlépcső, termékadatok | demó (motor) |
 | `/analysis`, `/analysis/[modul]` | 6 modul: árlépcső, vevői és SKU-profitabilitás (elérhető), bevételszivárgás (részben), PVM és akcióértékelés (nincs összekötve) | demó / nincs |
-| `/import` | fájlválasztás (CSV/XLSX), méret- és fejlécellenőrzés, sablonfejléc letöltése, korábbi feldolgozások; a feldolgozás gombja letiltva | böngésző + demó |
-| `/quality` | a hibás demó-feltöltés 39 megállapítása kategóriánként, súlyossággal, forrássorral | demó (motor) |
+| `/import` | fájlválasztás (CSV/XLSX), méret- és fejlécellenőrzés, sablonfejléc letöltése, korábbi feldolgozások; motor módban feltöltés és feldolgozás | böngésző + demó / motor |
+| `/quality[?upload=]` | megállapítások kategóriánként, súlyossággal, forrássorral (demó: a hibás demó-feltöltés 39 hibája) | demó / motor |
 | `/reports` | riportkönyvtár, mi érhető el most | statikus |
 | `/settings` | ügyfél, pénznem, nyelv, integrációk állapota | demó + környezeti változó |
 
-## Javasolt integráció a Python-motorral (nincs megvalósítva)
+## Motor üzemmód: a Python-API (W04)
 
-Mi létezik ma: a motor Python-függvényként (`cri.workspace.pipeline.process_upload`, `cri.metrics.waterfall`) és parancssorból (`cri`) érhető el. HTTP-felület nincs.
+Az API vékony réteg (`src/cri/api/`, FastAPI, `api` függőségi csoport): csak a meglévő motorfüggvényeket hívja, üzleti számítás nincs benne. A nézeteket a `cri.views` állítja elő – ugyanaz a kód, amely a demó-JSON-t is írja.
 
-Javaslat (új jóváhagyás után):
+| Végpont | Mit csinál |
+| --- | --- |
+| `GET /api/health` | él-e, motorverzió |
+| `GET /api/template` | a CRI-sablon táblái és oszlopai |
+| `GET/POST /api/clients` | ügyfelek listája, új ügyfél |
+| `POST /api/clients/{id}/uploads` | fájlok feltöltése változatlanul (multipart `files`, opcionális `label`) |
+| `GET /api/uploads[?client_id=]`, `GET /api/uploads/{id}` | feltöltések |
+| `POST /api/uploads/{id}/process` | a pipeline futtatása: beolvasás → nyers réteg → minőség → validált réteg (szinkron) |
+| `GET /api/uploads/{id}/events` | feldolgozási napló |
+| `GET /api/uploads/{id}/quality` | minőségi eredmény (megállapítások forrássorral) |
+| `GET /api/uploads/{id}/dataset` | árlépcső-kocka és profitabilitás; csak `ready` feltöltésre (különben 409, ADR 0011); egyszer számol, utána a feltöltés mappájából olvas |
+| `GET /api/current` | a legújabb hibátlanul feldolgozott feltöltés – ezt mutatják az elemzési oldalak |
 
-1. Vékony Python-API az ADR 0010 szerint (`src/cri/api/`, `api` függőségi csoport), amely csak a meglévő függvényeket hívja. Végpontok: `GET /clients`, `POST /clients/{id}/uploads` (multipart), `POST /uploads/{id}/process`, `GET /uploads/{id}` (állapot), `GET /uploads/{id}/quality`, `GET /uploads/{id}/waterfall?…`, `GET /uploads/{id}/customer-profitability`.
-2. Az API az ügyféladatok mellett fut (Ádám vagy Fruzsina gépén, vagy saját szerveren), **nem a Vercelen**.
-3. A felületen egy új fájl: `src/lib/api/http.ts`, amely ugyanazt a `DataSource` interfészt valósítja meg; a `getDataSource()` a `NEXT_PUBLIC_CRI_API_URL` megléte alapján választ. Komponenst nem kell cserélni.
-4. Ügyféladat esetén a Vercel-telepítést jelszóval/SSO-val kell védeni; ügyfél nem lép be (CLAUDE.md 1.).
+Hibák: ismeretlen azonosító 404, hibás kérés 400, magyar `detail` üzenettel. CORS: alapból `http://localhost:3000`; további cím a `CRI_ALLOWED_ORIGINS` (vesszővel elválasztva) változóval.
+
+### Helyi futtatás motorral
+
+```bash
+# 1. terminál – a repó gyökeréből
+uv sync --group api
+uv run --group api cri serve            # http://127.0.0.1:8000, munkaterület: ./workspace
+
+# 2. terminál
+cd frontend
+echo "NEXT_PUBLIC_CRI_API_URL=http://127.0.0.1:8000" > .env.local
+npm run dev                             # http://localhost:3000
+```
+
+Ezután az Adatimport oldalon: fájlok kiválasztása → ügyfél (vagy új ügyfél) → „Feltöltés és feldolgozás”. Hibátlan adatnál az Áttekintés azonnal a feltöltés eredményét mutatja; hibás adatnál a hibalista nyílik.
+
+### Ami motor módban szándékosan üres
+
+- Szivárgási jelek és az ismert szivárgások listája: a motorban még nincs felderítés, ezért nem jelenik meg szám.
+- PVM és akcióértékelés: „Nincs még összekötve”.
+
+### Miért nem a Vercelen fut a motor
+
+Az ügyféladat és a DuckDB-fájlok a motor mellett maradnak (Ádám vagy Fruzsina gépe, később saját szerver). A Vercel-telepítés a demót mutatja. Ha később a motor szerverre kerül, a Vercel-projektben a `NEXT_PUBLIC_CRI_API_URL` beállításával ugyanez a felület valódi adatot mutat; ehhez hitelesítés és HTTPS kell (külön döntés).
 
 ## Nyelv
 

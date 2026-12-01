@@ -92,10 +92,15 @@ uv run cri powerbi-export data/generated/seed-42/clean   # Power BI-próba fájl
 
 ## Webes felület (`frontend/`)
 
-Next.js alapú belső felület a Python-motor eredményeihez (áttekintés, vevők, termékek, elemzések, adatimport, adatminőség). Ma szintetikus demóadattal működik, amelyet a motor állít elő; a motor HTTP-API-ja még nincs összekötve.
+Next.js alapú belső felület a Python-motor eredményeihez (áttekintés, vevők, termékek, elemzések, adatimport, adatminőség). Alapból szintetikus demóadattal fut; helyben a motor API-jához kötve valódi feltöltést dolgoz fel.
 
 ```bash
-cd frontend && npm install && npm run dev   # http://localhost:3000
+cd frontend && npm install && npm run dev   # demó: http://localhost:3000
+
+# motorral (két terminál):
+uv run --group api cri serve                # http://127.0.0.1:8000
+echo "NEXT_PUBLIC_CRI_API_URL=http://127.0.0.1:8000" > frontend/.env.local
+cd frontend && npm run dev
 ```
 
 Vercel: Root Directory = `frontend`. Részletek: [docs/frontend-architecture.md](docs/frontend-architecture.md).
@@ -106,7 +111,8 @@ Vercel: Root Directory = `frontend`. Részletek: [docs/frontend-architecture.md]
 | --- | --- | --- |
 | `core` (fő függőségek) | duckdb, pandas, pandera, sqlglot, plotly, openpyxl, numpy (ADR 0008), pyyaml (ADR 0009) | mindenkinek |
 | `learn` | jupyterlab | a leckékhez (Fruzsina) |
-| `dev` | pytest, hypothesis, ruff | fejlesztéshez és a CI-hoz |
+| `dev` | pytest, hypothesis, ruff, httpx (API-tesztek) | fejlesztéshez és a CI-hoz |
+| `api` | fastapi, uvicorn, python-multipart (ADR 0010) | a motor HTTP-API-jához (`cri serve`) |
 
 A pontos verziókat az `uv.lock` rögzíti. Új csomag csak döntési feljegyzéssel (ADR, `docs/adr/`) kerülhet be.
 
