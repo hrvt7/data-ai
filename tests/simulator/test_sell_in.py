@@ -16,11 +16,12 @@ from cri import db
 from cri.schema.contracts import validate_database, validate_frames
 from cri.simulator.config import CATEGORY_DEMAND, CUSTOMER_TERMS, CUSTOMERS, SimulatorConfig
 from cri.simulator.output import DATABASE_NAME, to_raw_frames, write_run
-from cri.simulator.run import Simulation, simulate
+from cri.simulator.run import Simulation, no_promos, simulate
 
 CONFIG = SimulatorConfig()
-SIM = simulate(CONFIG)
-LINES = SIM.tables["fact_sell_in"]
+SIM = simulate(CONFIG, no_promos())
+ALL_LINES = SIM.tables["fact_sell_in"]
+LINES = ALL_LINES[ALL_LINES["document_type"] == "invoice"]  # credit notes: test_truths.py
 DEMAND = SIM.sell_in.demand
 TERMS = {t.customer_id: t for t in CUSTOMER_TERMS}
 CURRENCY = {c.customer_id: c.invoice_currency for c in CUSTOMERS}
@@ -69,12 +70,12 @@ PROMO_SIM = simulate(CONFIG, PROMOS)
 
 
 def test_line_count_is_in_the_planned_range() -> None:
-    assert 20_000 <= len(LINES) <= 30_000
+    assert 20_000 <= len(ALL_LINES) <= 30_000
 
 
 @pytest.mark.parametrize("seed", [0, 7])
 def test_other_seeds_also_give_20_to_30_thousand_lines(seed: int) -> None:
-    lines = simulate(SimulatorConfig(seed=seed)).tables["fact_sell_in"]
+    lines = simulate(SimulatorConfig(seed=seed), no_promos()).tables["fact_sell_in"]
     assert 20_000 <= len(lines) <= 30_000
 
 
@@ -102,7 +103,8 @@ def test_gross_is_quantity_times_invoice_price_on_every_line() -> None:
 
 
 def test_on_invoice_discount_follows_customer_terms() -> None:
-    for row in PROMO_SIM.tables["fact_sell_in"].itertuples(index=False):
+    lines = PROMO_SIM.tables["fact_sell_in"]
+    for row in lines[lines["document_type"] == "invoice"].itertuples(index=False):
         if row.promo_id is None:
             pct = Decimal(TERMS[row.customer_id].on_invoice_discount_pct)
             assert row.on_invoice_discount == cents(row.gross_amount * pct)
@@ -110,8 +112,7 @@ def test_on_invoice_discount_follows_customer_terms() -> None:
             assert row.on_invoice_discount == 0  # promo funding is in the price already
 
 
-def test_only_regular_invoices_and_positive_quantities() -> None:
-    assert set(LINES["document_type"]) == {"invoice"}
+def test_invoices_have_positive_quantities_and_come_first() -> None:
     assert LINES["reference_invoice_line_id"].isna().all()
     assert (LINES["quantity_units"] > 0).all()
     assert LINES["invoice_line_id"].tolist() == list(range(1, len(LINES) + 1))
@@ -145,7 +146,8 @@ def test_no_orders_on_public_holidays_weekends_or_outside_the_lifetime() -> None
 
 
 def test_lines_only_for_listed_skus() -> None:
-    listed = set(SIM.sell_in.assortment.itertuples(index=False, name=None))
+    pairs = SIM.sell_in.assortment[["customer_id", "sku_id"]]
+    listed = set(pairs.itertuples(index=False, name=None))
     assert set(zip(LINES["customer_id"], LINES["sku_id"], strict=True)) <= listed
 
 
@@ -198,7 +200,8 @@ def _lookups(key: int) -> tuple[dict, dict, dict]:
 @pytest.mark.parametrize("sim_name", ["no_promo", "with_promo"])
 def test_invoice_price_follows_the_rule_on_every_line(sim_name: str) -> None:
     sim, promos = (SIM, None) if sim_name == "no_promo" else (PROMO_SIM, PROMOS)
-    for row in sim.tables["fact_sell_in"].itertuples(index=False):
+    lines = sim.tables["fact_sell_in"]
+    for row in lines[lines["document_type"] == "invoice"].itertuples(index=False):
         assert row.invoice_unit_price == expected_price(row, sim, promos), row
 
 
@@ -353,7 +356,7 @@ def test_core_sell_in_is_enriched_with_list_price_and_eur_values(database: Path)
             """
             SELECT customer_id, count(*) FILTER (WHERE list_price_variance_eur > 0)
             FROM core.fact_sell_in
-            WHERE promo_id IS NULL AND currency = 'EUR'
+            WHERE promo_id IS NULL AND currency = 'EUR' AND document_type = 'invoice'
             GROUP BY customer_id
             """
         ).fetchall()
@@ -371,7 +374,7 @@ def test_chf_price_is_fixed_while_its_eur_value_moves_with_the_rate(database: Pa
             """
             SELECT count(DISTINCT invoice_unit_price), count(DISTINCT invoice_unit_price_eur)
             FROM core.fact_sell_in
-            WHERE currency = 'CHF' AND promo_id IS NULL
+            WHERE currency = 'CHF' AND promo_id IS NULL AND document_type = 'invoice'
                 AND invoice_date < DATE '2026-01-19'
             GROUP BY sku_id
             HAVING count(DISTINCT date_trunc('month', invoice_date)) > 3
@@ -384,7 +387,7 @@ def test_chf_price_is_fixed_while_its_eur_value_moves_with_the_rate(database: Pa
 
 
 def test_same_seed_gives_identical_sell_in() -> None:
-    pd.testing.assert_frame_equal(simulate(CONFIG).tables["fact_sell_in"], LINES)
+    pd.testing.assert_frame_equal(simulate(CONFIG, no_promos()).tables["fact_sell_in"], ALL_LINES)
 
 
 def test_documented_customer_terms_match_the_configuration() -> None:

@@ -21,13 +21,18 @@ __all__ = [
     "CATEGORY_DEMAND",
     "CUSTOMERS",
     "CUSTOMER_TERMS",
+    "PROMO_PROFILES",
+    "RETAIL_MARKUP",
+    "TRADE_TERMS",
     "CategoryDemand",
     "CategorySpec",
     "CustomerSpec",
     "CustomerTerms",
     "PackSpec",
+    "PromoProfile",
     "SegmentSpec",
     "SimulatorConfig",
+    "TradeTerms",
 ]
 
 
@@ -179,6 +184,59 @@ CUSTOMER_TERMS: tuple[CustomerTerms, ...] = (
 
 
 @dataclass(frozen=True)
+class PromoProfile:
+    """Promotion habits of a retailer (T08).
+
+    ``mechanics`` lists (mechanic, depth, weight); one is drawn per promotion.
+    """
+
+    customer_id: str
+    promos_per_sku_per_year: float
+    mechanics: tuple[tuple[str, str, float], ...]
+
+
+# Only retailers run promotions; wholesale and export customers do not.
+PROMO_PROFILES: tuple[PromoProfile, ...] = (
+    PromoProfile(
+        "C01", 3.0, (("pct_off", "0.20", 0.6), ("pct_off", "0.25", 0.2), ("display", "0.00", 0.2))
+    ),
+    PromoProfile("C02", 2.5, (("pct_off", "0.20", 0.7), ("display", "0.00", 0.3))),
+    PromoProfile("C03", 4.0, (("pct_off", "0.30", 0.6), ("pct_off", "0.35", 0.4))),
+    PromoProfile("C04", 4.5, (("pct_off", "0.35", 0.7), ("pct_off", "0.40", 0.3))),
+    PromoProfile("C05", 3.0, (("multibuy", "0.3333", 0.7), ("pct_off", "0.20", 0.3))),
+)
+
+
+@dataclass(frozen=True)
+class TradeTerms:
+    """Yearly off-invoice terms of a customer (T08), as a share of net invoice value,
+    plus a listing fee for every SKU newly listed during the period."""
+
+    customer_id: str
+    annual_bonus_pct: str
+    payment_discount_pct: str
+    marketing_support_pct: str
+    listing_fee: str  # in the customer's invoice currency
+
+
+# Retailer D buys the brand with a very rich terms package and the deepest promotions:
+# after COGS and terms it is the customer with negative contribution (a T08 truth).
+TRADE_TERMS: tuple[TradeTerms, ...] = (
+    TradeTerms("C01", "0.030", "0.020", "0.010", "2500.00"),
+    TradeTerms("C02", "0.035", "0.020", "0.010", "2000.00"),
+    TradeTerms("C03", "0.060", "0.030", "0.020", "3000.00"),
+    TradeTerms("C04", "0.200", "0.030", "0.120", "4000.00"),
+    TradeTerms("C05", "0.040", "0.020", "0.015", "1500.00"),
+    TradeTerms("C06", "0.020", "0.020", "0.000", "0.00"),
+    TradeTerms("C07", "0.000", "0.020", "0.000", "0.00"),
+    TradeTerms("C08", "0.020", "0.020", "0.000", "0.00"),
+)
+
+# Retail margin on top of the retailer's purchase price, before 10 % Austrian food VAT.
+RETAIL_MARKUP: dict[str, float] = {"grocery": 1.35, "discount": 1.25, "drugstore": 1.40}
+
+
+@dataclass(frozen=True)
 class CategoryDemand:
     """Weekly demand drivers of a category (T07)."""
 
@@ -225,8 +283,8 @@ class SimulatorConfig:
     price_increase_min: float = 0.03
     price_increase_max: float = 0.08
     # COGS: share of the first list price, and a yearly cost change.
-    cogs_ratio_min: float = 0.45
-    cogs_ratio_max: float = 0.62
+    cogs_ratio_min: float = 0.55
+    cogs_ratio_max: float = 0.68
     cogs_change_date: date = date(2026, 1, 1)
     cogs_inflation_min: float = 0.02
     cogs_inflation_max: float = 0.06
@@ -242,6 +300,14 @@ class SimulatorConfig:
     price_elasticity: float = 1.8
     promo_uplift_per_depth: float = 5.0  # 20 % off -> twice the volume
     first_invoice_number: int = 100001
+    # Promotions, credit notes, terms and sell-out (T08).
+    promo_min_gap_weeks: int = 6  # weeks between two promotions of the same SKU at a customer
+    display_uplift: float = 1.3  # a display without price cut still sells 30 % more
+    display_fee: str = "600.00"  # marketing support per display promotion, EUR
+    credit_note_rate: float = 0.01  # share of invoice lines with a return
+    credit_note_delay_days: tuple[int, int] = (7, 28)
+    first_credit_note_number: int = 900001
+    vat_rate: str = "0.10"
     # Fixed "import time" written to the lineage columns, so output is reproducible.
     generated_at: datetime = datetime(2026, 11, 30, 6, 0, 0)
 
