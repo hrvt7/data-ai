@@ -1,0 +1,117 @@
+"""Command line: ``cri generate``, ``cri validate``, ``cri learn check``, ``cri learn hint``.
+
+Built on argparse (CLAUDE.md: no click/typer). Messages are in Hungarian. Exit code
+is 0 on success, 1 when a check fails or the data has findings, 2 on wrong usage.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+__all__ = ["main"]
+
+
+def _generate(args: argparse.Namespace) -> int:
+    from cri.simulator.config import SimulatorConfig
+    from cri.simulator.output import write_run
+    from cri.simulator.run import simulate
+
+    config = SimulatorConfig(seed=args.seed)
+    run = simulate(config, defects=args.with_defects)
+    target = Path(args.out) / f"seed-{args.seed}"
+    manifest = write_run(run.tables, config, target / "clean", run.truths)
+    print(f"Tiszta adat: {manifest.parent}")
+    if run.dirty is not None:
+        dirty = write_run(
+            run.dirty.frames, config, target / "dirty", load_core=False, defects=run.dirty.defects
+        )
+        print(f"Piszkos másolat ({len(run.dirty.defects)} várt jelzés): {dirty.parent}")
+    return 0
+
+
+def _validate(args: argparse.Namespace) -> int:
+    from cri import db
+    from cri.schema.contracts import validate_database
+
+    path = Path(args.path)
+    database = path / "alpenkorn.duckdb" if path.is_dir() else path
+    if not database.is_file():
+        print(f"Nem találom az adatbázist: {database}", file=sys.stderr)
+        return 2
+    con = db.connect(database, read_only=True)
+    try:
+        report = validate_database(con)
+    finally:
+        con.close()
+    markdown = report.to_markdown()
+    if args.report:
+        Path(args.report).write_text(markdown, "utf-8")
+        print(f"Jelentés: {args.report} ({len(report.findings)} hiba)")
+    else:
+        print(markdown)
+    return 1 if report.has_findings else 0
+
+
+def _learn_check(args: argparse.Namespace) -> int:
+    from cri.learning.checker import check_file
+
+    result = check_file(args.lesson, Path(args.answer), record_progress=not args.no_progress)
+    print(result)
+    return 0 if result.passed else 1
+
+
+def _learn_hint(args: argparse.Namespace) -> int:
+    from cri.learning.checker import hint
+
+    print(hint(args.lesson, args.level))
+    return 0
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="cri", description="Commercial & Revenue Intelligence")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    generate = commands.add_parser("generate", help="Alpenkorn Foods adat generálása")
+    generate.add_argument("--seed", type=int, default=42, help="véletlenmag (alapérték: 42)")
+    generate.add_argument("--out", default="data/generated", help="célmappa")
+    generate.add_argument(
+        "--with-defects", action="store_true", help="piszkos másolat is, beoltott hibákkal"
+    )
+    generate.set_defaults(func=_generate)
+
+    validate = commands.add_parser("validate", help="adatminőség-ellenőrzés (nyers réteg)")
+    validate.add_argument("path", help="futási mappa vagy .duckdb fájl")
+    validate.add_argument("--report", help="a Markdown-jelentés fájlba írása")
+    validate.set_defaults(func=_validate)
+
+    learn = commands.add_parser("learn", help="Learning Mode")
+    learn_commands = learn.add_subparsers(dest="learn_command", required=True)
+    learn_check = learn_commands.add_parser("check", help="válasz ellenőrzése")
+    learn_check.add_argument("lesson", help="lecke azonosítója, pl. L01")
+    learn_check.add_argument("answer", help="a válasz SQL-fájlja")
+    learn_check.add_argument(
+        "--no-progress", action="store_true", help="ne frissítse a progress.yaml-t"
+    )
+    learn_check.set_defaults(func=_learn_check)
+    learn_hint = learn_commands.add_parser("hint", help="tipp kérése")
+    learn_hint.add_argument("lesson", help="lecke azonosítója, pl. L01")
+    learn_hint.add_argument("--level", type=int, default=1, help="1 = irány, 3 = részlet")
+    learn_hint.set_defaults(func=_learn_hint)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Entry point of the ``cri`` command."""
+    args = _parser().parse_args(argv)
+    try:
+        return int(args.func(args))
+    except FileNotFoundError as error:
+        print(f"Hiba: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())
