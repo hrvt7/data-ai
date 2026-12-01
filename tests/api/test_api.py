@@ -148,3 +148,34 @@ def test_cors_allows_the_frontend(api: TestClient) -> None:
     """The local Next.js origin may call the API from the browser."""
     response = api.get("/api/health", headers={"Origin": "http://localhost:3000"})
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_inspect_and_mapped_upload(api: TestClient, tmp_path: Path) -> None:
+    """Client-format files: inspect suggests a mapping; the confirmed mapping processes."""
+    import json
+
+    from workspace.test_mapping import CLIENT, confirmed_mapping, write_client_files
+
+    folder = write_client_files(tmp_path)
+    files = sorted(folder.iterdir())
+    payload = [("files", (p.name, p.read_bytes(), "application/octet-stream")) for p in files]
+    client = api.post("/api/clients", json={"name": "Arany GmbH"}).json()
+    seen = api.post("/api/inspect", params={"client_id": client["client_id"]}, files=payload).json()
+    assert seen["template"] is False
+    assert seen["suggestion"]["tables"]["fact_sell_in"]["source"] == CLIENT["fact_sell_in"][0]
+    assert any(c["name"] == "document_type" and c["codes"] for c in
+               seen["targets"]["fact_sell_in"]["columns"])  # fmt: skip
+    _, spec = confirmed_mapping(files)
+    bad = api.post(f"/api/clients/{client['client_id']}/uploads", files=payload,
+                   data={"mapping": json.dumps({"tables": {}})})  # fmt: skip
+    assert bad.status_code == 400
+    upload = api.post(f"/api/clients/{client['client_id']}/uploads", files=payload,
+                      data={"mapping": json.dumps(spec)}).json()  # fmt: skip
+    done = api.post(f"/api/uploads/{upload['upload_id']}/process").json()
+    assert done["status"] == "ready", done["message"]
+    assert api.get(f"/api/clients/{client['client_id']}/mapping").json()["mapping"] == spec
+    again = api.post(
+        "/api/inspect", params={"client_id": client["client_id"]}, files=payload
+    ).json()
+    assert again["from_saved"] is True
+    assert again["problems"] == []

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from pathlib import Path
 from typing import Annotated
 
@@ -14,6 +15,7 @@ from pydantic import BaseModel
 
 import cri
 from cri import db
+from cri.schema.contracts import RAW_TABLES
 from cri.views import (
     activity_view,
     dataset_view,
@@ -23,7 +25,15 @@ from cri.views import (
     upload_view,
 )
 from cri.workspace.catalog import Workspace, WorkspaceError, WorkspaceNotFoundError
+from cri.workspace.mapping import (
+    DATE_FORMATS,
+    inspect_files,
+    suggest_mapping,
+    target_schema,
+    validate_mapping,
+)
 from cri.workspace.pipeline import DATABASE_NAME, process_upload
+from cri.workspace.template import TemplateError
 
 __all__ = ["DEFAULT_ORIGINS", "create_app"]
 
@@ -85,6 +95,10 @@ def create_app(
     async def _not_found(_: Request, error: WorkspaceNotFoundError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(error)})
 
+    @app.exception_handler(TemplateError)
+    async def _template_error(_: Request, error: TemplateError) -> JSONResponse:
+        return JSONResponse(status_code=400, content={"detail": str(error)})
+
     @app.exception_handler(WorkspaceError)
     async def _bad_request(_: Request, error: WorkspaceError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": str(error)})
@@ -126,15 +140,75 @@ def create_app(
             ws.get_client(client_id)
         return [_upload_full(u) for u in ws.list_uploads(client_id)]
 
+    @app.post("/api/inspect")
+    async def inspect(
+        files: Annotated[list[UploadFile], File()], client_id: str | None = None
+    ) -> dict:
+        """Read client files without storing them: sources, suggested mapping, problems.
+
+        ``template`` is true when the files already follow the CRI template by name.
+        """
+        if client_id:
+            ws.get_client(client_id)
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for f in files:
+                name = Path(f.filename or "").name
+                if not name.lower().endswith((".csv", ".xlsx")):
+                    raise TemplateError(f"{name}: csak .csv és .xlsx fájl tölthető fel.")
+                path = Path(tmp) / name
+                path.write_bytes(await f.read())
+                paths.append(path)
+            sources = inspect_files(paths)
+        previous = ws.client_mapping(client_id) if client_id else None
+        suggestion = suggest_mapping(sources, previous)
+        template = all(
+            Path(p.name).stem in RAW_TABLES for p in paths if p.suffix.lower() == ".csv"
+        ) and all(s.source_id.split("#")[1] in RAW_TABLES for s in sources if "#" in s.source_id)
+        return {
+            "template": template,
+            "sources": [s.summary() for s in sources],
+            "suggestion": suggestion,
+            "from_saved": previous is not None,
+            "problems": validate_mapping(suggestion, sources),
+            "targets": target_schema(),
+            "date_formats": list(DATE_FORMATS),
+        }
+
+    @app.get("/api/clients/{client_id}/mapping")
+    def client_mapping(client_id: str) -> dict:
+        """The client's last confirmed mapping (or null)."""
+        return {"mapping": ws.client_mapping(client_id)}
+
     @app.post("/api/clients/{client_id}/uploads", status_code=201)
     async def create_upload(
         client_id: str,
         files: Annotated[list[UploadFile], File()],
         label: Annotated[str | None, Form()] = None,
+        mapping: Annotated[str | None, Form()] = None,
     ) -> dict:
-        """Store CRI template files unchanged (status ``uploaded``); processing is separate."""
+        """Store the files unchanged (status ``uploaded``); processing is separate.
+
+        ``mapping`` (JSON) is a confirmed client-format mapping (ADR 0013); it is checked
+        against the files before anything is stored.
+        """
         contents = [(f.filename or "", await f.read()) for f in files]
-        return _upload_full(ws.create_upload(client_id, contents, label=label))
+        spec = None
+        if mapping:
+            try:
+                spec = json.loads(mapping)
+            except json.JSONDecodeError as error:
+                raise HTTPException(400, "A hozzárendelés nem érvényes JSON.") from error
+            with tempfile.TemporaryDirectory() as tmp:
+                paths = []
+                for name, content in contents:
+                    path = Path(tmp) / Path(name).name
+                    path.write_bytes(content)
+                    paths.append(path)
+                problems = validate_mapping(spec, inspect_files(paths))
+            if problems:
+                raise HTTPException(400, "A hozzárendelés nem használható: " + " ".join(problems))
+        return _upload_full(ws.create_upload(client_id, contents, label=label, mapping=spec))
 
     @app.get("/api/uploads/{upload_id}")
     def get_upload(upload_id: str) -> dict:
