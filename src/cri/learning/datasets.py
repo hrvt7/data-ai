@@ -3,6 +3,9 @@
 - ``golden``: the hand-checked golden dataset (``data/golden``, T05), with the
   simulator calendar so that it loads into the core schema.
 - ``alpenkorn``: the full simulator run with the default configuration (seed 42).
+- ``golden_dirty``: the golden dataset, but its invoice lines come from the dirty ERP
+  export ``data/golden/erp_export_dirty.xlsx`` (duplicates, T12). Only the raw layer
+  is loaded: defective data never enters core.
 
 Each database is built once into a cache folder (``data/generated/lessons/``, not in
 git) under a name that includes a hash of its inputs, so a changed input gives a new
@@ -26,7 +29,8 @@ from cri.simulator.output import DATABASE_NAME, write_run
 
 __all__ = ["DATASETS", "connect_readonly", "dataset_path", "project_root"]
 
-DATASETS: tuple[str, ...] = ("golden", "alpenkorn")
+DATASETS: tuple[str, ...] = ("golden", "alpenkorn", "golden_dirty")
+DIRTY_EXPORT = "erp_export_dirty.xlsx"
 
 
 def project_root() -> Path:
@@ -43,7 +47,7 @@ def project_root() -> Path:
     )
 
 
-def _golden_tables(root: Path) -> tuple[dict[str, pd.DataFrame], str]:
+def _golden_tables(root: Path, dirty: bool = False) -> tuple[dict[str, pd.DataFrame], str]:
     golden = root / "data" / "golden"
     digest = hashlib.sha256()
     tables = {}
@@ -51,6 +55,12 @@ def _golden_tables(root: Path) -> tuple[dict[str, pd.DataFrame], str]:
         path = golden / f"{table}.csv"
         digest.update(path.read_bytes())
         tables[table] = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if dirty:
+        export = golden / DIRTY_EXPORT
+        digest.update(export.read_bytes())
+        tables["fact_sell_in"] = pd.read_excel(
+            export, sheet_name="fact_sell_in", dtype=str, keep_default_na=False
+        )
     tables["dim_calendar"] = generate_dimensions(SimulatorConfig())["dim_calendar"]
     return tables, digest.hexdigest()[:12]
 
@@ -61,8 +71,8 @@ def dataset_path(name: str, cache_dir: Path | None = None) -> Path:
         raise ValueError(f"Ismeretlen adatkészlet: {name}. Lehetséges: {', '.join(DATASETS)}")
     cache = cache_dir or project_root() / "data" / "generated" / "lessons"
     config = SimulatorConfig()
-    if name == "golden":
-        tables, digest = _golden_tables(project_root())
+    if name in ("golden", "golden_dirty"):
+        tables, digest = _golden_tables(project_root(), dirty=name == "golden_dirty")
     else:
         tables, digest = {}, hashlib.sha256(repr(config).encode()).hexdigest()[:12]
     folder = cache / f"{name}-{cri.__version__}-{digest}"
@@ -75,7 +85,7 @@ def dataset_path(name: str, cache_dir: Path | None = None) -> Path:
             run = simulate(config)
             tables, truths = run.tables, run.truths
         temporary = cache / f".{folder.name}.tmp-{os.getpid()}"
-        write_run(tables, config, temporary, truths)
+        write_run(tables, config, temporary, truths, load_core=name != "golden_dirty")
         temporary.rename(folder)  # the folder appears complete or not at all
     return database
 
