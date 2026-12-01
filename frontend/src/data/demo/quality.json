@@ -1,0 +1,587 @@
+{
+ "categories": [
+  {
+   "count": 0,
+   "id": "missing",
+   "label": "Hiányzó érték",
+   "rules": [
+    "REQUIRED"
+   ],
+   "severity": "medium"
+  },
+  {
+   "count": 6,
+   "id": "duplicate",
+   "label": "Duplikáció",
+   "rules": [
+    "DUP_FULL",
+    "DUP_KEY"
+   ],
+   "severity": "high"
+  },
+  {
+   "count": 3,
+   "id": "currency",
+   "label": "Pénznem és árfolyam",
+   "rules": [
+    "SI_CURRENCY_MISMATCH",
+    "SI_NO_FX_RATE",
+    "FX_MONTH",
+    "FX_EUR_NOT_ONE"
+   ],
+   "severity": "high"
+  },
+  {
+   "count": 21,
+   "id": "cost",
+   "label": "Hiányzó önköltség",
+   "rules": [
+    "SI_NO_COGS"
+   ],
+   "severity": "high"
+  },
+  {
+   "count": 6,
+   "id": "reference",
+   "label": "Hivatkozás és jóváírás",
+   "rules": [
+    "FK",
+    "SI_CREDIT_NO_REFERENCE",
+    "SI_CREDIT_BAD_REFERENCE",
+    "SI_CREDIT_EXCEEDS_ORIGINAL",
+    "SI_INVOICE_WITH_REFERENCE",
+    "OI_SKU_REQUIRED"
+   ],
+   "severity": "high"
+  },
+  {
+   "count": 3,
+   "id": "suspicious",
+   "label": "Gyanús érték vagy összeg",
+   "rules": [
+    "SI_GROSS",
+    "SI_NET",
+    "SI_DISCOUNT",
+    "SI_INVOICE_NOT_POSITIVE",
+    "SI_CREDIT_NOT_NEGATIVE",
+    "SI_NO_LIST_PRICE",
+    "POSITIVE",
+    "NON_NEGATIVE",
+    "PROMO_DEPTH"
+   ],
+   "severity": "high"
+  },
+  {
+   "count": 0,
+   "id": "period",
+   "label": "Érvényességi időszak",
+   "rules": [
+    "PERIOD_ORDER",
+    "PERIOD_OVERLAP"
+   ],
+   "severity": "medium"
+  },
+  {
+   "count": 0,
+   "id": "format",
+   "label": "Hibás formátum vagy kód",
+   "rules": [
+    "FMT_INT",
+    "FMT_DECIMAL",
+    "FMT_DATE",
+    "FMT_BOOL",
+    "FMT_CODE",
+    "ENUM"
+   ],
+   "severity": "low"
+  }
+ ],
+ "finding_count": 39,
+ "findings": [
+  {
+   "category": "duplicate",
+   "category_label": "Duplikáció",
+   "column": null,
+   "reason": "Teljesen azonos sor többször szerepel.",
+   "rule_id": "DUP_FULL",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 332,
+   "table": "fact_sell_in",
+   "value": null
+  },
+  {
+   "category": "suspicious",
+   "category_label": "Gyanús érték vagy összeg",
+   "column": "quantity_units",
+   "reason": "Számlán (invoice) a mennyiségnek pozitívnak kell lennie.",
+   "rule_id": "SI_INVOICE_NOT_POSITIVE",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 805,
+   "table": "fact_sell_in",
+   "value": "-1104"
+  },
+  {
+   "category": "currency",
+   "category_label": "Pénznem és árfolyam",
+   "column": "currency",
+   "reason": "A számla pénzneme eltér a vevő számlázási pénznemétől.",
+   "rule_id": "SI_CURRENCY_MISMATCH",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 1921,
+   "table": "fact_sell_in",
+   "value": "CHF"
+  },
+  {
+   "category": "duplicate",
+   "category_label": "Duplikáció",
+   "column": null,
+   "reason": "Teljesen azonos sor többször szerepel.",
+   "rule_id": "DUP_FULL",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 7637,
+   "table": "fact_sell_in",
+   "value": null
+  },
+  {
+   "category": "suspicious",
+   "category_label": "Gyanús érték vagy összeg",
+   "column": "quantity_units",
+   "reason": "Számlán (invoice) a mennyiségnek pozitívnak kell lennie.",
+   "rule_id": "SI_INVOICE_NOT_POSITIVE",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 8295,
+   "table": "fact_sell_in",
+   "value": "-828"
+  },
+  {
+   "category": "currency",
+   "category_label": "Pénznem és árfolyam",
+   "column": "currency",
+   "reason": "A számla pénzneme eltér a vevő számlázási pénznemétől.",
+   "rule_id": "SI_CURRENCY_MISMATCH",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 10304,
+   "table": "fact_sell_in",
+   "value": "CHF"
+  },
+  {
+   "category": "duplicate",
+   "category_label": "Duplikáció",
+   "column": null,
+   "reason": "Teljesen azonos sor többször szerepel.",
+   "rule_id": "DUP_FULL",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 11349,
+   "table": "fact_sell_in",
+   "value": null
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 11811,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 11843,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 11878,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 11912,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 11944,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12028,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12060,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12095,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12129,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12198,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12245,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12277,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12312,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12346,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12415,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12462,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12494,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12529,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12563,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 12632,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "suspicious",
+   "category_label": "Gyanús érték vagy összeg",
+   "column": "quantity_units",
+   "reason": "Számlán (invoice) a mennyiségnek pozitívnak kell lennie.",
+   "rule_id": "SI_INVOICE_NOT_POSITIVE",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 16653,
+   "table": "fact_sell_in",
+   "value": "-2040"
+  },
+  {
+   "category": "currency",
+   "category_label": "Pénznem és árfolyam",
+   "column": "currency",
+   "reason": "A számla pénzneme eltér a vevő számlázási pénznemétől.",
+   "rule_id": "SI_CURRENCY_MISMATCH",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 17239,
+   "table": "fact_sell_in",
+   "value": "CHF"
+  },
+  {
+   "category": "reference",
+   "category_label": "Hivatkozás és jóváírás",
+   "column": "reference_invoice_line_id",
+   "reason": "A jóváírás nem hivatkozik eredeti számlasorra.",
+   "rule_id": "SI_CREDIT_NO_REFERENCE",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 21818,
+   "table": "fact_sell_in",
+   "value": ""
+  },
+  {
+   "category": "reference",
+   "category_label": "Hivatkozás és jóváírás",
+   "column": "reference_invoice_line_id",
+   "reason": "A jóváírás nem hivatkozik eredeti számlasorra.",
+   "rule_id": "SI_CREDIT_NO_REFERENCE",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 21837,
+   "table": "fact_sell_in",
+   "value": ""
+  },
+  {
+   "category": "cost",
+   "category_label": "Hiányzó önköltség",
+   "column": "sku_id",
+   "reason": "Nincs érvényes önköltség a termékre a számla napján.",
+   "rule_id": "SI_NO_COGS",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 21892,
+   "table": "fact_sell_in",
+   "value": "SKU026"
+  },
+  {
+   "category": "reference",
+   "category_label": "Hivatkozás és jóváírás",
+   "column": "reference_invoice_line_id",
+   "reason": "A jóváírás nem hivatkozik eredeti számlasorra.",
+   "rule_id": "SI_CREDIT_NO_REFERENCE",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 21905,
+   "table": "fact_sell_in",
+   "value": ""
+  },
+  {
+   "category": "duplicate",
+   "category_label": "Duplikáció",
+   "column": null,
+   "reason": "Teljesen azonos sor többször szerepel.",
+   "rule_id": "DUP_FULL",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 21994,
+   "table": "fact_sell_in",
+   "value": null
+  },
+  {
+   "category": "duplicate",
+   "category_label": "Duplikáció",
+   "column": null,
+   "reason": "Teljesen azonos sor többször szerepel.",
+   "rule_id": "DUP_FULL",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 21995,
+   "table": "fact_sell_in",
+   "value": null
+  },
+  {
+   "category": "duplicate",
+   "category_label": "Duplikáció",
+   "column": null,
+   "reason": "Teljesen azonos sor többször szerepel.",
+   "rule_id": "DUP_FULL",
+   "severity": "high",
+   "source_file": "fact_sell_in.csv",
+   "source_row": 21996,
+   "table": "fact_sell_in",
+   "value": null
+  },
+  {
+   "category": "reference",
+   "category_label": "Hivatkozás és jóváírás",
+   "column": "retailer_sku_code",
+   "reason": "Nem létező tételre hivatkozik.",
+   "rule_id": "FK",
+   "severity": "high",
+   "source_file": "fact_sell_out.csv",
+   "source_row": 9811,
+   "table": "fact_sell_out",
+   "value": "C354358"
+  },
+  {
+   "category": "reference",
+   "category_label": "Hivatkozás és jóváírás",
+   "column": "retailer_sku_code",
+   "reason": "Nem létező tételre hivatkozik.",
+   "rule_id": "FK",
+   "severity": "high",
+   "source_file": "fact_sell_out.csv",
+   "source_row": 14517,
+   "table": "fact_sell_out",
+   "value": "E220127"
+  },
+  {
+   "category": "reference",
+   "category_label": "Hivatkozás és jóváírás",
+   "column": "retailer_sku_code",
+   "reason": "Nem létező tételre hivatkozik.",
+   "rule_id": "FK",
+   "severity": "high",
+   "source_file": "fact_sell_out.csv",
+   "source_row": 14688,
+   "table": "fact_sell_out",
+   "value": "E979419"
+  }
+ ],
+ "invalid_rows": 39,
+ "row_counts": {
+  "dim_customer": 8,
+  "dim_fx_rate": 48,
+  "dim_price_list": 96,
+  "dim_product": 48,
+  "fact_cogs": 96,
+  "fact_off_invoice": 171,
+  "fact_promo": 1000,
+  "fact_sell_in": 21996,
+  "fact_sell_out": 15747,
+  "map_retailer_sku": 157
+ },
+ "status": "quality_failed",
+ "total_rows": 39367,
+ "upload_id": "up-00002",
+ "valid_rows": 39328
+}

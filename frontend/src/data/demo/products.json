@@ -1,0 +1,434 @@
+[
+ {
+  "category": "granola",
+  "pack_size_g": 350,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "classic",
+  "sku_id": "SKU001",
+  "sku_name": "Granola Classic 350g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 500,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "classic",
+  "sku_id": "SKU002",
+  "sku_name": "Granola Classic 500g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 750,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "classic",
+  "sku_id": "SKU003",
+  "sku_name": "Granola Classic 750g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 350,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "nut",
+  "sku_id": "SKU004",
+  "sku_name": "Granola Nut 350g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 500,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "nut",
+  "sku_id": "SKU005",
+  "sku_name": "Granola Nut 500g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 750,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "nut",
+  "sku_id": "SKU006",
+  "sku_name": "Granola Nut 750g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 350,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "chocolate",
+  "sku_id": "SKU007",
+  "sku_name": "Granola Chocolate 350g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 500,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "chocolate",
+  "sku_id": "SKU008",
+  "sku_name": "Granola Chocolate 500g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 750,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "chocolate",
+  "sku_id": "SKU009",
+  "sku_name": "Granola Chocolate 750g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 350,
+  "pack_type": "bag",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU010",
+  "sku_name": "Granola Protein 350g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 500,
+  "pack_type": "bag",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU011",
+  "sku_name": "Granola Protein 500g"
+ },
+ {
+  "category": "granola",
+  "pack_size_g": 750,
+  "pack_type": "bag",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU012",
+  "sku_name": "Granola Protein 750g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "value",
+  "segment": "classic",
+  "sku_id": "SKU013",
+  "sku_name": "Muesli Classic 500g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 750,
+  "pack_type": "box",
+  "price_tier": "value",
+  "segment": "classic",
+  "sku_id": "SKU014",
+  "sku_name": "Muesli Classic 750g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 1000,
+  "pack_type": "bag",
+  "price_tier": "value",
+  "segment": "classic",
+  "sku_id": "SKU015",
+  "sku_name": "Muesli Classic 1kg"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU016",
+  "sku_name": "Muesli Fruit 500g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 750,
+  "pack_type": "box",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU017",
+  "sku_name": "Muesli Fruit 750g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 1000,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU018",
+  "sku_name": "Muesli Fruit 1kg"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "core",
+  "segment": "crunchy",
+  "sku_id": "SKU019",
+  "sku_name": "Muesli Crunchy 500g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 750,
+  "pack_type": "box",
+  "price_tier": "core",
+  "segment": "crunchy",
+  "sku_id": "SKU020",
+  "sku_name": "Muesli Crunchy 750g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 1000,
+  "pack_type": "bag",
+  "price_tier": "core",
+  "segment": "crunchy",
+  "sku_id": "SKU021",
+  "sku_name": "Muesli Crunchy 1kg"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "premium",
+  "segment": "organic",
+  "sku_id": "SKU022",
+  "sku_name": "Muesli Organic 500g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 750,
+  "pack_type": "box",
+  "price_tier": "premium",
+  "segment": "organic",
+  "sku_id": "SKU023",
+  "sku_name": "Muesli Organic 750g"
+ },
+ {
+  "category": "muesli",
+  "pack_size_g": 1000,
+  "pack_type": "bag",
+  "price_tier": "premium",
+  "segment": "organic",
+  "sku_id": "SKU024",
+  "sku_name": "Muesli Organic 1kg"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 40,
+  "pack_type": "single",
+  "price_tier": "value",
+  "segment": "oat",
+  "sku_id": "SKU025",
+  "sku_name": "Oat Bar Oat 40g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 150,
+  "pack_type": "multipack",
+  "price_tier": "value",
+  "segment": "oat",
+  "sku_id": "SKU026",
+  "sku_name": "Oat Bar Oat 6x25g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 300,
+  "pack_type": "multipack",
+  "price_tier": "value",
+  "segment": "oat",
+  "sku_id": "SKU027",
+  "sku_name": "Oat Bar Oat 12x25g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 40,
+  "pack_type": "single",
+  "price_tier": "core",
+  "segment": "nut",
+  "sku_id": "SKU028",
+  "sku_name": "Oat Bar Nut 40g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 150,
+  "pack_type": "multipack",
+  "price_tier": "core",
+  "segment": "nut",
+  "sku_id": "SKU029",
+  "sku_name": "Oat Bar Nut 6x25g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 300,
+  "pack_type": "multipack",
+  "price_tier": "core",
+  "segment": "nut",
+  "sku_id": "SKU030",
+  "sku_name": "Oat Bar Nut 12x25g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 40,
+  "pack_type": "single",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU031",
+  "sku_name": "Oat Bar Fruit 40g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 150,
+  "pack_type": "multipack",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU032",
+  "sku_name": "Oat Bar Fruit 6x25g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 300,
+  "pack_type": "multipack",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU033",
+  "sku_name": "Oat Bar Fruit 12x25g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 40,
+  "pack_type": "single",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU034",
+  "sku_name": "Oat Bar Protein 40g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 150,
+  "pack_type": "multipack",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU035",
+  "sku_name": "Oat Bar Protein 6x25g"
+ },
+ {
+  "category": "cereal_bar",
+  "pack_size_g": 300,
+  "pack_type": "multipack",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU036",
+  "sku_name": "Oat Bar Protein 12x25g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 65,
+  "pack_type": "cup",
+  "price_tier": "value",
+  "segment": "plain",
+  "sku_id": "SKU037",
+  "sku_name": "Porridge Plain 65g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 400,
+  "pack_type": "multipack",
+  "price_tier": "value",
+  "segment": "plain",
+  "sku_id": "SKU038",
+  "sku_name": "Porridge Plain 8x50g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "value",
+  "segment": "plain",
+  "sku_id": "SKU039",
+  "sku_name": "Porridge Plain 500g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 65,
+  "pack_type": "cup",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU040",
+  "sku_name": "Porridge Fruit 65g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 400,
+  "pack_type": "multipack",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU041",
+  "sku_name": "Porridge Fruit 8x50g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "core",
+  "segment": "fruit",
+  "sku_id": "SKU042",
+  "sku_name": "Porridge Fruit 500g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 65,
+  "pack_type": "cup",
+  "price_tier": "core",
+  "segment": "chocolate",
+  "sku_id": "SKU043",
+  "sku_name": "Porridge Chocolate 65g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 400,
+  "pack_type": "multipack",
+  "price_tier": "core",
+  "segment": "chocolate",
+  "sku_id": "SKU044",
+  "sku_name": "Porridge Chocolate 8x50g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "core",
+  "segment": "chocolate",
+  "sku_id": "SKU045",
+  "sku_name": "Porridge Chocolate 500g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 65,
+  "pack_type": "cup",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU046",
+  "sku_name": "Porridge Protein 65g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 400,
+  "pack_type": "multipack",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU047",
+  "sku_name": "Porridge Protein 8x50g"
+ },
+ {
+  "category": "porridge",
+  "pack_size_g": 500,
+  "pack_type": "box",
+  "price_tier": "premium",
+  "segment": "protein",
+  "sku_id": "SKU048",
+  "sku_name": "Porridge Protein 500g"
+ }
+]

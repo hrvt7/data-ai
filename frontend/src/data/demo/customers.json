@@ -1,0 +1,58 @@
+[
+ {
+  "channel": "grocery",
+  "country": "AT",
+  "customer_id": "C01",
+  "invoice_currency": "EUR",
+  "name": "Retailer A"
+ },
+ {
+  "channel": "grocery",
+  "country": "AT",
+  "customer_id": "C02",
+  "invoice_currency": "EUR",
+  "name": "Retailer B"
+ },
+ {
+  "channel": "discount",
+  "country": "AT",
+  "customer_id": "C03",
+  "invoice_currency": "EUR",
+  "name": "Retailer C"
+ },
+ {
+  "channel": "discount",
+  "country": "AT",
+  "customer_id": "C04",
+  "invoice_currency": "EUR",
+  "name": "Retailer D"
+ },
+ {
+  "channel": "drugstore",
+  "country": "AT",
+  "customer_id": "C05",
+  "invoice_currency": "EUR",
+  "name": "Retailer E"
+ },
+ {
+  "channel": "wholesale",
+  "country": "AT",
+  "customer_id": "C06",
+  "invoice_currency": "EUR",
+  "name": "Wholesaler W"
+ },
+ {
+  "channel": "export",
+  "country": "CH",
+  "customer_id": "C07",
+  "invoice_currency": "CHF",
+  "name": "Export Customer CH"
+ },
+ {
+  "channel": "export",
+  "country": "DE",
+  "customer_id": "C08",
+  "invoice_currency": "EUR",
+  "name": "Export Customer DE"
+ }
+]

@@ -65,6 +65,14 @@ def _powerbi_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _frontend_demo(args: argparse.Namespace) -> int:
+    from cri.frontend_demo import export_demo
+
+    for path in export_demo(Path(args.out)):
+        print(f"Demóadat: {path}")
+    return 0
+
+
 def _learn_check(args: argparse.Namespace) -> int:
     from cri.learning.checker import check_file
 
@@ -112,6 +120,12 @@ def _parser() -> argparse.ArgumentParser:
     powerbi.add_argument("run", help="futási mappa (cri generate) vagy .duckdb fájl")
     powerbi.add_argument("--out", default="data/generated/powerbi-spike", help="célmappa")
     powerbi.set_defaults(func=_powerbi_export)
+
+    demo = commands.add_parser(
+        "frontend-demo", help="szintetikus demóadat a webes felülethez (JSON, a motorból)"
+    )
+    demo.add_argument("--out", default="frontend/src/data/demo", help="célmappa")
+    demo.set_defaults(func=_frontend_demo)
 
     learn = commands.add_parser("learn", help="Learning Mode")
     learn_commands = learn.add_subparsers(dest="learn_command", required=True)

@@ -1,0 +1,16 @@
+{
+ "cogs_eur": 27582867.44,
+ "contribution_eur": 10360099.89,
+ "contribution_margin": 0.2463,
+ "discount_rate": 0.0648,
+ "gross_amount_eur": 42905374.24,
+ "list_revenue_eur": 44969117.04,
+ "net_invoice_eur": 42056368.87,
+ "net_net_eur": 37942967.33,
+ "net_price_per_unit_eur": 2.4834,
+ "off_invoice_eur": 4113401.54,
+ "on_invoice_discount_eur": 849005.37,
+ "price_deviation_eur": 2063742.8,
+ "promo_deviation_eur": 1445965.36,
+ "units": 16934750
+}

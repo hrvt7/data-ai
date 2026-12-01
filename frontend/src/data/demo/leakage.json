@@ -1,0 +1,32 @@
+[
+ {
+  "claim": "A késve átvezetett áremelés Retailer B esetén 20 711,38 EUR bevételkiesést okozott.",
+  "customer_id": "C02",
+  "id": "late_pass_through_leakage_eur_C02",
+  "value_eur": 20711.38
+ },
+ {
+  "claim": "A késve átvezetett áremelés Retailer C esetén 23 597,44 EUR bevételkiesést okozott.",
+  "customer_id": "C03",
+  "id": "late_pass_through_leakage_eur_C03",
+  "value_eur": 23597.44
+ },
+ {
+  "claim": "A késve átvezetett áremelés Retailer D esetén 12 128,92 EUR bevételkiesést okozott.",
+  "customer_id": "C04",
+  "id": "late_pass_through_leakage_eur_C04",
+  "value_eur": 12128.92
+ },
+ {
+  "claim": "A késve átvezetett áremelés Wholesaler W esetén 4 375,72 EUR bevételkiesést okozott.",
+  "customer_id": "C06",
+  "id": "late_pass_through_leakage_eur_C06",
+  "value_eur": 4375.72
+ },
+ {
+  "claim": "A késve átvezetett áremelés Export Customer DE esetén 2 060,84 EUR bevételkiesést okozott.",
+  "customer_id": "C08",
+  "id": "late_pass_through_leakage_eur_C08",
+  "value_eur": 2060.84
+ }
+]

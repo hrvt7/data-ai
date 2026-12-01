@@ -1,0 +1,108 @@
+{
+ "columns": {
+  "dim_customer": [
+   "customer_id",
+   "customer_name",
+   "retailer_group",
+   "channel",
+   "country",
+   "invoice_currency"
+  ],
+  "dim_fx_rate": [
+   "currency",
+   "month",
+   "eur_per_unit",
+   "fx_rate_source"
+  ],
+  "dim_price_list": [
+   "sku_id",
+   "valid_from",
+   "valid_to",
+   "list_price_eur"
+  ],
+  "dim_product": [
+   "sku_id",
+   "ean",
+   "sku_name",
+   "brand",
+   "category",
+   "segment",
+   "pack_size_g",
+   "pack_type",
+   "price_tier",
+   "launch_date",
+   "delist_date"
+  ],
+  "fact_cogs": [
+   "sku_id",
+   "valid_from",
+   "valid_to",
+   "cogs_per_unit_eur"
+  ],
+  "fact_off_invoice": [
+   "off_invoice_id",
+   "customer_id",
+   "term_type",
+   "period_start",
+   "period_end",
+   "amount",
+   "currency",
+   "allocation_basis",
+   "sku_id"
+  ],
+  "fact_promo": [
+   "promo_id",
+   "customer_id",
+   "sku_id",
+   "start_date",
+   "end_date",
+   "mechanic",
+   "depth_pct",
+   "funding_per_unit_eur"
+  ],
+  "fact_sell_in": [
+   "invoice_line_id",
+   "invoice_id",
+   "document_type",
+   "reference_invoice_line_id",
+   "invoice_date",
+   "customer_id",
+   "sku_id",
+   "quantity_units",
+   "invoice_unit_price",
+   "gross_amount",
+   "on_invoice_discount",
+   "net_invoice_amount",
+   "currency",
+   "promo_id"
+  ],
+  "fact_sell_out": [
+   "customer_id",
+   "retailer_sku_code",
+   "week_start",
+   "units_sold",
+   "sales_value_eur",
+   "avg_shelf_price_eur",
+   "promo_flag"
+  ],
+  "map_retailer_sku": [
+   "customer_id",
+   "retailer_sku_code",
+   "sku_id"
+  ]
+ },
+ "optional": [
+  "map_retailer_sku",
+  "fact_promo",
+  "fact_off_invoice",
+  "fact_sell_out"
+ ],
+ "required": [
+  "dim_product",
+  "dim_customer",
+  "dim_price_list",
+  "dim_fx_rate",
+  "fact_cogs",
+  "fact_sell_in"
+ ]
+}
