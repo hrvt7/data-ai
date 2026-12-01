@@ -27,7 +27,13 @@ from pathlib import Path
 
 import duckdb
 
-__all__ = ["MAX_FILE_BYTES", "UPLOAD_STATUSES", "Workspace", "WorkspaceError"]
+__all__ = [
+    "MAX_FILE_BYTES",
+    "UPLOAD_STATUSES",
+    "Workspace",
+    "WorkspaceError",
+    "WorkspaceNotFoundError",
+]
 
 MAX_FILE_BYTES = 200 * 1024 * 1024
 ALLOWED_SUFFIXES = (".csv", ".xlsx")
@@ -74,6 +80,10 @@ _SAFE_NAME = re.compile(r"^[\w .()\-]+$")
 
 class WorkspaceError(ValueError):
     """A request the workspace cannot fulfil; the message is Hungarian, for the user."""
+
+
+class WorkspaceNotFoundError(WorkspaceError):
+    """The requested client or upload does not exist."""
 
 
 def _utc_now() -> datetime:
@@ -159,7 +169,7 @@ class Workspace:
     def get_client(self, client_id: str) -> dict:
         clients = [c for c in self.list_clients() if c["client_id"] == client_id]
         if not clients:
-            raise WorkspaceError(f"Nincs ilyen ügyfél: {client_id}.")
+            raise WorkspaceNotFoundError(f"Nincs ilyen ügyfél: {client_id}.")
         return clients[0]
 
     # ------------------------------------------------------------------ uploads
@@ -235,7 +245,7 @@ class Workspace:
     def get_upload(self, upload_id: str) -> dict:
         uploads = [u for u in self.list_uploads() if u["upload_id"] == upload_id]
         if not uploads:
-            raise WorkspaceError(f"Nincs ilyen feltöltés: {upload_id}.")
+            raise WorkspaceNotFoundError(f"Nincs ilyen feltöltés: {upload_id}.")
         upload = uploads[0]
         with self._con() as con:
             upload["files"] = self._rows(

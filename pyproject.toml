@@ -23,9 +23,15 @@ learn = [
     "jupyterlab>=4.6.6",
 ]
 dev = [
+    "httpx>=0.29.0",
     "hypothesis>=6.170.27",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+]
+api = [
+    "fastapi>=0.165.0",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
 ]
 
 [build-system]

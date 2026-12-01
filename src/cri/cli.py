@@ -65,6 +65,21 @@ def _powerbi_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _serve(args: argparse.Namespace) -> int:
+    try:
+        import uvicorn
+
+        from cri.api import create_app
+    except ImportError:
+        print("Az API-hoz az api függőségi csoport kell: uv sync --group api")
+        return 1
+    from cri.workspace.catalog import Workspace
+
+    print(f"CRI API: http://{args.host}:{args.port}/api/health · munkaterület: {args.workspace}")
+    uvicorn.run(create_app(Workspace(args.workspace)), host=args.host, port=args.port)
+    return 0
+
+
 def _frontend_demo(args: argparse.Namespace) -> int:
     from cri.frontend_demo import export_demo
 
@@ -126,6 +141,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     demo.add_argument("--out", default="frontend/src/data/demo", help="célmappa")
     demo.set_defaults(func=_frontend_demo)
+
+    serve = commands.add_parser("serve", help="a motor HTTP-API-ja a webes felülethez (helyi)")
+    serve.add_argument("--host", default="127.0.0.1", help="cím (alapértelmezés: csak helyi)")
+    serve.add_argument("--port", type=int, default=8000, help="port")
+    serve.add_argument("--workspace", default="workspace", help="munkaterület mappája")
+    serve.set_defaults(func=_serve)
 
     learn = commands.add_parser("learn", help="Learning Mode")
     learn_commands = learn.add_subparsers(dest="learn_command", required=True)
