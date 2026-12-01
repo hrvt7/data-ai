@@ -23,7 +23,7 @@
 | T07 | Szimulátor: sell-in és keresleti modell | Kész, CI zöld |
 | T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | Elkészült, CI zöld – Fruzsina szakmai átnézésére vár (paraméterek hihetősége) |
 | T09 | Szimulátor: szándékos adathibák | Kész, CI zöld |
-| T10 | Leckeellenőrző | – |
+| T10 | Leckeellenőrző | Kész, CI zöld – az ADR 0009 (PyYAML) Ádám jóváhagyására vár |
 | T11 | Notebook-generátor és L01 | – |
 | T12 | L02 és L03 | – |
 | T13 | Power BI–Parquet próba | – |

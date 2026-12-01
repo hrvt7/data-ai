@@ -6,7 +6,15 @@ Az Alpenkorn Foods egy kitalált osztrák gabonapehely-gyártó. A szimulátor a
 
 ## Futtatás
 
-A parancssori `cri generate` parancs a T10-ben készül el. Addig Pythonból lehet futtatni:
+Parancssorból:
+
+```bash
+uv run cri generate --seed 42 --with-defects     # data/generated/seed-42/clean és /dirty
+uv run cri validate data/generated/seed-42/clean  # 0 hiba
+uv run cri validate data/generated/seed-42/dirty --report hibalista.md
+```
+
+Ugyanez Pythonból:
 
 ```bash
 uv run python -c "
