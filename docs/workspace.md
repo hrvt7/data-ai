@@ -31,3 +31,12 @@ Az Excelben valódi dátumként vagy számként tárolt cellákat a rendszer sab
 4. **Validált réteg csak hibamentes adatból:** ha van minőségi hiba, a feltöltés megáll „adatminőségi hiba” állapotban, és elemzés nem fut rajta. Ha nincs hiba, az adat a `core` rétegbe kerül (listaár, EUR-értékek, naptár), és „feldolgozva, elemezhető” lesz.
 
 Minden lépés bekerül a feldolgozási naplóba. Ügyfelenként egyszerre egy feldolgozás futhat.
+
+## Ügyfélformátum (W14, ADR 0013)
+
+Ha a fájlok nem a CRI-sablon szerint érkeznek, a feltöltéshez egy **hozzárendelés** tartozik: táblánként a forrás (CSV vagy Excel-munkalap), oszloponként a forrásoszlop vagy fix érték, a dátumformátum, a tizedesjel és a kódfordítás. Kód: `cri.workspace.mapping` (`inspect_files`, `suggest_mapping`, `validate_mapping`, `apply_mapping`).
+
+- A hozzárendelés a feltöltés mappájába (`mapping.json`) és az ügyfélhez kerül; a következő szállításnál ez a javaslat.
+- A pipeline, ha talál `mapping.json`-t, azzal olvassa be a fájlokat; a naplóban ott a tábla ← forrás párosítás.
+- Nyers sor: `source_file` = `fájl` vagy `fájl#munkalap`, `source_row` = az eredeti adatsor sorszáma (az üres sorokat átugorva is az eredeti).
+- Minta: `data/samples/ugyfelformatum/`.

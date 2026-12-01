@@ -63,7 +63,9 @@ Az API vékony réteg (`src/cri/api/`, FastAPI, `api` függőségi csoport): csa
 | `GET /api/health` | él-e, motorverzió |
 | `GET /api/template` | a CRI-sablon táblái és oszlopai |
 | `GET/POST /api/clients` | ügyfelek listája, új ügyfél |
-| `POST /api/clients/{id}/uploads` | fájlok feltöltése változatlanul (multipart `files`, opcionális `label`) |
+| `POST /api/inspect[?client_id=]` | fájlok beolvasása tárolás nélkül: források, fejlécek, minták, javasolt hozzárendelés (ügyfél mentett hozzárendelése elsőbbséggel) |
+| `GET /api/clients/{id}/mapping` | az ügyfél mentett hozzárendelése |
+| `POST /api/clients/{id}/uploads` | fájlok feltöltése változatlanul (multipart `files`, opcionális `label` és `mapping` JSON; a hozzárendelést tárolás előtt ellenőrzi) |
 | `GET /api/uploads[?client_id=]`, `GET /api/uploads/{id}` | feltöltések |
 | `POST /api/uploads/{id}/process` | a pipeline futtatása: beolvasás → nyers réteg → minőség → validált réteg (szinkron) |
 | `GET /api/uploads/{id}/events` | feldolgozási napló |
@@ -86,7 +88,7 @@ echo "NEXT_PUBLIC_CRI_API_URL=http://127.0.0.1:8000" > .env.local
 npm run dev                             # http://localhost:3000
 ```
 
-Ezután az Adatimport oldalon: fájlok kiválasztása → ügyfél (vagy új ügyfél) → „Feltöltés és feldolgozás”. Hibátlan adatnál az Áttekintés azonnal a feltöltés eredményét mutatja; hibás adatnál a hibalista nyílik.
+Ezután az Adatimport oldalon: fájlok kiválasztása → ügyfél (vagy új ügyfél) → ha a fájlok nem sablonformátumúak, a hozzárendelés-szerkesztő jelenik meg (javaslattal) → „Feltöltés és feldolgozás”. Hibátlan adatnál az Áttekintés azonnal a feltöltés eredményét mutatja; hibás adatnál a hibalista nyílik.
 
 ### Ami motor módban szándékosan üres
 
