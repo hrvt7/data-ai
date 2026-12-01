@@ -1,6 +1,6 @@
 # Aranyadatkészlet – kézi számítások
 
-> **Állapot: Fruzsina ellenőrzésére vár.** Amíg a lap alján lévő jóváhagyás nincs kitöltve, a várt eredmények nem számítanak véglegesnek.
+> **Állapot: jóváhagyva** – Fruzsina ellenőrizte (Ádám közlése szerint, 2026-12-01). A várt eredmények véglegesek.
 > Szabály (CLAUDE.md): az `expected/` mappa fájljait Fruzsina jóváhagyása nélkül senki nem módosíthatja – a Claude Code sem.
 
 ## Mire való
@@ -100,9 +100,9 @@ Az 1. sor: számlázva 100 db, jóváírva 10 db (6. sor), marad 90 db. A jóvá
 
 A fenti számokat kézzel (számológéppel vagy Excelben, a kódtól függetlenül) ellenőriztem, és egyeznek az `expected/` mappa négy fájljával.
 
-- [ ] `sell_in_enrichment.csv`
-- [ ] `customer_month_summary.csv`
-- [ ] `net_by_original_currency.csv`
-- [ ] `credit_balance_by_line.csv`
+- [x] `sell_in_enrichment.csv`
+- [x] `customer_month_summary.csv`
+- [x] `net_by_original_currency.csv`
+- [x] `credit_balance_by_line.csv`
 
-Ellenőrizte: ______________________ Dátum: ______________
+Ellenőrizte: Fruzsina · Dátum: 2026-12-01 (rögzítve Ádám közlése szerint)

@@ -18,16 +18,16 @@
 | T02 | CLAUDE.md és ADR-ek | Kész, a main ágon |
 | T03 | Adatbázis-séma (DDL) | Kész, a main ágon |
 | T04 | Adatszerződések Panderában | Kész, a main ágon |
-| T05 | Aranyadatkészlet | Elkészült, CI zöld – Fruzsina kézi ellenőrzésére vár |
-| T06 | Szimulátor: dimenziók | Kész, CI zöld – az ADR 0008 (numpy) Ádám jóváhagyására vár |
+| T05 | Aranyadatkészlet | Kész – Fruzsina jóváhagyta (2026-12-01) |
+| T06 | Szimulátor: dimenziók | Kész – ADR 0008 elfogadva |
 | T07 | Szimulátor: sell-in és keresleti modell | Kész, CI zöld |
-| T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | Elkészült, CI zöld – Fruzsina szakmai átnézésére vár (paraméterek hihetősége) |
+| T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | Kész – Fruzsina átnézte a paramétereket (2026-12-01) |
 | T09 | Szimulátor: szándékos adathibák | Kész, CI zöld |
-| T10 | Leckeellenőrző | Kész, CI zöld – az ADR 0009 (PyYAML) Ádám jóváhagyására vár |
-| T11 | Notebook-generátor és L01 | Elkészült, CI zöld – Fruzsina végigjátszására vár |
-| T12 | L02 és L03 | Elkészült, CI zöld – az L01 visszajelzése előtt, Ádám engedélyével; Fruzsina végigjátszására vár |
-| T13 | Power BI–Parquet próba | Előkészítve (export, M-szkriptek, kontrollösszegek, útmutató) – a próbát Ádám vagy Fruzsina futtatja Windowson |
-| T14 | Phase 0 lezárás | Kész (átnézés, README, Phase 1 terv); a Phase 0 a `docs/phase-0-review.md` nyitott pontjai után zárul |
+| T10 | Leckeellenőrző | Kész – ADR 0009 elfogadva |
+| T11 | Notebook-generátor és L01 | Kész – Fruzsina jóváhagyta (2026-12-01) |
+| T12 | L02 és L03 | Kész – Fruzsina jóváhagyta (2026-12-01) |
+| T13 | Power BI–Parquet próba | Előkészítve; a Windowsos próba átkerült a Phase 1-be (lásd `docs/phase-0-review.md`) |
+| T14 | Phase 0 lezárás | Kész – **a Phase 0 lezárva 2026-12-01** |
 
 ---
 

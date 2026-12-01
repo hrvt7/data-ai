@@ -73,6 +73,17 @@ Minden szakasz külön ág és külön pull request, tesztekkel, zöld CI-jal é
 | W09 | Analysis | Price Waterfall-diagram, Customer Profitability-táblázat; a többi modul „fejlesztés alatt” | a diagram számai egyeznek a gold táblával (API-teszt és E2E) |
 | W10 | Reports, tesztelés, dokumentáció | futások listája, előnézet; reszponzív ellenőrzés (asztali, tablet, mobil); README | teljes tesztkör, Phase 0 tesztek zölden |
 
+### Állapot és folytatás (2026-12-01)
+
+A W01–W10 lényegében kész: motor-munkaterület és pipeline (W02), árlépcső és profitabilitás (W03), Python-API (W04), webes felület demó és motor módban (W05–W10, PR #11 és #12). A W04 eltérése: a feldolgozás most szinkron fut (a helyi, egyfelhasználós működéshez elég); háttérfeladat akkor kell, ha a fájlok mérete indokolja.
+
+| # | Feladat | Tartalom |
+| --- | --- | --- |
+| W11 | PVM a motorban | ár–volumen–mix felbontás két időszak között, Hypothesis: komponensek összege = teljes változás; API-végpont és elemzési modul |
+| W12 | Akcióértékelés | alapvonal, uplift indokolt tűréssel, fedezeti eredmény akciónként; ellenőrzés a `truths.json` akciós igazságaival |
+| W13 | Szivárgásfelderítés | késve átvezetett áremelés vevőnként; ellenőrzés a szimulátor ismert szivárgásaival |
+| T13 | Power BI-próba (a Phase 0-ból áthozva) | Windowson, `docs/spikes/powerbi-parquet.md` szerint |
+
 ## 4. Design-irány
 
 Pénzügyi elemzőeszköz, nem admin-sablon:

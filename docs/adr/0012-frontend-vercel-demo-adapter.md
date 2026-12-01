@@ -1,6 +1,6 @@
 # ADR 0012 – A webes felület a `frontend/` mappában, Vercelre önállóan telepíthetően, adatforrás-adapterrel
 
-- **Állapot:** Javasolt (Ádám jóváhagyására vár)
+- **Állapot:** Elfogadva (Ádám, 2026-12-01)
 - **Dátum:** 2026-12-01
 - **Döntéshozók:** Ádám (jóváhagyás), Claude Code (javaslat)
 - **Részben felváltja:** ADR 0010 (a mappanév és az API időzítése)

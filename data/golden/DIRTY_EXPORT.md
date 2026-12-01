@@ -10,4 +10,4 @@ Az aranyadat számlasorai úgy, ahogy egy ügyfél ERP-rendszere Excelben küldh
 
 A várt eredmény (L03): az 5-ös és a 9-es azonosító szerepel kétszer. Ezt a `tests/lessons/test_lessons.py` a T04 minőségellenőrzés jelzéseivel is összeveti, a `tests/golden/test_dirty_export.py` pedig azt ellenőrzi, hogy a fájl pontosan a fenti tartalom.
 
-**Fruzsina ellenőrzésére vár:** a 14. sor összegei (18 × 3,00 = 54,00; 5% kedvezmény = 2,70; nettó 51,30).
+**Fruzsina ellenőrizte (2026-12-01):** a 14. sor összegei (18 × 3,00 = 54,00; 5% kedvezmény = 2,70; nettó 51,30).

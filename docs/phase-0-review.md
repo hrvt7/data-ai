@@ -1,6 +1,6 @@
 # Phase 0 – lezáró átnézés (T14)
 
-> Készült: 2026-12-01. A Phase 0 technikai része kész; a teljes lezáráshoz az alábbi emberi jóváhagyások hiányoznak.
+> Készült: 2026-12-01. **A Phase 0 lezárva (2026-12-01).** Ádám lezárta a fázist, és közölte, hogy Fruzsina minden rá váró pontot jóváhagyott; a részletek a lap alján, a „Lezárás” részben.
 
 ## Mi készült el
 
@@ -27,7 +27,7 @@
 - **Tesztek:** a friss klónban és a CI-ben is minden teszt zöld, a ruff hiba nélkül fut. A tesztek szintjei: `unit`, `golden`, `property` (Hypothesis), `simulator`, `lessons`.
 - **Mutációs próbák** menet közben (szándékosan elrontott kóddal): a COGS-időszak átfedése, a késleltetett áremelés, a promóciós hatás, a túl nagy visszáru, a nem várt minőségi jelzés és a hibás lecke-megoldás esetén is elbukott a megfelelő teszt.
 
-## Nyitott pontok (emberi döntés kell)
+## Nyitott pontok a lezárás előtt (ma már mind rendezve, a T13-at kivéve)
 
 | # | Teendő | Kinek | Hol |
 | --- | --- | --- | --- |
@@ -51,3 +51,18 @@
 - Ügyféladat betöltése a nyers rétegbe még nincs (P1-01), és a nyersből a validált rétegbe töltés dokumentált szabályai sem (P1-02). A számlasorok dúsítása most a szimulátor kimenetében él (`src/cri/simulator/output.py`), a P1-02-ben közös modulba költözik.
 - A notebook-segéd a leckeellenőrző belső szűrőfüggvényét használja (`_filter`); a P1-07 előtt nyilvános függvény lesz belőle.
 - A teljes tesztfutás kb. 2 perc; ha tovább nő, a lassú szimulátortesztek külön jelölést kapnak.
+
+## Lezárás (2026-12-01)
+
+| # | Pont | Eredmény |
+| --- | --- | --- |
+| 1 | ADR 0008, ADR 0009 | Elfogadva (Ádám) |
+| 2 | CLAUDE.md javításai | A frissítés külön pull requestben, Ádám átnézésére vár (a CLAUDE.md-t az AI nem módosítja egyedül) |
+| 3 | Aranyadat kézi ellenőrzése | Fruzsina jóváhagyta; `data/golden/CALCULATIONS.md` kitöltve |
+| 4 | Szimulátor-paraméterek | Fruzsina átnézte és elfogadta |
+| 5 | L01–L03 végigjátszása | Fruzsina jóváhagyta |
+| 6 | Piszkos Excel-export 14. sora | Fruzsina ellenőrizte |
+| 7 | Power BI-próba (T13) | **Nyitva**: Windows-gép kell; átkerül a Phase 1-be. Amíg nincs eredmény, az ADR 0003 (Parquet → SharePoint) feltételes. |
+| 8 | Phase 1 terv | Felváltotta a `docs/phase-1-web-architecture.md` (ADR 0010–0012, elfogadva) |
+
+A jóváhagyásokat Ádám közölte 2026-12-01-én; Fruzsina jóváhagyását ő továbbította.

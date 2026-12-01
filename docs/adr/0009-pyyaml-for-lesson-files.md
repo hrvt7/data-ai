@@ -1,6 +1,6 @@
 # ADR 0009 – PyYAML a lecke- és haladásfájlokhoz
 
-- **Állapot:** Javasolt – Ádám jóváhagyására vár
+- **Állapot:** Elfogadva (Ádám, 2026-12-01, a Phase 0 lezárásával)
 - **Dátum:** 2026-12-01
 - **Döntéshozók:** Ádám (jóváhagyás), Claude Code (javaslat)
 

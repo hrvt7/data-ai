@@ -11,8 +11,8 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0005](0005-uv-python-313.md) | uv és Python 3.13, rögzített függőségekkel | Elfogadva |
 | [0006](0006-lessons-markdown-source.md) | A leckék forrása Markdown, a notebook generált | Elfogadva |
 | [0007](0007-data-handling-rules.md) | Adatkezelési alapszabályok: listaár, nyers réteg, pénznem, jóváírás | Elfogadva |
-| [0008](0008-numpy-direct-dependency.md) | numpy közvetlen függőségként a szimulátor véletlengenerátorához | Javasolt – Ádám jóváhagyására vár |
-| [0009](0009-pyyaml-for-lesson-files.md) | PyYAML a lecke- és haladásfájlokhoz | Javasolt – Ádám jóváhagyására vár |
+| [0008](0008-numpy-direct-dependency.md) | numpy közvetlen függőségként a szimulátor véletlengenerátorához | Elfogadva |
+| [0009](0009-pyyaml-for-lesson-files.md) | PyYAML a lecke- és haladásfájlokhoz | Elfogadva |
 | [0010](0010-web-app-and-api.md) | Helyi webalkalmazás (Next.js) és vékony API (FastAPI) a Python-motor előtt | Elfogadva |
 | [0011](0011-workspace-and-processing-rules.md) | Munkaterület ügyfelenként és ideiglenes feldolgozási szabály | Elfogadva |
-| [0012](0012-frontend-vercel-demo-adapter.md) | Webes felület a `frontend/` mappában, Vercel, adatforrás-adapter | Javasolt |
+| [0012](0012-frontend-vercel-demo-adapter.md) | Webes felület a `frontend/` mappában, Vercel, adatforrás-adapter | Elfogadva |
