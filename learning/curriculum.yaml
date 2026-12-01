@@ -1,0 +1,24 @@
+# Learning Mode tanterv (CLAUDE.md 7). Egy lecke = egy új fogalom.
+# A státuszt a lecke elkészülte után itt frissítjük; Fruzsina saját haladását a
+# learning/progress.yaml mutatja (a leckeellenőrző írja).
+level: beginner
+lessons:
+  - id: L01
+    folder: L01_netto_arbevetel
+    title: "Nettó árbevétel: összegzés csoportonként"
+    concept: SUM és GROUP BY
+    business_question: Mennyi a nettó számlázott árbevétel pénznemenként?
+    dataset: golden
+    status: ready  # elkészült, Fruzsina első végigjátszására vár (T11)
+  - id: L02
+    title: "Listaár és számlaár: hol szivárog az ár?"
+    concept: WHERE és számolt oszlopok
+    business_question: Mely számlasorokon tér el a számlaár a listaártól, és mennyivel?
+    dataset: golden
+    status: planned  # T12, az L01 visszajelzése után
+  - id: L03
+    title: "Adatminőség: duplikációk és hiányzó önköltség"
+    concept: COUNT és HAVING
+    business_question: Melyik számlasor szerepel kétszer, és hol hiányzik az önköltség?
+    dataset: golden
+    status: planned  # T12

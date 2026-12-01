@@ -1,0 +1,41 @@
+title: Nettó árbevétel eredeti pénznemenként
+concept: SUM és GROUP BY
+level: beginner
+dataset: golden
+compare:
+  order_matters: false
+  tolerance: 0.005
+hints:
+  - >-
+    Irány: a kimutatásban a pénznem a sorcímke, a nettó összeg az érték.
+    SQL-ben a sorcímke a GROUP BY-ba kerül.
+  - >-
+    Módszer: a 3. pont példájából indulj ki. Cseréld a vevőt a pénznemre, és az EUR-os
+    oszlop helyett a számla saját pénznemében lévő nettó összeget add össze. A jóváírást
+    ne szűrd ki: negatív összeggel kell benne lennie.
+  - >-
+    Részlet: SELECT currency, SUM(net_invoice_amount) AS net_invoice_amount
+    FROM fact_sell_in GROUP BY currency
+# Typical mistakes: the checker must reject each one with the given stage
+# (tests/lessons/test_lessons.py). Not shown to the learner.
+typical_mistakes:
+  - description: A jóváírások kiszűrése (csak a számlák összege)
+    stage: values
+    sql: >-
+      SELECT currency, SUM(net_invoice_amount) AS net_invoice_amount
+      FROM fact_sell_in WHERE document_type = 'invoice' GROUP BY currency
+  - description: Bruttó összeg a nettó helyett
+    stage: values
+    sql: >-
+      SELECT currency, SUM(gross_amount) AS net_invoice_amount
+      FROM fact_sell_in GROUP BY currency
+  - description: Vevőnként és pénznemenként csoportosít, nem csak pénznemenként
+    stage: rows
+    sql: >-
+      SELECT currency, SUM(net_invoice_amount) AS net_invoice_amount
+      FROM fact_sell_in GROUP BY currency, customer_id
+  - description: Hiányzik az oszlopnév (AS)
+    stage: columns
+    sql: >-
+      SELECT currency, SUM(net_invoice_amount)
+      FROM fact_sell_in GROUP BY currency
