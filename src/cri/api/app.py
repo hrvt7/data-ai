@@ -31,7 +31,7 @@ __all__ = ["DEFAULT_ORIGINS", "create_app"]
 DEFAULT_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
 DATASET_FILE = "dataset.json"
 #: Bump when the dataset view gains or changes fields, so cached files are rebuilt.
-VIEWS_VERSION = 3
+VIEWS_VERSION = 4
 
 
 class ClientIn(BaseModel):

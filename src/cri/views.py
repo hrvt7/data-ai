@@ -17,6 +17,7 @@ import duckdb
 import pandas as pd
 
 from cri.load import raw_columns
+from cri.metrics.leakage import late_pass_through, leakage_by_customer
 from cri.metrics.promo import promo_evaluation, promo_summary
 from cri.metrics.pvm import COMPONENTS, PvmResult, pvm
 from cri.metrics.waterfall import MEASURES, customer_profitability, price_waterfall
@@ -27,6 +28,7 @@ __all__ = [
     "RATIOS",
     "activity_view",
     "dataset_view",
+    "pass_through_view",
     "promotions_view",
     "pvm_presets",
     "pvm_view",
@@ -245,6 +247,35 @@ def promotions_view(con: duckdb.DuckDBPyConnection) -> dict:
     }
 
 
+def _cell(key: str, value: object) -> object:
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    if key.endswith("_eur"):
+        return _num(value)
+    if key in ("old_price", "new_price"):
+        return _num(value, 4)
+    if isinstance(value, float | int) and not isinstance(value, bool):
+        return int(value)
+    return value
+
+
+def pass_through_view(con: duckdb.DuckDBPyConnection) -> dict:
+    """Late pass-through of list price increases: findings and per-customer summary."""
+    findings = late_pass_through(con)
+    if findings.empty:
+        return {"findings": [], "by_customer": []}
+    summary = leakage_by_customer(findings)
+    return {
+        "findings": [
+            {k: _cell(k, v) for k, v in row.items()}
+            for row in findings[findings["status"] != "on_time"].to_dict("records")
+        ],
+        "by_customer": [{k: _cell(k, v) for k, v in r.items()} for r in summary.to_dict("records")],
+    }
+
+
 def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
     """Analysis views of a processed (``ready``) database.
 
@@ -288,4 +319,5 @@ def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
         "waterfall_total": records(total.drop(columns="scope"))[0] if len(cube) else None,
         "pvm": bridges,
         "promo": promotions_view(con),
+        "pass_through": pass_through_view(con),
     }
