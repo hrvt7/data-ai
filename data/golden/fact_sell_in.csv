@@ -1,0 +1,13 @@
+invoice_line_id,invoice_id,document_type,reference_invoice_line_id,invoice_date,customer_id,sku_id,quantity_units,invoice_unit_price,gross_amount,on_invoice_discount,net_invoice_amount,currency,promo_id
+1,INV-1001,invoice,,2026-03-02,C01,S01,100,4.0000,400.00,20.00,380.00,EUR,
+2,INV-1001,invoice,,2026-03-02,C01,S03,200,3.0000,600.00,30.00,570.00,EUR,
+3,INV-1002,invoice,,2026-03-10,C01,S03,300,2.4000,720.00,0.00,720.00,EUR,PR1
+4,INV-1003,invoice,,2026-03-03,C02,S01,150,3.9000,585.00,0.00,585.00,EUR,
+5,INV-1003,invoice,,2026-03-03,C02,S02,400,2.4000,960.00,48.00,912.00,EUR,
+6,CN-1001,credit_note,1,2026-03-20,C01,S01,-10,4.0000,-40.00,-2.00,-38.00,EUR,
+7,INV-1004,invoice,,2026-03-16,C03,S01,50,4.0000,200.00,0.00,200.00,CHF,
+8,INV-1101,invoice,,2026-04-06,C01,S01,120,4.2000,504.00,25.20,478.80,EUR,
+9,INV-1101,invoice,,2026-04-06,C01,S03,180,3.0000,540.00,27.00,513.00,EUR,
+10,INV-1102,invoice,,2026-04-07,C02,S01,160,4.0000,640.00,0.00,640.00,EUR,
+11,INV-1102,invoice,,2026-04-07,C02,S02,380,2.4000,912.00,45.60,866.40,EUR,
+12,INV-1103,invoice,,2026-04-14,C03,S01,60,4.0000,240.00,0.00,240.00,CHF,

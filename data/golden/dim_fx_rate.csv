@@ -1,0 +1,5 @@
+currency,month,eur_per_unit,fx_rate_source
+EUR,2026-03-01,1.000000,fixed: base currency
+EUR,2026-04-01,1.000000,fixed: base currency
+CHF,2026-03-01,1.040000,golden: fixed test rate
+CHF,2026-04-01,1.050000,golden: fixed test rate

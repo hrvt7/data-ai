@@ -1,0 +1,4 @@
+sku_id,ean,sku_name,brand,category,segment,pack_size_g,pack_type,price_tier,launch_date,delist_date
+S01,,Granola Classic 500g,Alpenkorn,granola,classic,500,bag,core,2024-01-01,
+S02,,Granola Classic 250g,Alpenkorn,granola,classic,250,bag,value,2024-01-01,
+S03,,Oat Bar 6x30g,Alpenkorn,cereal_bar,oat,180,multipack,core,2024-01-01,

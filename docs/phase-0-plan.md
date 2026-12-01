@@ -14,11 +14,11 @@
 
 | Feladat | Cím | Állapot |
 | --- | --- | --- |
-| T01 | Repó és eszközlánc | Kész (CI zöld), összevonásra vár |
-| T02 | CLAUDE.md és ADR-ek | Kész (CI zöld), átnézésre és összevonásra vár |
-| T03 | Adatbázis-séma (DDL) | Kész (CI zöld), összevonásra vár |
-| T04 | Adatszerződések Panderában | Kész (CI zöld), átnézésre vár |
-| T05 | Aranyadatkészlet | – |
+| T01 | Repó és eszközlánc | Kész, a main ágon |
+| T02 | CLAUDE.md és ADR-ek | Kész, a main ágon |
+| T03 | Adatbázis-séma (DDL) | Kész, a main ágon |
+| T04 | Adatszerződések Panderában | Kész, a main ágon |
+| T05 | Aranyadatkészlet | Elkészült, CI zöld – Fruzsina kézi ellenőrzésére vár |
 | T06 | Szimulátor: dimenziók | – |
 | T07 | Szimulátor: sell-in és keresleti modell | – |
 | T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | – |
@@ -70,10 +70,10 @@
 
 ## T05 – Aranyadatkészlet
 
-- **Mit:** kézzel összeállított mini adatbázis (2 vevő, 3 SKU, 2 időszak, 1 áremelés, 1 akció, 1 off-invoice tétel, 1 szabályos jóváírás, 1 listaártól eltérő számlaár, 1 CHF-es számla) és a várt eredmények CSV-ben.
+- **Mit:** kézzel összeállított mini adatbázis (3 vevő – a CHF-es számlák külön vevőnél, hogy az EUR-os vevők számai keveredés nélkül ellenőrizhetők –, 3 SKU, 2 hónap, 1 áremelés, 1 akció, 1 off-invoice tétel, 1 szabályos jóváírás, 2 listaártól eltérő számlaár, 2 CHF-es számla két árfolyammal) és a várt eredmények CSV-ben.
 - **Miért:** ez az egyetlen hely, ahol a várt szám nem kódból jön, ezért független ellenőrzés.
 - **Fájlok:** `data/golden/*.csv`, `data/golden/expected/*.csv`, `data/golden/CALCULATIONS.md` (kézi számolás lépései).
-- **Teszt:** átmegy a T04 szerződéseken; a `CALCULATIONS.md` minden számát Fruzsina ellenőrzi.
+- **Teszt:** átmegy a T04 szerződéseken; lefedi az előírt eseteket; egy független, a projekt kódját nem használó DuckDB-lekérdezés ugyanazokat a számokat adja (`tests/golden/test_golden_dataset.py`); a `CALCULATIONS.md` minden számát Fruzsina ellenőrzi.
 - **Kész:** Fruzsina jóváhagyta (commit az ő nevével vagy jóváhagyás a PR-ben).
 
 ## T06 – Szimulátor: dimenziók

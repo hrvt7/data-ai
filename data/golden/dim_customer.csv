@@ -1,0 +1,4 @@
+customer_id,customer_name,retailer_group,channel,country,invoice_currency
+C01,Retailer A,Retailer A,grocery,AT,EUR
+C02,Retailer B,Retailer B,discount,AT,EUR
+C03,Export Customer CH,Export Customer CH,export,CH,CHF

@@ -1,0 +1,2 @@
+off_invoice_id,customer_id,term_type,period_start,period_end,amount,currency,allocation_basis,sku_id
+OI1,C02,listing_fee,2026-03-01,2026-03-31,300.00,EUR,sku_specific,S02

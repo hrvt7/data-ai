@@ -1,0 +1,2 @@
+promo_id,customer_id,sku_id,start_date,end_date,mechanic,depth_pct,funding_per_unit_eur
+PR1,C01,S03,2026-03-09,2026-03-15,pct_off,0.2000,0.6000
