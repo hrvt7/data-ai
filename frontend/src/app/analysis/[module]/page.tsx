@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { ExportButton } from "@/components/analysis/ExportButton";
 import { Insight } from "@/components/analysis/Insight";
 import { NotConnected } from "@/components/analysis/NotConnected";
+import { PromoModule } from "@/components/analysis/PromoModule";
 import { PvmModule } from "@/components/analysis/PvmModule";
 import { ModuleStatusBadge } from "@/components/analysis/StatusBadge";
 import { WaterfallModule } from "@/components/analysis/WaterfallModule";
@@ -151,6 +152,19 @@ async function Pvm() {
   );
 }
 
+async function Promotions() {
+  const source = getDataSource();
+  const [data, customers, products] = await Promise.all([source.promotions(), source.customers(), source.products()]);
+  if (!data.promotions.length) {
+    return customers.length ? <NotConnectedNote text="Az adatban nincs akció (fact_promo), így nincs mit értékelni." /> : <NoData />;
+  }
+  return (
+    <PromoModule data={data}
+      customerNames={Object.fromEntries(customers.map((c) => [c.customer_id, c.name]))}
+      productNames={Object.fromEntries(products.map((p) => [p.sku_id, p.sku_name]))} />
+  );
+}
+
 function NotConnectedNote({ text }: { text: string }) {
   return <p className="border border-dashed border-line-strong px-6 py-8 text-[13px] text-ink-2">{text}</p>;
 }
@@ -185,6 +199,7 @@ export default async function ModulePage({ params }: PageProps<"/analysis/[modul
   else if (mod.id === "sku-profitability") body = <SkuProfitability />;
   else if (mod.id === "revenue-leakage") body = <RevenueLeakage />;
   else if (mod.id === "pvm") body = <Pvm />;
+  else if (mod.id === "promotion-evaluation") body = <Promotions />;
   else body = <NotConnected module={mod} />;
 
   return (

@@ -25,3 +25,16 @@ describe("DataTable", () => {
     expect(names()).toEqual(["Gamma", "Alfa", "Béta"]);
   });
 });
+
+describe("DataTable paging", () => {
+  it("shows a page and loads more on request", async () => {
+    const many = Array.from({ length: 120 }, (_, i) => ({ id: `r${i}`, name: `Sor ${i}`, value: i }));
+    render(<DataTable rows={many} rowKey={(r) => r.id} pageSize={50}
+      columns={[{ key: "name", header: "Név", render: (r) => r.name }]} />);
+    expect(screen.getAllByRole("row")).toHaveLength(51);
+    await userEvent.click(screen.getByRole("button", { name: /További 50 sor/ }));
+    expect(screen.getAllByRole("row")).toHaveLength(101);
+    await userEvent.click(screen.getByRole("button", { name: /További 20 sor/ }));
+    expect(screen.queryByRole("button", { name: /További/ })).toBeNull();
+  });
+});

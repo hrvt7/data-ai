@@ -134,6 +134,47 @@ export interface PvmBridge {
   top_items: PvmItem[];
 }
 
+export type PromoMechanic = "pct_off" | "multibuy" | "display";
+
+/** One evaluated promotion (Python: `cri.metrics.promo.promo_evaluation`). */
+export interface PromoResult {
+  promo_id: string;
+  customer_id: string;
+  sku_id: string;
+  start_date: string;
+  end_date: string;
+  mechanic: PromoMechanic;
+  depth_pct: number;
+  evaluable: boolean;
+  promo_units: number;
+  baseline_units: number | null;
+  uplift: number | null;
+  investment_eur: number | null;
+  fee_eur: number;
+  incremental_contribution_eur: number | null;
+  roi: number | null;
+  paid_off: boolean | null;
+}
+
+export interface PromoSummary {
+  mechanic?: PromoMechanic;
+  depth_pct?: number;
+  customer_id?: string;
+  promo_count: number;
+  evaluable_count: number;
+  paid_off_count: number;
+  median_uplift: number | null;
+  investment_eur: number;
+  fee_eur: number;
+  incremental_contribution_eur: number;
+}
+
+export interface PromoEvaluation {
+  promotions: PromoResult[];
+  by_mechanic: PromoSummary[];
+  by_customer: PromoSummary[];
+}
+
 /** Analysis views of one processed upload (Python: `cri.views.dataset_view`). */
 export interface Dataset {
   period: Period | null;
@@ -144,6 +185,7 @@ export interface Dataset {
   sku_totals: SkuTotals[];
   waterfall_total: Totals | null;
   pvm: PvmBridge[];
+  promo?: PromoEvaluation;
 }
 
 export interface Client {

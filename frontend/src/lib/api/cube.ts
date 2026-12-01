@@ -2,7 +2,7 @@
  * Analysis methods over one dataset (cube of engine measures + engine totals).
  * Shared by the demo source and the API source, so both behave identically.
  */
-import type { CubeRow, Dataset, Overview, OverviewFilters } from "@/types/cri";
+import type { CubeRow, Dataset, Overview, OverviewFilters, PromoEvaluation } from "@/types/cri";
 
 import { groupSum, sumMeasures, withRatios } from "./aggregate";
 import type { CustomerDetail, DataSource, ProductDetail } from "./source";
@@ -32,6 +32,8 @@ export function overviewOf(rows: CubeRow[]): Overview {
   };
 }
 
+export const EMPTY_PROMO: PromoEvaluation = { promotions: [], by_mechanic: [], by_customer: [] };
+
 export const EMPTY_DATASET: Dataset = {
   period: null,
   customers: [],
@@ -45,7 +47,7 @@ export const EMPTY_DATASET: Dataset = {
 
 type CubeMethods = Pick<
   DataSource,
-  "customers" | "products" | "months" | "overview" | "pvm" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
+  "customers" | "products" | "months" | "overview" | "pvm" | "promotions" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
 >;
 
 /** Builds the analysis methods of a DataSource from a dataset loader. */
@@ -66,6 +68,9 @@ export function cubeMethods(load: () => Promise<Dataset>, leakage: () => Promise
     },
     async pvm() {
       return (await load()).pvm ?? [];
+    },
+    async promotions() {
+      return (await load()).promo ?? EMPTY_PROMO;
     },
     async customerTotals() {
       return (await load()).customer_totals;

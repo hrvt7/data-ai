@@ -26,6 +26,7 @@ export function DataTable<T>({
   initialSort,
   caption,
   footer,
+  pageSize,
 }: {
   rows: readonly T[];
   columns: Column<T>[];
@@ -34,8 +35,11 @@ export function DataTable<T>({
   initialSort?: { key: string; dir: "asc" | "desc" };
   caption?: string;
   footer?: ReactNode;
+  /** Show this many rows first, with a button for more (long lists). */
+  pageSize?: number;
 }) {
   const [sort, setSort] = useState(initialSort);
+  const [shown, setShown] = useState(pageSize ?? Infinity);
   const sorted = useMemo(() => {
     const column = columns.find((c) => c.key === sort?.key);
     if (!sort || !column?.sortValue) return rows;
@@ -95,7 +99,7 @@ export function DataTable<T>({
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row) => {
+          {sorted.slice(0, shown).map((row) => {
             const href = rowHref?.(row);
             return (
               <tr key={rowKey(row)} className="border-b border-line transition-colors hover:bg-panel">
@@ -121,6 +125,15 @@ export function DataTable<T>({
         </tbody>
         {footer && <tfoot>{footer}</tfoot>}
       </table>
+      {sorted.length > shown && (
+        <div className="flex items-center justify-between gap-3 px-5 py-3 text-[12.5px] text-muted sm:px-0">
+          <span className="num">{shown} / {sorted.length} sor</span>
+          <button type="button" onClick={() => setShown((n) => n + (pageSize ?? 50))}
+            className="rounded-sm border border-line-strong bg-panel px-2.5 py-1 text-ink-2 hover:text-ink">
+            További {Math.min(pageSize ?? 50, sorted.length - shown)} sor
+          </button>
+        </div>
+      )}
     </div>
   );
 }

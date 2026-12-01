@@ -24,6 +24,7 @@ import type {
   DatasetMeta,
   LeakageTruth,
   Product,
+  PromoEvaluation,
   PvmBridge,
   QualityReport,
   SkuTotals,
@@ -57,9 +58,15 @@ export const demoIds = {
   products: dataset.products.map((p) => p.sku_id),
 };
 
+const cube = cubeMethods(async () => dataset, async () => leakage);
+
 export const demoSource: DataSource = {
   kind: "demo",
-  ...cubeMethods(async () => dataset, async () => leakage),
+  ...cube,
+  // Loaded on demand so the large promotion list is not in every page bundle.
+  async promotions() {
+    return (await import("@/data/demo/promo.json")).default as PromoEvaluation;
+  },
   async meta() {
     return metaJson as DatasetMeta;
   },
