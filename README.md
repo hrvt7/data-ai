@@ -5,7 +5,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma), T04 (adatminőség-ellenőrzés), T05 (aranyadatkészlet – Fruzsina ellenőrzésére vár), T06–T08 (szimulátor: dimenziók, számlasorok, akciók, feltételek, sell-out, beépített igazságok – a T08 paramétereit Fruzsina még átnézi), T09 (szándékos adathibák), T10 (leckeellenőrző és `cri` parancssor), T11–T12 (notebook-generátor, L01–L03 leckék – Fruzsina végigjátszására várnak). A Power BI-próba (T13) előkészítve, futtatásra vár; a lezárás a T14 feladatokban jönnek, egyenként.
+> **Állapot:** a Phase 0 technikai része kész (T01–T14). A teljes lezáráshoz emberi jóváhagyások hiányoznak: aranyadat, szimulátor-paraméterek, leckék végigjátszása, Power BI-próba, ADR 0008–0009. Részletek: [docs/phase-0-review.md](docs/phase-0-review.md). A következő lépés a [Phase 1](docs/phase-1-plan.md): ügyféladat betöltése és az árlépcső.
 
 ## Dokumentáció
 
@@ -13,6 +13,8 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | --- | --- |
 | [CLAUDE.md](CLAUDE.md) | Szabályok a Claude Code számára: cél, architektúra, determinisztikus számítás, AI-korlátok, tesztelés, Learning Mode |
 | [docs/phase-0-plan.md](docs/phase-0-plan.md) | A Phase 0 feladatlistája (T01–T14) és állapota |
+| [docs/phase-0-review.md](docs/phase-0-review.md) | A Phase 0 lezáró átnézése: mi kész, nyitott pontok, kockázatok |
+| [docs/phase-1-plan.md](docs/phase-1-plan.md) | A Phase 1 feladatlistája (tervezet): ingest, betöltés, árlépcső |
 | [docs/learning.md](docs/learning.md) | Learning Mode: a leckeellenőrző használata, adatkészletek, lecke felépítése |
 | [docs/spikes/powerbi-parquet.md](docs/spikes/powerbi-parquet.md) | T13: Power BI–Parquet próba lépései, döntési szabály, eredménylap |
 | [docs/simulator.md](docs/simulator.md) | Az Alpenkorn Foods szimulátor: futtatás, kimenet, paraméterek |
@@ -109,22 +111,28 @@ uv run pytest
 
 ```
 data-ai/
-├─ pyproject.toml        # függőségek, ruff- és pytest-beállítás
+├─ pyproject.toml        # függőségek, ruff- és pytest-beállítás, a `cri` parancs
 ├─ uv.lock               # rögzített verziók
 ├─ .python-version       # 3.13
+├─ CLAUDE.md             # szabályok a Claude Code számára
 ├─ src/cri/              # a Python-csomag
+│  ├─ cli.py             # a `cri` parancssor (generate, validate, powerbi-export, learn)
 │  ├─ db.py              # adatbázis létrehozása és megnyitása
-│  ├─ schema/            # ddl/raw és ddl/core: táblánként egy SQL-fájl (T03); Pandera (T04)
-│  ├─ quality/           # szabálykódok és Markdown-hibalista (T04)
-│  ├─ money.py           # pénznemhelyes összegzés (T04)
-│  ├─ simulator/         # Alpenkorn Foods szimulátor (T06–T09)
-│  └─ learning/          # leckeellenőrző, notebook-generátor (T10–T11)
+│  ├─ schema/            # ddl/raw és ddl/core: táblánként egy SQL-fájl; Pandera-szerződések
+│  ├─ quality/           # szabálykódok és Markdown-hibalista
+│  ├─ money.py           # pénznemhelyes összegzés
+│  ├─ simulator/         # Alpenkorn Foods szimulátor, igazságok, szándékos hibák
+│  ├─ learning/          # leckeellenőrző, adatkészletek, notebook-generátor
+│  └─ powerbi.py         # Power BI-próba exportja (T13)
 ├─ data/
-│  ├─ golden/            # kézzel számolt mini adatkészlet, CALCULATIONS.md, expected/ (T05)
-│  └─ generated/         # szimulátor kimenete – nincs gitben
-├─ learning/lessons/     # leckék (T11–T12)
-├─ CLAUDE.md            # szabályok a Claude Code számára
-├─ docs/                # architecture.md, phase-0-plan.md, adr/
+│  ├─ golden/            # kézzel számolt mini adatkészlet, expected/, piszkos ERP-export
+│  └─ generated/         # szimulátor kimenete, lecke-adatbázisok – nincs gitben
+├─ learning/
+│  ├─ lessons/           # leckék (Markdown a forrás)
+│  ├─ curriculum.yaml    # tanterv
+│  └─ notebooks/         # generált notebookok – nincs gitben
+├─ powerbi/spike/        # a Power BI-próba PBIP-projektje (T13)
+├─ docs/                 # dokumentáció, adr/, spikes/
 └─ tests/                # unit, golden, property, simulator, lessons
 ```
 

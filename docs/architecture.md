@@ -1,7 +1,7 @@
 # Architektúra
 
 > Állapot: Phase 0. A dokumentum a célarchitektúrát írja le, és jelöli, mi készült el.
-> Kapcsolódó döntések: [ADR 0001–0007](adr/README.md).
+> Kapcsolódó döntések: [ADR 0001–0009](adr/README.md).
 
 ## Cél egy mondatban
 
@@ -11,15 +11,15 @@ Egy elemző (Fruzsina) egy ügyfél ERP-exportjából determinisztikusan, vissza
 
 | Réteg | Hol él | Feladat | Állapot |
 | --- | --- | --- | --- |
-| Ingest | `src/cri/ingest/` (később) | Excel/CSV beolvasása változtatás nélkül, forrásmezőkkel | Phase 1 |
+| Ingest | `src/cri/ingest/` (később) | Excel/CSV beolvasása változtatás nélkül, forrásmezőkkel | Phase 1 (P1-01) |
 | Raw | DuckDB `raw` séma | Az import pontos másolata, megkötések nélkül, duplikációkkal (ADR 0007/B) | T03 |
 | Quality | `src/cri/schema/contracts.py`, `src/cri/quality/` | Pandera-szabályok, magyar nyelvű hibalista | T04 |
-| Core | DuckDB `core` séma | Validált csillagséma kulcsokkal, `list_price` és `*_eur` értékekkel | T03 (séma), Phase 1 (betöltés) |
-| Metric Library | `src/cri/metrics/` (később) | Tesztelt számítások → `gold_*` táblák, `run_id`-val | Phase 1 |
-| Export | Parquet + `control_totals.csv` | Átadás a Power BI-nak (ADR 0003) | T13 próba, Phase 1 |
+| Core | DuckDB `core` séma | Validált csillagséma kulcsokkal, `list_price_eur` és `*_eur` értékekkel | T03 (séma); a szimulátor saját adatát betölti (T06–T08); ügyféladat: Phase 1 (P1-02) |
+| Metric Library | `src/cri/metrics/` (később) | Tesztelt számítások → `gold_*` táblák, `run_id`-val; első elem az árlépcső | Phase 1 (P1-03–P1-05) |
+| Export | Parquet / CSV + `control_totals.csv` | Átadás a Power BI-nak (ADR 0003) | T13 próba előkészítve (`cri powerbi-export`); Phase 1 (P1-06) |
 | Riport | PDF | Vezetői riport ugyanazokból a gold táblákból | Phase 1 |
-| Learning Mode | `src/cri/learning/`, `learning/lessons/` | Leckék, determinisztikus ellenőrző | T10–T12 |
-| Szimulátor | `src/cri/simulator/` | Alpenkorn Foods tesztadat beépített igazságokkal | T06–T09 |
+| Learning Mode | `src/cri/learning/`, `learning/lessons/` | Leckék, determinisztikus ellenőrző, notebookok | T10–T12 (L01–L03) |
+| Szimulátor | `src/cri/simulator/` | Alpenkorn Foods tesztadat beépített igazságokkal és szándékos hibákkal | T06–T09 |
 
 ## Adatfolyam
 

@@ -27,7 +27,7 @@
 | T11 | Notebook-generátor és L01 | Elkészült, CI zöld – Fruzsina végigjátszására vár |
 | T12 | L02 és L03 | Elkészült, CI zöld – az L01 visszajelzése előtt, Ádám engedélyével; Fruzsina végigjátszására vár |
 | T13 | Power BI–Parquet próba | Előkészítve (export, M-szkriptek, kontrollösszegek, útmutató) – a próbát Ádám vagy Fruzsina futtatja Windowson |
-| T14 | Phase 0 lezárás | – |
+| T14 | Phase 0 lezárás | Kész (átnézés, README, Phase 1 terv); a Phase 0 a `docs/phase-0-review.md` nyitott pontjai után zárul |
 
 ---
 
