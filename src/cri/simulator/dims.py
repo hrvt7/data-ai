@@ -22,6 +22,7 @@ from cri.simulator.config import CATEGORIES, CUSTOMERS, SimulatorConfig
 __all__ = [
     "DIMENSION_TABLES",
     "austrian_public_holidays",
+    "build_calendar",
     "easter_sunday",
     "generate_dimensions",
 ]
@@ -76,12 +77,17 @@ def austrian_public_holidays(year: int) -> frozenset[date]:
 
 def _calendar(config: SimulatorConfig) -> pd.DataFrame:
     """One row per day of the simulation period."""
+    return build_calendar(config.start_date, config.end_date)
+
+
+def build_calendar(first: date, last: date) -> pd.DataFrame:
+    """``dim_calendar`` rows for every day from ``first`` to ``last`` (Austrian holidays)."""
     holidays: set[date] = set()
-    for year in range(config.start_date.year, config.end_date.year + 1):
+    for year in range(first.year, last.year + 1):
         holidays |= austrian_public_holidays(year)
     rows = []
-    day = config.start_date
-    while day <= config.end_date:
+    day = first
+    while day <= last:
         iso = day.isocalendar()
         rows.append(
             {
