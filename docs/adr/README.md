@@ -12,3 +12,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0006](0006-lessons-markdown-source.md) | A leckék forrása Markdown, a notebook generált | Elfogadva |
 | [0007](0007-data-handling-rules.md) | Adatkezelési alapszabályok: listaár, nyers réteg, pénznem, jóváírás | Elfogadva |
 | [0008](0008-numpy-direct-dependency.md) | numpy közvetlen függőségként a szimulátor véletlengenerátorához | Javasolt – Ádám jóváhagyására vár |
+| [0009](0009-pyyaml-for-lesson-files.md) | PyYAML a lecke- és haladásfájlokhoz | Javasolt – Ádám jóváhagyására vár |
