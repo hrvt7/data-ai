@@ -31,7 +31,9 @@ A promotion *paid off* when its incremental contribution is positive. Known limi
 of other SKUs; the baseline uses COGS of the promo date so that cost changes do not
 move the result.
 
-Money is ``Decimal``; rounding once, at the end (cents; ratios to 4 places).
+Money is ``Decimal`` (DuckDB DECIMAL values arrive in pandas as float64 and are
+converted through their shortest text form, as in ``cri.metrics.waterfall``); rounding
+once, at the end (cents; ratios to 4 places).
 """
 
 from __future__ import annotations
@@ -104,6 +106,11 @@ ORDER BY p.start_date, p.promo_id
 """
 
 
+def _d(value: object) -> Decimal:
+    """DuckDB hands DECIMAL to pandas as float64; go through its shortest text form."""
+    return Decimal(str(value))
+
+
 def _q(value: Decimal | None, step: Decimal = CENT) -> Decimal | None:
     return None if value is None else value.quantize(step, ROUND_HALF_UP)
 
@@ -120,9 +127,9 @@ def promo_evaluation(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     out = []
     for r in rows.to_dict("records"):
         promo_units = Decimal(int(r["promo_units"]))
-        promo_net = Decimal(r["promo_net_eur"])
-        promo_cogs = Decimal(r["promo_cogs_eur"])
-        fee = Decimal(r["fee_eur"])
+        promo_net = _d(r["promo_net_eur"])
+        promo_cogs = _d(r["promo_cogs_eur"])
+        fee = _d(r["fee_eur"])
         record = {
             k: r[k] for k in ("promo_id", "customer_id", "sku_id", "mechanic", "baseline_orders")
         } | {
@@ -138,9 +145,9 @@ def promo_evaluation(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
         if r["baseline_orders"]:
             base_units_sum = Decimal(int(r["baseline_units_sum"]))
             base_units = base_units_sum / Decimal(int(r["baseline_orders"]))
-            base_price = Decimal(r["baseline_net_sum"]) / base_units_sum
+            base_price = _d(r["baseline_net_sum"]) / base_units_sum
             promo_price = promo_net / promo_units
-            cogs_unit = Decimal(r["cogs_per_unit_eur"])
+            cogs_unit = _d(r["cogs_per_unit_eur"])
             investment = promo_units * (base_price - promo_price)
             base_contrib = base_units * (base_price - cogs_unit)
             incremental = promo_net - promo_cogs - fee - base_contrib
