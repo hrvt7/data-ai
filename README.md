@@ -1,1 +1,110 @@
-# data-ai
+# data-ai – Commercial & Revenue Intelligence
+
+Belső elemzői munkakörnyezet FMCG-gyártók árazási, akciós és profitabilitási elemzéséhez (Revenue Growth Management).
+A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation”, ez ugyanaz a repó.
+
+**Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
+
+> **Állapot:** Phase 0, T01 kész (repó és eszközlánc). Még nincs benne adatmodell, szimulátor és lecke – ezek a T02–T14 feladatokban jönnek, egyenként.
+
+---
+
+## Környezet beállítása
+
+### 1. Az uv telepítése (egyszer)
+
+Az `uv` kezeli a Python-verziót, a virtuális környezetet és a csomagokat. Mást nem kell telepíteni.
+
+- **macOS / Linux:**
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+
+Ellenőrzés: `uv --version`. Részletek: <https://docs.astral.sh/uv/getting-started/installation/>
+
+### 2. A repó letöltése
+
+```bash
+git clone https://github.com/hrvt7/data-ai.git
+cd data-ai
+```
+
+Ha nem szeretnél parancssori gitet használni, a GitHub Desktop is megfelel: *File → Clone repository → hrvt7/data-ai*.
+
+### 3. A csomagok telepítése
+
+```bash
+uv sync
+```
+
+Ez automatikusan letölti a Python 3.13-at (ha még nincs a gépen), létrehozza a `.venv` mappát, és pontosan az `uv.lock`-ban rögzített verziókat telepíti. Alapból a `core` és a `dev` csoport kerül fel.
+
+**Tanuláshoz (JupyterLab) is:**
+
+```bash
+uv sync --group learn
+uv run jupyter lab
+```
+
+### 4. Ellenőrzés
+
+```bash
+uv run pytest                  # tesztek
+uv run ruff check .            # kódellenőrzés (lint)
+uv run ruff format --check .   # formázás ellenőrzése
+```
+
+Ha mind a három hiba nélkül lefut, a környezet rendben van.
+
+---
+
+## Függőségi csoportok
+
+| Csoport | Csomagok | Kinek kell |
+| --- | --- | --- |
+| `core` (fő függőségek) | duckdb, pandas, pandera, sqlglot, plotly, openpyxl | mindenkinek |
+| `learn` | jupyterlab | a leckékhez (Fruzsina) |
+| `dev` | pytest, hypothesis, ruff | fejlesztéshez és a CI-hoz |
+
+A pontos verziókat az `uv.lock` rögzíti. Új csomag csak döntési feljegyzéssel (ADR, `docs/adr/`) kerülhet be.
+
+Csomag frissítése (csak tudatosan, tesztek után):
+
+```bash
+uv lock --upgrade-package <csomagnév>
+uv run pytest
+```
+
+---
+
+## Mappaszerkezet
+
+```
+data-ai/
+├─ pyproject.toml        # függőségek, ruff- és pytest-beállítás
+├─ uv.lock               # rögzített verziók
+├─ .python-version       # 3.13
+├─ src/cri/              # a Python-csomag
+│  ├─ schema/            # DDL és Pandera-szerződések (T03–T04)
+│  ├─ quality/           # adatminőség-ellenőrzés (T04)
+│  ├─ simulator/         # Alpenkorn Foods szimulátor (T06–T09)
+│  └─ learning/          # leckeellenőrző, notebook-generátor (T10–T11)
+├─ data/
+│  ├─ golden/            # kézzel számolt mini adatkészlet (T05)
+│  └─ generated/         # szimulátor kimenete – nincs gitben
+├─ learning/lessons/     # leckék (T11–T12)
+├─ docs/adr/             # döntési feljegyzések (T02)
+└─ tests/                # unit, golden, property, simulator, lessons
+```
+
+## Nyelvi szabály
+
+Dokumentáció, leckék és felhasználói üzenetek magyarul; kód, változó-, függvény-, tábla- és mezőnevek, valamint commit üzenetek angolul.
+
+## CI
+
+A `.github/workflows/ci.yml` minden pushnál és pull requestnél lefuttatja a ruff ellenőrzéseit és a teszteket a rögzített (`uv sync --locked`) környezetben.
