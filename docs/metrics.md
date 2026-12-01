@@ -30,3 +30,27 @@ Ahol Q0, P0 az alapidőszak, Q1, P1 az összevetett időszak; ᵀ a mindkét id�
 **Tesztek** (`tests/metrics/test_pvm.py`): Hypothesis – a komponensek összege bármilyen adaton centre a teljes változás; tiszta ár-, volumen- és mixváltozás csak a saját komponensében jelenik meg; új, megszűnt és csak visszárus tétel külön sorban; az aranyadaton a teljes változás egyezik a kézzel ellenőrzött nettó árbevétellel; a szimulátor 2026-os áremelése 2–8%-os pozitív árhatásként jelenik meg (indoklás a teszt leírásában).
 
 **Ismert korlátok:** a mennyiség darab, a kiszerelések közötti váltás mixként jelenik meg (ez szándékos: a 750 g-os granoláról a szeletre váltás valódi összetétel-változás). Árfolyamhatás nincs külön: minden összeg EUR-ban, a havi rögzített árfolyammal (ADR 0007).
+
+## Akcióértékelés (W12, `cri.metrics.promo`)
+
+**Kérdés:** megérte-e az akció a pluszvolumen és az árengedmény után?
+
+**Alapvonal:** ugyanannak a vevőnek ugyanabból a termékből a ±28 napon belüli, nem akciós számlasorai (jóváírás nélkül). Alapvonal-mennyiség = ezek átlagos rendelt mennyisége; alapár = nettó árbevételük / mennyiségük. Ez megegyezik a szimulátor `promo_uplift_20pct_median` igazságának definíciójával. Alapvonal nélküli akció „nem értékelhető”.
+
+| Mérőszám | Képlet |
+| --- | --- |
+| Uplift | akciós mennyiség / alapvonal-mennyiség |
+| Ráfordítás | akciós mennyiség × (alapár − akciós nettó ár) + akcióhoz kötött díj |
+| Akciós díj | a vevő és a termék SKU-specifikus marketingtámogatása (`marketing_support`), amelynek időszaka az akción belül van – a kihelyezési díj |
+| Akciós fedezet | akciós nettó árbevétel − önköltség − díj |
+| Alapvonal-fedezet | alapvonal-mennyiség × (alapár − önköltség/db az akció napján) |
+| Többletfedezet | akciós fedezet − alapvonal-fedezet |
+| ROI | többletfedezet / ráfordítás (ha a ráfordítás pozitív) |
+
+**Ítélet:** megtérült, ha a többletfedezet pozitív (szabály, nem AI).
+
+**Példa az aranyadaton (PR1, C01 × S03, 20%-os akció):** akciós sor 300 db, 720,00 € nettó; alapvonal a 03-02-i (200 db, 570,00 €) és a 04-06-i (180 db, 513,00 €) sor: 190 db, 2,85 €/db. Ráfordítás 300 × (2,85 − 2,40) = 135,00 €; akciós fedezet 720 − 300 × 1,60 = 240,00 €; alapvonal-fedezet 190 × (2,85 − 1,60) = 237,50 €; többletfedezet 2,50 € – éppen megtérült. *Fruzsina ellenőrzésére vár.*
+
+**Tesztek** (`tests/metrics/test_promo.py`): az aranyadaton pandasos, független újraszámolással egyezik; a szimulátoron a 20%-os akciók medián upliftje egyezik az igazsággal (0,0001-es tűréssel, indoklás a tesztben); a mélyebb kedvezmény nagyobb upliftet ad; a kihelyezési díj minden display akcióhoz hozzárendelődik; önköltség nélkül az értékelés megáll.
+
+**Ismert korlátok:** az akció utáni visszaesés (előrevásárlás) és a többi termék kannibalizációja még nincs benne; a sell-out (kasszaadat) alapú értékelés későbbi lépés.
