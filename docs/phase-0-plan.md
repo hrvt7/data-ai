@@ -19,7 +19,7 @@
 | T03 | Adatbázis-séma (DDL) | Kész, a main ágon |
 | T04 | Adatszerződések Panderában | Kész, a main ágon |
 | T05 | Aranyadatkészlet | Elkészült, CI zöld – Fruzsina kézi ellenőrzésére vár |
-| T06 | Szimulátor: dimenziók | – |
+| T06 | Szimulátor: dimenziók | Kész, CI zöld – az ADR 0008 (numpy) Ádám jóváhagyására vár |
 | T07 | Szimulátor: sell-in és keresleti modell | – |
 | T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | – |
 | T09 | Szimulátor: szándékos adathibák | – |
