@@ -24,7 +24,7 @@
 | T08 | Szimulátor: akciók, off-invoice, sell-out, igazságok | Elkészült, CI zöld – Fruzsina szakmai átnézésére vár (paraméterek hihetősége) |
 | T09 | Szimulátor: szándékos adathibák | Kész, CI zöld |
 | T10 | Leckeellenőrző | Kész, CI zöld – az ADR 0009 (PyYAML) Ádám jóváhagyására vár |
-| T11 | Notebook-generátor és L01 | – |
+| T11 | Notebook-generátor és L01 | Elkészült, CI zöld – Fruzsina végigjátszására vár |
 | T12 | L02 és L03 | – |
 | T13 | Power BI–Parquet próba | – |
 | T14 | Phase 0 lezárás | – |

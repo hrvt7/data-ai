@@ -2,6 +2,32 @@
 
 A leckék célja, hogy Fruzsina a saját üzleti kérdésein keresztül tanulja meg az SQL-t és a Pythont. Minden választ egy gép ellenőriz, mindig ugyanúgy. Az ítéletet soha nem egy AI mondja ki: a válasz akkor helyes, ha az eredménye megegyezik az előre kiszámolt, kézzel ellenőrzött eredménnyel.
 
+## Első lépések (Fruzsinának)
+
+```bash
+uv sync --group learn              # egyszer: JupyterLab telepítése
+uv run cri learn build             # a leckékből notebookok: learning/notebooks/
+uv run --group learn jupyter lab   # megnyílik a böngészőben
+```
+
+A JupyterLabban nyisd meg a `learning/notebooks/L01_netto_arbevetel.ipynb` fájlt, és cellánként haladj végig rajta (Shift+Enter). Az első cella betölti a segédfüggvényeket:
+
+- `sql("SELECT ...")`: lefuttat egy lekérdezést, és táblázatként mutatja az eredményt;
+- `hint("L01", 1)`: tipp (1 = irány, 2 = módszer, 3 = részlet);
+- `check("L01", valasz)`: ellenőrzi a válaszodat.
+
+A notebook generált fájl: ha átírod, a következő `cri learn build` felülírja. A saját jegyzeteidet tartsd külön notebookban.
+
+## Leckék
+
+| Lecke | Új fogalom | Üzleti kérdés | Állapot |
+| --- | --- | --- | --- |
+| L01 – Nettó árbevétel | `SUM` és `GROUP BY` | Mennyi a nettó számlázott árbevétel pénznemenként? | kész, első végigjátszásra vár |
+| L02 – Listaár és számlaár | `WHERE` és számolt oszlopok | Hol tér el a számlaár a listaártól? | tervezett (T12) |
+| L03 – Adatminőség | `COUNT` és `HAVING` | Hol van duplikáció és hiányzó önköltség? | tervezett (T12) |
+
+A tanterv a `learning/curriculum.yaml`-ban van.
+
 ## Hogyan ellenőrizd a válaszodat?
 
 **Parancssorból:** mentsd a lekérdezést egy fájlba (például `valasz.sql`), majd futtasd:
@@ -11,7 +37,7 @@ uv run cri learn check L01 valasz.sql
 uv run cri learn hint L01 --level 1     # tipp: 1 = irány, 2 = módszer, 3 = részlet
 ```
 
-**Notebookból** (a T11-től):
+**Notebookból:**
 
 ```python
 from cri.learning.checker import check
