@@ -17,6 +17,7 @@ import duckdb
 import pandas as pd
 
 from cri.load import raw_columns
+from cri.metrics.promo import promo_evaluation, promo_summary
 from cri.metrics.pvm import COMPONENTS, PvmResult, pvm
 from cri.metrics.waterfall import MEASURES, customer_profitability, price_waterfall
 from cri.quality.categories import CATEGORIES, SEVERITY
@@ -26,6 +27,7 @@ __all__ = [
     "RATIOS",
     "activity_view",
     "dataset_view",
+    "promotions_view",
     "pvm_presets",
     "pvm_view",
     "quality_view",
@@ -201,6 +203,48 @@ def pvm_view(result: PvmResult, preset: dict, top: int = 15) -> dict:
     }
 
 
+_PROMO_FIELDS = (
+    "promo_id", "customer_id", "sku_id", "start_date", "end_date", "mechanic", "depth_pct",
+    "evaluable", "promo_units", "baseline_units", "uplift", "investment_eur", "fee_eur",
+    "incremental_contribution_eur", "roi", "paid_off",
+)  # fmt: skip
+
+
+def _plain(key: str, value: object) -> object:
+    if value is None or isinstance(value, bool | str):
+        return value
+    if key in (
+        "promo_units",
+        "baseline_orders",
+        "promo_count",
+        "evaluable_count",
+        "paid_off_count",
+    ):
+        return int(value)
+    if key.endswith("_eur"):
+        return _num(value)
+    if hasattr(value, "is_integer") or isinstance(value, Decimal):
+        return _num(value, 4)
+    return value
+
+
+def promotions_view(con: duckdb.DuckDBPyConnection) -> dict:
+    """Promotion evaluation: every promotion plus summaries by mechanic × depth and customer."""
+    evaluation = promo_evaluation(con)
+    if evaluation.empty:
+        return {"promotions": [], "by_mechanic": [], "by_customer": []}
+
+    def rows(frame: pd.DataFrame, fields: tuple[str, ...] | None = None) -> list[dict]:
+        cols = list(fields) if fields else list(frame.columns)
+        return [{k: _plain(k, r[k]) for k in cols} for r in frame.to_dict("records")]
+
+    return {
+        "promotions": rows(evaluation, _PROMO_FIELDS),
+        "by_mechanic": rows(promo_summary(evaluation)),
+        "by_customer": rows(promo_summary(evaluation, ("customer_id",))),
+    }
+
+
 def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
     """Analysis views of a processed (``ready``) database.
 
@@ -243,4 +287,5 @@ def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
         "sku_totals": records(customer_profitability(waterfall, ("sku_id",))),
         "waterfall_total": records(total.drop(columns="scope"))[0] if len(cube) else None,
         "pvm": bridges,
+        "promo": promotions_view(con),
     }
