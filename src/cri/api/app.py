@@ -30,6 +30,8 @@ __all__ = ["DEFAULT_ORIGINS", "create_app"]
 #: Browser origins allowed by default: the local Next.js dev and production server.
 DEFAULT_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
 DATASET_FILE = "dataset.json"
+#: Bump when the dataset view gains or changes fields, so cached files are rebuilt.
+VIEWS_VERSION = 2
 
 
 class ClientIn(BaseModel):
@@ -164,7 +166,7 @@ def create_app(
 
     @app.get("/api/uploads/{upload_id}/dataset")
     def dataset(upload_id: str) -> dict:
-        """Analysis views (waterfall cube and profitability) of a ready upload.
+        """Analysis views (waterfall cube, profitability, PVM bridges) of a ready upload.
 
         Computed once by the engine and kept next to the upload, since a processed
         upload never changes.
@@ -172,12 +174,15 @@ def create_app(
         upload, folder = ready_folder(upload_id)
         cached = folder / DATASET_FILE
         if cached.exists():
-            return json.loads(cached.read_text("utf-8"))
+            payload = json.loads(cached.read_text("utf-8"))
+            if payload.get("views_version") == VIEWS_VERSION:
+                return payload
         con = db.connect(folder / DATABASE_NAME, read_only=True)
         try:
             payload = dataset_view(con) | {
                 "upload": _upload_full(upload),
                 "code_version": cri.__version__,
+                "views_version": VIEWS_VERSION,
             }
         finally:
             con.close()

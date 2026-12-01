@@ -17,6 +17,7 @@ import duckdb
 import pandas as pd
 
 from cri.load import raw_columns
+from cri.metrics.pvm import COMPONENTS, PvmResult, pvm
 from cri.metrics.waterfall import MEASURES, customer_profitability, price_waterfall
 from cri.quality.categories import CATEGORIES, SEVERITY
 from cri.workspace.template import OPTIONAL_TABLES, REQUIRED_TABLES
@@ -25,6 +26,8 @@ __all__ = [
     "RATIOS",
     "activity_view",
     "dataset_view",
+    "pvm_presets",
+    "pvm_view",
     "quality_view",
     "template_view",
     "upload_view",
@@ -143,6 +146,61 @@ def template_view() -> dict:
     }
 
 
+def _shift(month: str, months: int) -> str:
+    year, mon = (int(x) for x in month.split("-"))
+    index = year * 12 + mon - 1 + months
+    return f"{index // 12:04d}-{index % 12 + 1:02d}"
+
+
+def pvm_presets(months: list[str]) -> list[dict]:
+    """Standard comparisons that the data supports (newest month = ``months[-1]``)."""
+    if not months:
+        return []
+    first, last = min(months), max(months)
+    candidates = [
+        ("last12_vs_prev12", "Utolsó 12 hónap az előző 12 hónaphoz", 12, 12),
+        ("last3_vs_ly", "Utolsó 3 hónap az egy évvel korábbihoz", 3, 12),
+        ("last1_vs_ly", "Utolsó hónap az egy évvel korábbihoz", 1, 12),
+        ("last1_vs_prev1", "Utolsó hónap az előzőhöz", 1, 1),
+    ]
+    presets = []
+    for preset_id, label, length, back in candidates:
+        current = (_shift(last, -(length - 1)), last)
+        base = (_shift(current[0], -back), _shift(last, -back))
+        if base[0] >= first:
+            presets.append({"id": preset_id, "label": label, "base": base, "current": current})
+    return presets
+
+
+def pvm_view(result: PvmResult, preset: dict, top: int = 15) -> dict:
+    """One PVM bridge for display: totals, components and the items that moved most."""
+    items = result.items.assign(abs_change=result.items["change_eur"].map(abs))
+    biggest = items.sort_values(
+        ["abs_change", *result.by], ascending=[False, *[True] * len(result.by)]
+    )
+    money = ["base_revenue_eur", "current_revenue_eur", "change_eur"] + [
+        f"{c}_eur" for c in COMPONENTS
+    ]
+    return {
+        "id": preset["id"],
+        "label": preset["label"],
+        "base": {"first_month": result.base[0], "last_month": result.base[1]},
+        "current": {"first_month": result.current[0], "last_month": result.current[1]},
+        "by": list(result.by),
+        "base_revenue_eur": _num(result.base_revenue_eur),
+        "current_revenue_eur": _num(result.current_revenue_eur),
+        "change_eur": _num(result.change_eur),
+        "components": {k: _num(v) for k, v in result.components.items()},
+        "item_count": len(items),
+        "top_items": [
+            {k: row[k] for k in result.by}
+            | {"base_units": int(row["base_units"]), "current_units": int(row["current_units"])}
+            | {k: _num(row[k]) for k in money}
+            for row in biggest.head(top).to_dict("records")
+        ],
+    }
+
+
 def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
     """Analysis views of a processed (``ready``) database.
 
@@ -164,6 +222,10 @@ def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
         waterfall.groupby(["month", "customer_id", "category"])[list(MEASURES)].sum().reset_index()
     )
     total = customer_profitability(waterfall.assign(scope="total"), ("scope",))
+    bridges = [
+        pvm_view(pvm(waterfall, tuple(p["base"]), tuple(p["current"])), p)
+        for p in pvm_presets(sorted(set(waterfall["month"])))
+    ]
     return {
         "period": (
             {"first_month": min(cube["month"]), "last_month": max(cube["month"])}
@@ -180,4 +242,5 @@ def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
         "customer_totals": records(customer_profitability(waterfall, ("customer_id",))),
         "sku_totals": records(customer_profitability(waterfall, ("sku_id",))),
         "waterfall_total": records(total.drop(columns="scope"))[0] if len(cube) else None,
+        "pvm": bridges,
     }

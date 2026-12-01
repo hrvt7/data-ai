@@ -86,6 +86,14 @@ def test_dataset_is_cached_and_consistent(api: TestClient, ready: dict) -> None:
     }
 
 
+def test_dataset_has_pvm_bridge(api: TestClient, ready: dict) -> None:
+    """The golden data (March and April) supports the month-on-month bridge."""
+    data = api.get(f"/api/uploads/{ready['upload_id']}/dataset").json()
+    assert [b["id"] for b in data["pvm"]] == ["last1_vs_prev1"]
+    bridge = data["pvm"][0]
+    assert abs(sum(bridge["components"].values()) - bridge["change_eur"]) <= 0.001
+
+
 def test_current_and_lists(api: TestClient, ready: dict) -> None:
     """The newest ready upload is the current one; lists include it."""
     assert api.get("/api/current").json()["upload"]["upload_id"] == ready["upload_id"]
