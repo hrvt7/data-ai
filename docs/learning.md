@@ -22,9 +22,9 @@ A notebook generált fájl: ha átírod, a következő `cri learn build` felül�
 
 | Lecke | Új fogalom | Üzleti kérdés | Állapot |
 | --- | --- | --- | --- |
-| L01 – Nettó árbevétel | `SUM` és `GROUP BY` | Mennyi a nettó számlázott árbevétel pénznemenként? | kész, első végigjátszásra vár |
-| L02 – Listaár és számlaár | `WHERE` és számolt oszlopok | Hol tér el a számlaár a listaártól? | tervezett (T12) |
-| L03 – Adatminőség | `COUNT` és `HAVING` | Hol van duplikáció és hiányzó önköltség? | tervezett (T12) |
+| L01 – Nettó árbevétel | `SUM` és `GROUP BY` | Mennyi a nettó számlázott árbevétel pénznemenként? | kész, végigjátszásra vár |
+| L02 – Listaár és számlaár | `WHERE` és számolt oszlop | Mely számlasorokon számláztunk a listaár alatt, és mennyit veszítettünk? | kész, végigjátszásra vár |
+| L03 – Duplikált számlasorok | `COUNT` és `HAVING` | Mely számlasorok szerepelnek többször az ügyfél ERP-exportjában? | kész, végigjátszásra vár |
 
 A tanterv a `learning/curriculum.yaml`-ban van.
 
@@ -70,14 +70,15 @@ Sikeres válasz után a `learning/progress.yaml` frissül: lecke, első és utol
 
 ## Adatkészletek
 
-A leckék két adatbázison futhatnak. Mindkettőt az első használatkor építi fel a rendszer a `data/generated/lessons/` mappába (ez nincs gitben):
+A leckék három adatbázison futhatnak. Mindegyiket az első használatkor építi fel a rendszer a `data/generated/lessons/` mappába (ez nincs gitben):
 
 | Név | Tartalom |
 | --- | --- |
 | `golden` | A kézzel ellenőrzött aranyadat (`data/golden/`, T05): 12 számlasor, minden szám kézzel visszaszámolható. |
-| `alpenkorn` | A teljes szimulált év (seed 42): kb. 22 ezer számlasor, akciók, feltételek, sell-out. |
+| `alpenkorn` | A teljes szimulált időszak (seed 42): kb. 22 ezer számlasor, akciók, feltételek, sell-out. |
+| `golden_dirty` | Az aranyadat, de a számlasorok a piszkos ERP-exportból (`data/golden/erp_export_dirty.xlsx`, két duplikációval). Csak a nyers réteg töltődik be: a táblákat `raw.` előtaggal kérdezd (pl. `raw.fact_sell_in`), a `core` üres. |
 
-A lekérdezések a `core` sémán futnak, ezért a táblanév elé nem kell sémát írni (`fact_sell_in`, nem `core.fact_sell_in`).
+A lekérdezések alapból a `core` sémán futnak, ezért a táblanév elé nem kell sémát írni (`fact_sell_in`, nem `core.fact_sell_in`). A nyers réteghez a `raw.` előtag kell.
 
 ## Egy lecke felépítése
 

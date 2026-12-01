@@ -5,7 +5,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma), T04 (adatminőség-ellenőrzés), T05 (aranyadatkészlet – Fruzsina ellenőrzésére vár), T06–T08 (szimulátor: dimenziók, számlasorok, akciók, feltételek, sell-out, beépített igazságok – a T08 paramétereit Fruzsina még átnézi), T09 (szándékos adathibák), T10 (leckeellenőrző és `cri` parancssor), T11 (notebook-generátor és az L01 lecke – Fruzsina végigjátszására vár). A további leckék és a lezárás a T12–T14 feladatokban jönnek, egyenként.
+> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma), T04 (adatminőség-ellenőrzés), T05 (aranyadatkészlet – Fruzsina ellenőrzésére vár), T06–T08 (szimulátor: dimenziók, számlasorok, akciók, feltételek, sell-out, beépített igazságok – a T08 paramétereit Fruzsina még átnézi), T09 (szándékos adathibák), T10 (leckeellenőrző és `cri` parancssor), T11–T12 (notebook-generátor, L01–L03 leckék – Fruzsina végigjátszására várnak). A Power BI-próba és a lezárás a T13–T14 feladatokban jönnek, egyenként.
 
 ## Dokumentáció
 
