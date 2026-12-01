@@ -1,4 +1,5 @@
-"""Command line: ``cri generate``, ``cri validate`` and ``cri learn check|hint|build``.
+"""Command line: ``cri generate``, ``cri validate``, ``cri powerbi-export`` and
+``cri learn check|hint|build``.
 
 Built on argparse (CLAUDE.md: no click/typer). Messages are in Hungarian. Exit code
 is 0 on success, 1 when a check fails or the data has findings, 2 on wrong usage.
@@ -55,6 +56,15 @@ def _validate(args: argparse.Namespace) -> int:
     return 1 if report.has_findings else 0
 
 
+def _powerbi_export(args: argparse.Namespace) -> int:
+    from cri.powerbi import export_spike
+
+    totals = export_spike(Path(args.run), Path(args.out))
+    print(f"Power BI-próba fájljai: {totals.parent}")
+    print(f"Kontrollösszegek: {totals}")
+    return 0
+
+
 def _learn_check(args: argparse.Namespace) -> int:
     from cri.learning.checker import check_file
 
@@ -95,6 +105,13 @@ def _parser() -> argparse.ArgumentParser:
     validate.add_argument("path", help="futási mappa vagy .duckdb fájl")
     validate.add_argument("--report", help="a Markdown-jelentés fájlba írása")
     validate.set_defaults(func=_validate)
+
+    powerbi = commands.add_parser(
+        "powerbi-export", help="Power BI-próba (T13): Parquet, CSV, M-szkriptek, kontrollösszegek"
+    )
+    powerbi.add_argument("run", help="futási mappa (cri generate) vagy .duckdb fájl")
+    powerbi.add_argument("--out", default="data/generated/powerbi-spike", help="célmappa")
+    powerbi.set_defaults(func=_powerbi_export)
 
     learn = commands.add_parser("learn", help="Learning Mode")
     learn_commands = learn.add_subparsers(dest="learn_command", required=True)
