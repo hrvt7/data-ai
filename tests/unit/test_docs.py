@@ -66,7 +66,12 @@ def test_adr_has_required_sections(adr_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "doc_path",
-    [ROOT / "README.md", ROOT / "docs" / "architecture.md", *sorted(ADR_DIR.glob("*.md"))],
+    [
+        ROOT / "README.md",
+        ROOT / "docs" / "architecture.md",
+        ROOT / "docs" / "data-model.md",
+        *sorted(ADR_DIR.glob("*.md")),
+    ],
     ids=lambda p: p.relative_to(ROOT).as_posix(),
 )
 def test_relative_links_resolve(doc_path: Path) -> None:

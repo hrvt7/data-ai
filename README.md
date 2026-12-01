@@ -5,7 +5,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** Phase 0. T01 (repó és eszközlánc) kész, T02 (CLAUDE.md és döntési feljegyzések) átnézésre vár. Még nincs benne adatmodell, szimulátor és lecke – ezek a T03–T14 feladatokban jönnek, egyenként.
+> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma) – a T02 és a T03 átnézésre vár. Még nincs benne szimulátor és lecke – ezek a T04–T14 feladatokban jönnek, egyenként.
 
 ## Dokumentáció
 
@@ -14,6 +14,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [CLAUDE.md](CLAUDE.md) | Szabályok a Claude Code számára: cél, architektúra, determinisztikus számítás, AI-korlátok, tesztelés, Learning Mode |
 | [docs/phase-0-plan.md](docs/phase-0-plan.md) | A Phase 0 feladatlistája (T01–T14) és állapota |
 | [docs/architecture.md](docs/architecture.md) | Rétegek, adatfolyam, adatmodell röviden |
+| [docs/data-model.md](docs/data-model.md) | Mezőszótár: minden tábla és mező jelentése |
 | [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0007) |
 
 ---
@@ -98,7 +99,8 @@ data-ai/
 ├─ uv.lock               # rögzített verziók
 ├─ .python-version       # 3.13
 ├─ src/cri/              # a Python-csomag
-│  ├─ schema/            # DDL és Pandera-szerződések (T03–T04)
+│  ├─ db.py              # adatbázis létrehozása és megnyitása
+│  ├─ schema/            # ddl/raw és ddl/core: táblánként egy SQL-fájl (T03); Pandera (T04)
 │  ├─ quality/           # adatminőség-ellenőrzés (T04)
 │  ├─ simulator/         # Alpenkorn Foods szimulátor (T06–T09)
 │  └─ learning/          # leckeellenőrző, notebook-generátor (T10–T11)

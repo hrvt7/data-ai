@@ -15,8 +15,8 @@
 | Feladat | Cím | Állapot |
 | --- | --- | --- |
 | T01 | Repó és eszközlánc | Kész (CI zöld), összevonásra vár |
-| T02 | CLAUDE.md és ADR-ek | Folyamatban – átnézésre vár |
-| T03 | Adatbázis-séma (DDL) | – |
+| T02 | CLAUDE.md és ADR-ek | Kész (CI zöld), átnézésre és összevonásra vár |
+| T03 | Adatbázis-séma (DDL) | Kész (CI zöld), átnézésre vár |
 | T04 | Adatszerződések Panderában | – |
 | T05 | Aranyadatkészlet | – |
 | T06 | Szimulátor: dimenziók | – |
@@ -51,7 +51,7 @@
 
 - **Mit:** `raw` séma megkötések nélkül, forrásmezőkkel (`source_file`, `source_row`, `file_sha256`, `ingested_at`); `core` séma: `CREATE TABLE` a 11 táblára, elsődleges kulcsokkal, NOT NULL-okkal, CHECK-feltételekkel; `db.py`, ami üres adatbázist hoz létre.
 - **Miért:** a séma a szerződés a szimulátor, a minőségellenőrző és később az ügyféladat között.
-- **Fájlok:** `src/cri/schema/ddl/raw/*.sql`, `src/cri/schema/ddl/core/*.sql`, `src/cri/db.py`, `docs/data-model.md`.
+- **Fájlok:** `src/cri/schema/ddl/raw/*.sql`, `src/cri/schema/ddl/core/*.sql`, `src/cri/db.py`, `docs/data-model.md`, `tests/unit/test_db_schema.py`.
 - **Teszt:** üres adatbázis létrehozása mindkét sémával; a `raw` réteg elfogad duplikált sort; a `core` réteg elutasít egy szándékosan rossz sort (pl. negatív listaár).
 - **Kész:** minden tábla létrejön; a mezőszótár a `data-model.md`-ben teljes; a `fact_sell_in` tartalmazza: `document_type`, `reference_invoice_line_id`, `invoice_unit_price`.
 
