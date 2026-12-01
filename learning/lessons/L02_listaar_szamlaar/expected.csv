@@ -1,0 +1,4 @@
+invoice_line_id,customer_id,price_gap_eur,price_gap_total_eur
+3,C01,0.6000,180.00
+4,C02,0.1000,15.00
+10,C02,0.2000,32.00

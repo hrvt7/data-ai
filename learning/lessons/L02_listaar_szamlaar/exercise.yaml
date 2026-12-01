@@ -1,0 +1,61 @@
+title: Számlasorok a listaár alatt
+concept: WHERE és számolt oszlop
+level: beginner
+dataset: golden
+compare:
+  order_matters: false
+  tolerance: 0.005
+hints:
+  - >-
+    Irány: két dolog kell. Egy segédoszlop az eltérésnek (listaár − számlaár), és egy
+    szűrő azokra a sorokra, ahol a számlaár kisebb.
+  - >-
+    Módszer: az eltérés számolt oszlop a SELECT-ben, a szűrés a WHERE-ben. Két feltétel
+    kell AND-del: csak számlák (document_type), és a számlaár kisebb a listaárnál. Az
+    EUR-os számlaárat használd.
+  - >-
+    Részlet: list_price_eur - invoice_unit_price_eur AS price_gap_eur, ugyanez
+    * quantity_units AS price_gap_total_eur; WHERE document_type = 'invoice' AND
+    invoice_unit_price_eur < list_price_eur
+# Typical mistakes: the checker must reject each one with the given stage
+# (tests/lessons/test_lessons.py). Not shown to the learner.
+typical_mistakes:
+  - description: Nem egyenlő (<>) a kisebb helyett, így a listaár feletti CHF-sor is benne van
+    stage: rows
+    sql: >-
+      SELECT invoice_line_id, customer_id,
+      list_price_eur - invoice_unit_price_eur AS price_gap_eur,
+      (list_price_eur - invoice_unit_price_eur) * quantity_units AS price_gap_total_eur
+      FROM fact_sell_in
+      WHERE document_type = 'invoice' AND invoice_unit_price_eur <> list_price_eur
+  - description: A számla saját pénznemű árát hasonlítja az EUR-os listaárhoz
+    stage: rows
+    sql: >-
+      SELECT invoice_line_id, customer_id,
+      list_price_eur - invoice_unit_price AS price_gap_eur,
+      (list_price_eur - invoice_unit_price) * quantity_units AS price_gap_total_eur
+      FROM fact_sell_in
+      WHERE document_type = 'invoice' AND invoice_unit_price < list_price_eur
+  - description: Fordított előjel (számlaár − listaár)
+    stage: values
+    sql: >-
+      SELECT invoice_line_id, customer_id,
+      invoice_unit_price_eur - list_price_eur AS price_gap_eur,
+      (invoice_unit_price_eur - list_price_eur) * quantity_units AS price_gap_total_eur
+      FROM fact_sell_in
+      WHERE document_type = 'invoice' AND invoice_unit_price_eur < list_price_eur
+  - description: A teljes eltérésből kimarad a mennyiség
+    stage: values
+    sql: >-
+      SELECT invoice_line_id, customer_id,
+      list_price_eur - invoice_unit_price_eur AS price_gap_eur,
+      list_price_eur - invoice_unit_price_eur AS price_gap_total_eur
+      FROM fact_sell_in
+      WHERE document_type = 'invoice' AND invoice_unit_price_eur < list_price_eur
+  - description: Hiányzik a szűrés
+    stage: rows
+    sql: >-
+      SELECT invoice_line_id, customer_id,
+      list_price_eur - invoice_unit_price_eur AS price_gap_eur,
+      (list_price_eur - invoice_unit_price_eur) * quantity_units AS price_gap_total_eur
+      FROM fact_sell_in

@@ -4,6 +4,7 @@ checker, its typical mistakes fail at the right stage, and its notebook runs."""
 import ast
 import json
 import re
+from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -13,6 +14,7 @@ import yaml
 from cri.learning.build_notebooks import build_notebook
 from cri.learning.checker import _filter, check, load_lesson
 from cri.learning.datasets import DATASETS, connect_readonly, dataset_path
+from cri.schema.contracts import RAW_TABLES, validate_frames
 
 ROOT = Path(__file__).resolve().parents[2]
 LESSONS = ROOT / "learning" / "lessons"
@@ -112,6 +114,61 @@ def test_l01_expected_is_the_hand_checked_golden_result() -> None:
     assert f"{lines} számlasor" in (LESSONS / "L01_netto_arbevetel" / "lesson.md").read_text(
         "utf-8"
     )
+
+
+def test_l02_expected_follows_from_the_golden_enrichment() -> None:
+    """L02 = invoice lines with positive list price variance in the hand-checked golden
+    enrichment, times the line quantity."""
+    golden = ROOT / "data" / "golden"
+    enrichment = pd.read_csv(golden / "expected" / "sell_in_enrichment.csv", dtype=str)
+    lines = pd.read_csv(golden / "fact_sell_in.csv", dtype=str, keep_default_na=False)
+    merged = enrichment.merge(lines, on="invoice_line_id")
+    merged = merged[
+        (merged["document_type"] == "invoice")
+        & (merged["list_price_variance_eur"].astype(float) > 0)
+    ]
+    derived = pd.DataFrame(
+        {
+            "invoice_line_id": merged["invoice_line_id"],
+            "customer_id": merged["customer_id"],
+            "price_gap_eur": merged["list_price_variance_eur"],
+            "price_gap_total_eur": [
+                f"{Decimal(v) * int(q):.2f}"
+                for v, q in zip(
+                    merged["list_price_variance_eur"], merged["quantity_units"], strict=True
+                )
+            ],
+        }
+    ).reset_index(drop=True)
+    pd.testing.assert_frame_equal(load_lesson("L02").expected, derived)
+
+
+def test_l03_expected_matches_the_quality_check_on_the_dirty_export() -> None:
+    """The duplicated line ids are exactly the rows the T04 quality check reports as
+    DUP_FULL or DUP_KEY in the dirty ERP export."""
+    golden = ROOT / "data" / "golden"
+    frames = {
+        table: pd.read_csv(golden / f"{table}.csv", dtype=str, keep_default_na=False)
+        for table in RAW_TABLES
+    }
+    export = pd.read_excel(
+        golden / "erp_export_dirty.xlsx", sheet_name="fact_sell_in", dtype=str,
+        keep_default_na=False,
+    )  # fmt: skip
+    export["source_row"] = range(1, len(export) + 1)
+    frames["fact_sell_in"] = export
+    findings = validate_frames(frames).findings
+    rows = {f.source_row for f in findings if f.rule_id in ("DUP_FULL", "DUP_KEY")}
+    assert {f.rule_id for f in findings} == {"DUP_FULL", "DUP_KEY"}
+    ids = export.loc[export["source_row"].isin(rows), "invoice_line_id"].value_counts()
+    derived = (
+        pd.DataFrame(
+            {"invoice_line_id": ids.index.astype(str), "row_count": ids.to_numpy().astype(str)}
+        )
+        .sort_values("invoice_line_id", key=lambda s: s.astype(int))
+        .reset_index(drop=True)
+    )
+    pd.testing.assert_frame_equal(load_lesson("L03").expected, derived, check_names=False)
 
 
 def test_curriculum_lists_the_ready_lessons() -> None:

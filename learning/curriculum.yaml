@@ -11,14 +11,16 @@ lessons:
     dataset: golden
     status: ready  # elkészült, Fruzsina első végigjátszására vár (T11)
   - id: L02
-    title: "Listaár és számlaár: hol szivárog az ár?"
-    concept: WHERE és számolt oszlopok
-    business_question: Mely számlasorokon tér el a számlaár a listaártól, és mennyivel?
+    folder: L02_listaar_szamlaar
+    title: "Listaár és számlaár: szűrés és számolt oszlop"
+    concept: WHERE és számolt oszlop
+    business_question: Mely számlasorokon számláztunk a listaár alatt, és mennyit veszítettünk?
     dataset: golden
-    status: planned  # T12, az L01 visszajelzése után
+    status: ready  # elkészült az L01 visszajelzése előtt, Ádám engedélyével (T12)
   - id: L03
-    title: "Adatminőség: duplikációk és hiányzó önköltség"
+    folder: L03_duplikalt_sorok
+    title: "Duplikált számlasorok: számlálás és szűrés csoportokra"
     concept: COUNT és HAVING
-    business_question: Melyik számlasor szerepel kétszer, és hol hiányzik az önköltség?
-    dataset: golden
-    status: planned  # T12
+    business_question: Mely számlasorok szerepelnek többször az ügyfél ERP-exportjában?
+    dataset: golden_dirty
+    status: ready  # T12

@@ -1,0 +1,40 @@
+title: Duplikált számlasorok a nyers exportban
+concept: COUNT és HAVING
+level: beginner
+dataset: golden_dirty
+compare:
+  order_matters: false
+  tolerance: 0.005
+hints:
+  - >-
+    Irány: számold meg, hány sor tartozik egy-egy számlasor-azonosítóhoz, és tartsd meg
+    azokat, ahol ez több mint egy.
+  - >-
+    Módszer: COUNT(*) és GROUP BY invoice_line_id. A csoportokra szűrés a HAVING-ben van,
+    nem a WHERE-ben. A tábla a nyers rétegben van: raw.fact_sell_in.
+  - >-
+    Részlet: SELECT invoice_line_id, COUNT(*) AS row_count FROM raw.fact_sell_in
+    GROUP BY invoice_line_id HAVING COUNT(*) > 1
+# Typical mistakes: the checker must reject each one with the given stage
+# (tests/lessons/test_lessons.py). Not shown to the learner.
+typical_mistakes:
+  - description: Hiányzik a HAVING, így minden azonosító benne van
+    stage: rows
+    sql: >-
+      SELECT invoice_line_id, COUNT(*) AS row_count
+      FROM raw.fact_sell_in GROUP BY invoice_line_id
+  - description: Összesítő függvény a WHERE-ben
+    stage: runtime
+    sql: >-
+      SELECT invoice_line_id, COUNT(*) AS row_count
+      FROM raw.fact_sell_in WHERE COUNT(*) > 1 GROUP BY invoice_line_id
+  - description: A tiszta (core) táblát kérdezi, ahol nincs adat
+    stage: rows
+    sql: >-
+      SELECT invoice_line_id, COUNT(*) AS row_count
+      FROM fact_sell_in GROUP BY invoice_line_id HAVING COUNT(*) > 1
+  - description: Számla szerint csoportosít, nem számlasor szerint
+    stage: columns
+    sql: >-
+      SELECT invoice_id, COUNT(*) AS row_count
+      FROM raw.fact_sell_in GROUP BY invoice_id HAVING COUNT(*) > 1
