@@ -108,6 +108,55 @@ def _core_columns(con: duckdb.DuckDBPyConnection, table: str) -> list[tuple[str,
     return [(row[0], row[1]) for row in con.execute(f"DESCRIBE core.{table}").fetchall()]
 
 
+# Enrichment of invoice lines on the way into core (ADR 0007/A and C): the list price
+# valid on the invoice date and the fixed monthly rate of the invoice month. EUR values
+# are rounded once, half away from zero: unit prices to 4, amounts to 2 decimals.
+_SELL_IN_ENRICHMENT = """
+WITH typed AS (
+    SELECT {casts}
+    FROM raw.fact_sell_in
+)
+SELECT
+    s.*,
+    p.list_price_eur,
+    ROUND(s.invoice_unit_price * fx.eur_per_unit, 4) AS invoice_unit_price_eur,
+    p.list_price_eur - ROUND(s.invoice_unit_price * fx.eur_per_unit, 4)
+        AS list_price_variance_eur,
+    ROUND(s.gross_amount * fx.eur_per_unit, 2) AS gross_amount_eur,
+    ROUND(s.on_invoice_discount * fx.eur_per_unit, 2) AS on_invoice_discount_eur,
+    ROUND(s.net_invoice_amount * fx.eur_per_unit, 2) AS net_invoice_amount_eur,
+    fx.eur_per_unit AS fx_rate_used,
+    fx.fx_rate_source
+FROM typed AS s
+JOIN core.dim_price_list AS p
+    ON p.sku_id = s.sku_id
+    AND s.invoice_date BETWEEN p.valid_from AND COALESCE(p.valid_to, DATE '9999-12-31')
+JOIN core.dim_fx_rate AS fx
+    ON fx.currency = s.currency
+    AND fx.month = date_trunc('month', s.invoice_date)
+ORDER BY s.invoice_line_id
+"""
+
+
+def _load_core_sell_in(con: duckdb.DuckDBPyConnection, columns: list[tuple[str, str]]) -> None:
+    """Cast raw invoice lines and add list price and EUR values; every line must match."""
+    raw_names = set(raw_columns()["fact_sell_in"])
+    casts = ", ".join(
+        f"CAST(NULLIF({name}, '') AS {dtype}) AS {name}"
+        for name, dtype in columns
+        if name in raw_names
+    )
+    names = ", ".join(name for name, _ in columns)
+    sql = _SELL_IN_ENRICHMENT.format(casts=casts)
+    con.execute(f"INSERT INTO core.fact_sell_in ({names}) SELECT {names} FROM ({sql})")
+    raw_count = con.execute("SELECT count(*) FROM raw.fact_sell_in").fetchone()[0]
+    core_count = con.execute("SELECT count(*) FROM core.fact_sell_in").fetchone()[0]
+    if raw_count != core_count:  # a line without list price or rate: never drop silently
+        raise ValueError(
+            f"{raw_count - core_count} invoice lines have no list price or exchange rate"
+        )
+
+
 def write_run(
     tables: dict[str, pd.DataFrame], config: SimulatorConfig, out_dir: str | Path
 ) -> Path:
@@ -149,6 +198,9 @@ def write_run(
             if table not in tables:
                 continue
             columns = _core_columns(con, table)
+            if table == "fact_sell_in":
+                _load_core_sell_in(con, columns)
+                continue
             if table == "dim_calendar":
                 source, source_name = to_text(tables[table]), "_calendar_text"
                 con.register(source_name, source)
@@ -169,9 +221,8 @@ def write_run(
             if table not in tables:
                 continue
             parquet_path = out / "parquet" / f"{table}.parquet"
-            key = ", ".join(name for name, _ in _core_columns(con, table))
             con.execute(
-                f"COPY (SELECT * FROM core.{table} ORDER BY {key}) "
+                f"COPY (SELECT * FROM core.{table} ORDER BY ALL) "
                 f"TO '{parquet_path.as_posix()}' (FORMAT parquet)"
             )
             files[f"parquet/{table}.parquet"] = _sha256(parquet_path)
