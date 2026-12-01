@@ -1,6 +1,6 @@
 # Phase 1 – feladatlista (tervezet)
 
-> Állapot: **tervezet, Ádám és Fruzsina jóváhagyására vár.** Készült a T14-ben, a Phase 0 lezárásakor.
+> Állapot: **felváltva** a [`phase-1-web-architecture.md`](phase-1-web-architecture.md) tervvel (2026-12-01): a motorfeladatok (ingest, betöltés, `run_id`, árlépcső) annak W02–W03 szakaszába kerültek. Ez a dokumentum a feladatok részletes leírásaként marad meg.
 > Előfeltétel: a Phase 0 nyitott pontjai lezárva (lásd `docs/phase-0-review.md`), különösen a T13 Power BI-próba eredménye.
 
 ## Cél
