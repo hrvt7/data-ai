@@ -6,6 +6,7 @@ A run directory looks like this::
     ├─ delivery/<table>.csv    text files as a client would send them (raw layer input)
     ├─ alpenkorn.duckdb        raw schema (text + lineage) and core schema (typed)
     ├─ parquet/<table>.parquet typed core tables, for Power BI and analysis
+    ├─ truths.json             built-in truths with a checking query each (T08)
     └─ manifest.json           seed, parameters, code version, file hashes, row counts
 
 The raw layer is loaded exactly like an import (ADR 0007/B): text values with
@@ -148,7 +149,14 @@ def _load_core_sell_in(con: duckdb.DuckDBPyConnection, columns: list[tuple[str, 
     )
     names = ", ".join(name for name, _ in columns)
     sql = _SELL_IN_ENRICHMENT.format(casts=casts)
-    con.execute(f"INSERT INTO core.fact_sell_in ({names}) SELECT {names} FROM ({sql})")
+    # Invoices first: DuckDB checks the self-reference of a credit note against rows
+    # that already exist, not against rows of the same statement.
+    for document_type in ("invoice", "credit_note"):
+        con.execute(
+            f"INSERT INTO core.fact_sell_in ({names}) SELECT {names} FROM ({sql}) "
+            "WHERE document_type = ?",
+            [document_type],
+        )
     raw_count = con.execute("SELECT count(*) FROM raw.fact_sell_in").fetchone()[0]
     core_count = con.execute("SELECT count(*) FROM core.fact_sell_in").fetchone()[0]
     if raw_count != core_count:  # a line without list price or rate: never drop silently
@@ -157,10 +165,51 @@ def _load_core_sell_in(con: duckdb.DuckDBPyConnection, columns: list[tuple[str, 
         )
 
 
+# Off-invoice terms on the way into core (ADR 0007/C): the fixed rate of the month in
+# which the term's period ends (when the amount is settled), rounded to cents.
+_OFF_INVOICE_ENRICHMENT = """
+WITH typed AS (
+    SELECT {casts}
+    FROM raw.fact_off_invoice
+)
+SELECT
+    o.*,
+    ROUND(o.amount * fx.eur_per_unit, 2) AS amount_eur,
+    fx.eur_per_unit AS fx_rate_used,
+    fx.fx_rate_source
+FROM typed AS o
+JOIN core.dim_fx_rate AS fx
+    ON fx.currency = o.currency
+    AND fx.month = date_trunc('month', o.period_end)
+ORDER BY o.off_invoice_id
+"""
+
+
+def _load_core_off_invoice(con: duckdb.DuckDBPyConnection, columns: list[tuple[str, str]]) -> None:
+    """Cast raw off-invoice terms and add EUR values; every row must find its rate."""
+    raw_names = set(raw_columns()["fact_off_invoice"])
+    casts = ", ".join(
+        f"CAST(NULLIF({name}, '') AS {dtype}) AS {name}"
+        for name, dtype in columns
+        if name in raw_names
+    )
+    names = ", ".join(name for name, _ in columns)
+    sql = _OFF_INVOICE_ENRICHMENT.format(casts=casts)
+    con.execute(f"INSERT INTO core.fact_off_invoice ({names}) SELECT {names} FROM ({sql})")
+    raw_count = con.execute("SELECT count(*) FROM raw.fact_off_invoice").fetchone()[0]
+    core_count = con.execute("SELECT count(*) FROM core.fact_off_invoice").fetchone()[0]
+    if raw_count != core_count:
+        raise ValueError(f"{raw_count - core_count} off-invoice terms have no exchange rate")
+
+
 def write_run(
-    tables: dict[str, pd.DataFrame], config: SimulatorConfig, out_dir: str | Path
+    tables: dict[str, pd.DataFrame],
+    config: SimulatorConfig,
+    out_dir: str | Path,
+    truths: list[dict[str, object]] | None = None,
 ) -> Path:
-    """Write delivery CSVs, the DuckDB database, Parquet files and the manifest.
+    """Write delivery CSVs, the DuckDB database, Parquet files, ``truths.json`` (if
+    given) and the manifest.
 
     ``out_dir`` must not exist or must be empty; nothing is overwritten. Returns the
     path of ``manifest.json``.
@@ -201,6 +250,9 @@ def write_run(
             if table == "fact_sell_in":
                 _load_core_sell_in(con, columns)
                 continue
+            if table == "fact_off_invoice":
+                _load_core_off_invoice(con, columns)
+                continue
             if table == "dim_calendar":
                 source, source_name = to_text(tables[table]), "_calendar_text"
                 con.register(source_name, source)
@@ -233,6 +285,15 @@ def write_run(
         }
     finally:
         con.close()
+
+    if truths is not None:
+        truths_path = out / "truths.json"
+        truths_path.write_text(
+            json.dumps({"seed": config.seed, "truths": truths}, indent=2, ensure_ascii=False)
+            + "\n",
+            "utf-8",
+        )
+        files["truths.json"] = _sha256(truths_path)
 
     manifest = {
         "generator": "cri.simulator",
