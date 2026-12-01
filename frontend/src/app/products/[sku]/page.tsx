@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+
+import { WaterfallChart } from "@/components/charts/WaterfallChart";
+import { Badge } from "@/components/ui/Badge";
+import { MetricStrip } from "@/components/ui/Metrics";
+import { PageBody, PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { WaterfallTable } from "@/components/ui/WaterfallTable";
+import { getDataSource } from "@/lib/api";
+import { eurCompact, eurPrecise, integer, percent } from "@/lib/format";
+import { categoryLabel, t } from "@/lib/i18n";
+
+export async function generateStaticParams() {
+  const products = await getDataSource().products();
+  return products.map((p) => ({ sku: p.sku_id }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/products/[sku]">): Promise<Metadata> {
+  const { sku } = await params;
+  const detail = await getDataSource().productDetail(sku);
+  return { title: detail?.product.sku_name ?? "Termék" };
+}
+
+export default async function ProductPage({ params }: PageProps<"/products/[sku]">) {
+  const { sku } = await params;
+  const source = getDataSource();
+  const [detail, all] = await Promise.all([source.productDetail(sku), source.skuTotals()]);
+  if (!detail) notFound();
+  const { product, totals, rank } = detail;
+  const negative = totals.contribution_eur < 0;
+  const facts: [string, string][] = [
+    ["SKU", product.sku_id],
+    ["Kategória", categoryLabel(product.category)],
+    ["Szegmens", product.segment],
+    ["Kiszerelés", `${product.pack_size_g} g · ${product.pack_type}`],
+    ["Ársáv", t.tiers[product.price_tier]],
+  ];
+  return (
+    <>
+      <PageHeader eyebrow={`${categoryLabel(product.category)} · ${product.sku_id}`} title={product.sku_name}
+        description={<span className="flex flex-wrap items-center gap-2"><span>{rank}. a {all.length} termék fedezeti rangsorában</span>
+          {negative && <Badge tone="negative">Negatív fedezet</Badge>}</span>}
+        actions={<Link href="/products" className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"><ArrowLeft size={14} /> {t.nav.products}</Link>} />
+      <PageBody>
+        <MetricStrip
+          metrics={[
+            { label: t.measures.units, value: integer(totals.units) },
+            { label: t.measures.net_invoice_eur, value: eurCompact(totals.net_invoice_eur), detail: `${eurPrecise(totals.net_price_per_unit_eur)} / db` },
+            { label: t.measures.contribution_eur, value: eurCompact(totals.contribution_eur), tone: negative ? "negative" : "default" },
+            { label: t.measures.contribution_margin, value: percent(totals.contribution_margin), tone: negative ? "negative" : "default" },
+          ]}
+        />
+        <div className="grid grid-cols-1 gap-10 xl:grid-cols-[1.4fr_1fr]">
+          <Section title="Árlépcső" description="Teljes időszak, minden vevő, EUR."><WaterfallChart measures={totals} /></Section>
+          <Section title="Termékadatok">
+            <dl className="grid grid-cols-[8rem_1fr] text-[13px]">
+              {facts.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="border-b border-line py-2 text-muted">{k}</dt>
+                  <dd className="border-b border-line py-2 text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+        </div>
+        <Section title="Árlépcső táblázatosan"><WaterfallTable measures={totals} /></Section>
+      </PageBody>
+    </>
+  );
+}

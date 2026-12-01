@@ -1,0 +1,93 @@
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "tailwindcss";
+
+/*
+ * CRI design tokens. Warm paper surfaces, graphite ink, one petrol accent.
+ * Red, green and amber only carry meaning (loss, gain, warning).
+ */
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+
+  --color-canvas: #f4f1ea;
+  --color-paper: #faf8f3;
+  --color-panel: #fffefb;
+  --color-ink: #1d2023;
+  --color-ink-2: #43484e;
+  --color-muted: #767b80;
+  --color-faint: #a3a6a8;
+  --color-line: #e3ded3;
+  --color-line-strong: #cfc8ba;
+
+  --color-accent: #1d5a61;
+  --color-accent-2: #2f7a82;
+  --color-accent-soft: #e2ebe9;
+  --color-accent-ink: #123d42;
+
+  --color-positive: #2c6a4d;
+  --color-negative: #a43a2a;
+  --color-negative-soft: #f6e5e0;
+  --color-warning: #95660f;
+  --color-warning-soft: #f5ecd8;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Numbers line up in columns. */
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
+  .eyebrow {
+    font-size: var(--text-2xs);
+    line-height: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    font-weight: 560;
+  }
+
+  .hairline {
+    border-color: var(--color-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

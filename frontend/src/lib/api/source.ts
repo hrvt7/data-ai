@@ -1,0 +1,61 @@
+/**
+ * The data-source adapter: the only place the UI gets analytical data from.
+ *
+ * `demo` reads the JSON that `uv run cri frontend-demo` writes from the Python engine
+ * (synthetic Alpenkorn Foods data). `api` is the planned connection to the engine's
+ * HTTP API; it is selected with `NEXT_PUBLIC_CRI_API_URL` and is not available yet.
+ * Pages never import the JSON directly, so switching the source changes no component.
+ */
+import type {
+  ActivityEvent,
+  Customer,
+  CustomerTotals,
+  DatasetMeta,
+  LeakageTruth,
+  Overview,
+  OverviewFilters,
+  Product,
+  QualityReport,
+  SkuTotals,
+  Totals,
+  UploadTemplate,
+} from "@/types/cri";
+
+export interface CustomerDetail {
+  customer: Customer;
+  totals: Totals;
+  months: Overview["months"];
+  categories: Overview["categories"];
+  rank: number;
+  leakage: LeakageTruth | null;
+}
+
+export interface ProductDetail {
+  product: Product;
+  totals: SkuTotals;
+  rank: number;
+}
+
+export interface DataSource {
+  readonly kind: "demo" | "api";
+  meta(): Promise<DatasetMeta>;
+  customers(): Promise<Customer[]>;
+  products(): Promise<Product[]>;
+  months(): Promise<string[]>;
+  overview(filters?: OverviewFilters): Promise<Overview>;
+  customerTotals(): Promise<CustomerTotals[]>;
+  skuTotals(): Promise<SkuTotals[]>;
+  customerDetail(customerId: string): Promise<CustomerDetail | null>;
+  productDetail(skuId: string): Promise<ProductDetail | null>;
+  leakage(): Promise<LeakageTruth[]>;
+  quality(): Promise<QualityReport>;
+  activity(): Promise<ActivityEvent[]>;
+  template(): Promise<UploadTemplate>;
+}
+
+export class NotConnectedError extends Error {
+  constructor(what: string) {
+    super(`A Python-motor API-ja még nincs összekötve (${what}).`);
+    this.name = "NotConnectedError";
+  }
+}

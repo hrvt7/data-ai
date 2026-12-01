@@ -1,0 +1,35 @@
+import Link from "next/link";
+
+import { Badge, type Tone } from "@/components/ui/Badge";
+import { bytes, dateTime } from "@/lib/format";
+import { t } from "@/lib/i18n";
+import type { UploadStatus, UploadSummary } from "@/types/cri";
+
+const tone: Record<UploadStatus, Tone> = { uploaded: "neutral", processing: "accent", ready: "positive", quality_failed: "warning", failed: "negative" };
+
+export function UploadHistory({ uploads }: { uploads: UploadSummary[] }) {
+  return (
+    <ul className="flex flex-col">
+      {uploads.map((u) => (
+        <li key={u.upload_id} className="grid grid-cols-1 gap-2 border-b border-line py-3 sm:grid-cols-[1fr_auto] sm:items-center">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-ink">
+              {u.label ?? u.upload_id} <Badge tone={tone[u.status]}>{t.status[u.status]}</Badge>
+            </p>
+            <p className="num text-[12px] text-muted">
+              {u.upload_id} · {u.file_count} fájl · {bytes(u.size_bytes)} · {dateTime(u.created_at)}
+              {u.run_id && <> · <code>{u.run_id}</code></>}
+            </p>
+          </div>
+          <div className="text-[12.5px] text-ink-2">
+            {u.status === "quality_failed" ? (
+              <Link href="/quality" className="text-accent hover:underline">{u.finding_count} adatminőségi hiba →</Link>
+            ) : (
+              u.message
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
