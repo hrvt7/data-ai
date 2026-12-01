@@ -26,7 +26,7 @@
 | T10 | Leckeellenőrző | Kész, CI zöld – az ADR 0009 (PyYAML) Ádám jóváhagyására vár |
 | T11 | Notebook-generátor és L01 | Elkészült, CI zöld – Fruzsina végigjátszására vár |
 | T12 | L02 és L03 | Elkészült, CI zöld – az L01 visszajelzése előtt, Ádám engedélyével; Fruzsina végigjátszására vár |
-| T13 | Power BI–Parquet próba | – |
+| T13 | Power BI–Parquet próba | Előkészítve (export, M-szkriptek, kontrollösszegek, útmutató) – a próbát Ádám vagy Fruzsina futtatja Windowson |
 | T14 | Phase 0 lezárás | – |
 
 ---

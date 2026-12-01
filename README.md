@@ -5,7 +5,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma), T04 (adatminőség-ellenőrzés), T05 (aranyadatkészlet – Fruzsina ellenőrzésére vár), T06–T08 (szimulátor: dimenziók, számlasorok, akciók, feltételek, sell-out, beépített igazságok – a T08 paramétereit Fruzsina még átnézi), T09 (szándékos adathibák), T10 (leckeellenőrző és `cri` parancssor), T11–T12 (notebook-generátor, L01–L03 leckék – Fruzsina végigjátszására várnak). A Power BI-próba és a lezárás a T13–T14 feladatokban jönnek, egyenként.
+> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma), T04 (adatminőség-ellenőrzés), T05 (aranyadatkészlet – Fruzsina ellenőrzésére vár), T06–T08 (szimulátor: dimenziók, számlasorok, akciók, feltételek, sell-out, beépített igazságok – a T08 paramétereit Fruzsina még átnézi), T09 (szándékos adathibák), T10 (leckeellenőrző és `cri` parancssor), T11–T12 (notebook-generátor, L01–L03 leckék – Fruzsina végigjátszására várnak). A Power BI-próba (T13) előkészítve, futtatásra vár; a lezárás a T14 feladatokban jönnek, egyenként.
 
 ## Dokumentáció
 
@@ -14,6 +14,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [CLAUDE.md](CLAUDE.md) | Szabályok a Claude Code számára: cél, architektúra, determinisztikus számítás, AI-korlátok, tesztelés, Learning Mode |
 | [docs/phase-0-plan.md](docs/phase-0-plan.md) | A Phase 0 feladatlistája (T01–T14) és állapota |
 | [docs/learning.md](docs/learning.md) | Learning Mode: a leckeellenőrző használata, adatkészletek, lecke felépítése |
+| [docs/spikes/powerbi-parquet.md](docs/spikes/powerbi-parquet.md) | T13: Power BI–Parquet próba lépései, döntési szabály, eredménylap |
 | [docs/simulator.md](docs/simulator.md) | Az Alpenkorn Foods szimulátor: futtatás, kimenet, paraméterek |
 | [docs/architecture.md](docs/architecture.md) | Rétegek, adatfolyam, adatmodell röviden |
 | [docs/data-model.md](docs/data-model.md) | Mezőszótár: minden tábla és mező jelentése |
@@ -80,6 +81,7 @@ uv run cri validate data/generated/seed-42/dirty   # adatminőségi hibalista
 uv run cri learn check L01 valasz.sql              # lecke ellenőrzése
 uv run cri learn hint L01 --level 1                # tipp
 uv run cri learn build                             # notebookok: learning/notebooks/
+uv run cri powerbi-export data/generated/seed-42/clean   # Power BI-próba fájljai (T13)
 ```
 
 ---

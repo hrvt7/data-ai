@@ -35,3 +35,7 @@ data/generated/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Power BI (PBIP): helyi beállítások és gyorsítótár nem kerülnek gitbe
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
