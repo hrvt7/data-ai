@@ -15,11 +15,15 @@ uv run cri learn hint L01 --level 1     # tipp: 1 = irány, 2 = módszer, 3 = r�
 
 ```python
 from cri.learning.checker import check
-check("L01", """
+
+check(
+    "L01",
+    """
 SELECT currency, SUM(net_invoice_amount) AS net_invoice_amount
 FROM fact_sell_in
 GROUP BY currency
-""")
+""",
+)
 ```
 
 ## Mit ellenőriz a gép, és milyen sorrendben?
