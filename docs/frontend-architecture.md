@@ -39,16 +39,16 @@ A demóadat frissítése: `uv run cri frontend-demo --out frontend/src/data/demo
 | CSV-fejléc ellenőrzése feltöltéskor | Formai előellenőrzés; a 31 szabályos validáció csak a motorban fut. |
 | „Megfigyelések” szöveg | Szabályalapú mondat a motor számaiból (pl. melyik levonás a legnagyobb); új számot nem állít elő, és nem AI. |
 
-Ami **nincs** a felületen: szivárgásfelderítés számítása – ezek „Nincs még összekötve” állapotban vannak, amíg a Python Metric Library el nem készíti őket.
+Mind a hat elemzési modul a Python Metric Library eredményét mutatja; ami új modulként jön, az addig „Nincs még összekötve” állapotban marad, amíg a motorban el nem készül.
 
 ## Oldalak
 
 | Útvonal | Tartalom | Adat |
 | --- | --- | --- |
 | `/` | KPI-sáv, szűrők (időszak, vevő, kategória, piac), árbevétel- és fedezettrend, árlépcső, vevői profitabilitás, kategóriák, szivárgási jelek, eseménynapló | demó (motor) |
-| `/customers`, `/customers/[id]` | vevőlista, vevői árlépcső, havi trend, kategóriák, ismert szivárgás | demó (motor) |
+| `/customers`, `/customers/[id]` | vevőlista, vevői árlépcső, havi trend, kategóriák, felderített árszivárgás | demó / motor |
 | `/products`, `/products/[sku]` | 48 SKU szűrhető táblája, árlépcső, termékadatok | demó (motor) |
-| `/analysis`, `/analysis/[modul]` | 6 modul: árlépcső, vevői és SKU-profitabilitás, PVM, akcióértékelés (elérhető), bevételszivárgás (részben) | demó / nincs |
+| `/analysis`, `/analysis/[modul]` | 6 modul, mind a motorból: árlépcső, vevői és SKU-profitabilitás, PVM, akcióértékelés, bevételszivárgás (késve átvezetett áremelés) | demó / motor |
 | `/import` | fájlválasztás (CSV/XLSX), méret- és fejlécellenőrzés, sablonfejléc letöltése, korábbi feldolgozások; motor módban feltöltés és feldolgozás | böngésző + demó / motor |
 | `/quality[?upload=]` | megállapítások kategóriánként, súlyossággal, forrássorral (demó: a hibás demó-feltöltés 39 hibája) | demó / motor |
 | `/reports` | riportkönyvtár, mi érhető el most | statikus |
@@ -90,7 +90,7 @@ Ezután az Adatimport oldalon: fájlok kiválasztása → ügyfél (vagy új üg
 
 ### Ami motor módban szándékosan üres
 
-- Szivárgási jelek és az ismert szivárgások listája: a motorban még nincs felderítés, ezért nem jelenik meg szám.
+- A szimulátor-igazsággal való összevetés (csak a demóban van mihez mérni).
 
 ### Miért nem a Vercelen fut a motor
 

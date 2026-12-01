@@ -54,3 +54,26 @@ Ahol Q0, P0 az alapidőszak, Q1, P1 az összevetett időszak; ᵀ a mindkét id�
 **Tesztek** (`tests/metrics/test_promo.py`): az aranyadaton pandasos, független újraszámolással egyezik; a szimulátoron a 20%-os akciók medián upliftje egyezik az igazsággal (0,0001-es tűréssel, indoklás a tesztben); a mélyebb kedvezmény nagyobb upliftet ad; a kihelyezési díj minden display akcióhoz hozzárendelődik; önköltség nélkül az értékelés megáll.
 
 **Ismert korlátok:** az akció utáni visszaesés (előrevásárlás) és a többi termék kannibalizációja még nincs benne; a sell-out (kasszaadat) alapú értékelés későbbi lépés.
+
+## Bevételszivárgás: késve átvezetett áremelés (W13, `cri.metrics.leakage`)
+
+**Kérdés:** megkapta-e minden vevő a listaár-emelést időben, és mennyi bevétel veszett el a késésen?
+
+**Áremelés:** a `dim_price_list` egy termékénél az előzőnél magasabb új árperiódus; a kezdőnapja az emelés napja.
+
+Vevő × termék szinten, a nem akciós számlasorokon, a számla pénznemében:
+
+| Fogalom | Definíció |
+| --- | --- |
+| Régi ár | a vevő utolsó számlaára az emelés előtt |
+| Első új árú számla | az első, a régi árnál magasabb árú számla az emelés napjától |
+| Késő sorok | az emelés napjától az első új árú számláig, még legfeljebb régi áron |
+| Kiesés | Σ (a vevő saját első új ára − számlázott ár) × mennyiség a késő sorokon, EUR-ra váltva a sor rögzített havi árfolyamával |
+| Késés | napok az emelés napjától az első új árú számláig |
+| Nem átvezetve | ha az adat végéig nincs magasabb árú számla: a késő sorok látszanak, összeg nincs (az új ár ismeretlen, nem becsüljük) |
+
+A vevő *saját* új árához mérünk, így a vevői kedvezmény nem számít szivárgásnak. Akciós sorok (szándékosan alacsonyabb ár) és jóváírások kimaradnak. Vevőszinten az első új árú számla a termékek közül a legkorábbi.
+
+**Tesztek** (`tests/metrics/test_leakage.py`): a szimulátor minden EUR-vevőjénél az első új árú számla dátuma és a kiesés összege pontosan egyezik a beültetett igazsággal (amit a motor nem lát, csak az adatot); minimális adaton a négy eset (időben, késve, nem átvezetve, CHF-sor árfolyammal); árcsökkenés nem emelés; az aranyadat S01-emelése (C01, C02 időben; C03 CHF-en nem átvezetve) a CSV-ből indokolva.
+
+**Ismert korlát:** egyedi vevői árváltozás (nem listaár-emelés) nem jelenik meg; a szerződéses árak és megállapodások összevetése későbbi lépés.
