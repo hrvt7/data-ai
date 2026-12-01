@@ -1,1 +1,1 @@
-"""Data quality checks and reports. Filled in T04."""
+"""Data quality: rule registry (rules.py) and the Markdown report (report.py)."""

@@ -5,7 +5,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma) – a T02 és a T03 átnézésre vár. Még nincs benne szimulátor és lecke – ezek a T04–T14 feladatokban jönnek, egyenként.
+> **Állapot:** Phase 0. Kész: T01 (repó és eszközlánc), T02 (CLAUDE.md és döntési feljegyzések), T03 (adatbázis-séma), T04 (adatminőség-ellenőrzés). Még nincs benne szimulátor és lecke – ezek a T05–T14 feladatokban jönnek, egyenként.
 
 ## Dokumentáció
 
@@ -101,7 +101,8 @@ data-ai/
 ├─ src/cri/              # a Python-csomag
 │  ├─ db.py              # adatbázis létrehozása és megnyitása
 │  ├─ schema/            # ddl/raw és ddl/core: táblánként egy SQL-fájl (T03); Pandera (T04)
-│  ├─ quality/           # adatminőség-ellenőrzés (T04)
+│  ├─ quality/           # szabálykódok és Markdown-hibalista (T04)
+│  ├─ money.py           # pénznemhelyes összegzés (T04)
 │  ├─ simulator/         # Alpenkorn Foods szimulátor (T06–T09)
 │  └─ learning/          # leckeellenőrző, notebook-generátor (T10–T11)
 ├─ data/

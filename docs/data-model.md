@@ -208,10 +208,17 @@ Egy terméknek egy napon csak egy érvényes listaára lehet (több soros szabá
 
 ## Több soros szabályok (T04, Pandera)
 
+Megvalósítás: `src/cri/schema/contracts.py`, szabálykódok és magyar üzenetek: `src/cri/quality/rules.py`. A minőségellenőrző a **nyers réteg szöveges adatán** fut, két lépésben:
+
+1. **Szigorú beolvasás** a DDL-ben megadott típusra: dátum csak `ÉÉÉÉ-HH-NN`, szám csak tizedesponttal és ezres elválasztó nélkül (`1234.50`), logikai érték csak `true`/`false`, pénznem és ország nagybetűs kóddal. A be nem olvasható értéket egyszer jelzi (`FMT_*`), a további szabályok azt a cellát hiányzónak tekintik – így egy hibás cella egy hibát ad, nem lavinát.
+2. **Szabályok** soronként, sorok között és táblák között. Egy szabály csak akkor fut, ha az előfeltétele teljesül: ismeretlen terméknél nem keresünk listaárat, hibás pénznemkódnál nem keresünk árfolyamot.
+
+A bruttó és nettó összegek ellenőrzése 0,005-ös tűréssel történik (fél cent), a lebegőpontos számábrázolás miatt 10⁻⁶ ráhagyással.
+
 Ezeket a DDL nem tudja kikényszeríteni, ezért a minőségellenőrző feladata:
 
 - duplikáció a nyers rétegben: teljes duplikátum, illetve azonos üzleti kulcs eltérő értékkel;
 - jóváírás nem haladja meg az eredeti számlasor mennyiségét (több jóváírás együtt sem);
 - listaár- és COGS-időszakok nem fedik egymást, és minden számlanapra van érvényes listaár;
-- minden nem EUR-os számlához van árfolyam a számla hónapjára, és a `fx_rate_used` ezzel egyezik;
-- eltérő pénznemű összegek közvetlenül nem adhatók össze.
+- minden számlához van árfolyam a számla pénznemére és hónapjára, és a számla pénzneme egyezik a vevő számlázási pénznemével;
+- eltérő pénznemű összegek közvetlenül nem adhatók össze: ezt a `cri.money` modul `total` függvénye hibával megakadályozza.

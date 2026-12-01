@@ -16,8 +16,8 @@
 | --- | --- | --- |
 | T01 | Repó és eszközlánc | Kész (CI zöld), összevonásra vár |
 | T02 | CLAUDE.md és ADR-ek | Kész (CI zöld), átnézésre és összevonásra vár |
-| T03 | Adatbázis-séma (DDL) | Kész (CI zöld), átnézésre vár |
-| T04 | Adatszerződések Panderában | – |
+| T03 | Adatbázis-séma (DDL) | Kész (CI zöld), összevonásra vár |
+| T04 | Adatszerződések Panderában | Kész (CI zöld), átnézésre vár |
 | T05 | Aranyadatkészlet | – |
 | T06 | Szimulátor: dimenziók | – |
 | T07 | Szimulátor: sell-in és keresleti modell | – |
@@ -64,7 +64,7 @@
   - negatív mennyiség: szabályos jóváírás elfogadva, hibás negatív mennyiség jelezve;
   - idegen kulcsok, nem átfedő árlista- és COGS-időszakok.
 - **Miért:** a DDL nem fog meg mindent, és az ügyféladatnál emberi nyelvű hibalista kell.
-- **Fájlok:** `src/cri/schema/contracts.py`, `src/cri/quality/report.py`, `tests/unit/test_contracts.py`.
+- **Fájlok:** `src/cri/schema/contracts.py`, `src/cri/quality/rules.py`, `src/cri/quality/report.py`, `src/cri/money.py`, `tests/unit/test_contracts.py`, `tests/unit/test_money.py`, `tests/property/test_contracts_properties.py`, `tests/samples.py`.
 - **Teszt:** minden szabályhoz egy jó és egy hibás minta; külön teszt arra, hogy a szabályos jóváírás nem hiba.
 - **Kész:** minden szabály tesztelve; a hibalista Markdownban olvasható.
 
