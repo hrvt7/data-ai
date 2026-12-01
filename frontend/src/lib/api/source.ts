@@ -15,6 +15,7 @@ import type {
   Overview,
   OverviewFilters,
   Product,
+  PvmBridge,
   QualityReport,
   SkuTotals,
   Totals,
@@ -43,6 +44,8 @@ export interface DataSource {
   products(): Promise<Product[]>;
   months(): Promise<string[]>;
   overview(filters?: OverviewFilters): Promise<Overview>;
+  /** Price–volume–mix bridges for the standard comparisons the data supports. */
+  pvm(): Promise<PvmBridge[]>;
   customerTotals(): Promise<CustomerTotals[]>;
   skuTotals(): Promise<SkuTotals[]>;
   customerDetail(customerId: string): Promise<CustomerDetail | null>;

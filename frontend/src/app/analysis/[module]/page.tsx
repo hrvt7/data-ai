@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { ExportButton } from "@/components/analysis/ExportButton";
 import { Insight } from "@/components/analysis/Insight";
 import { NotConnected } from "@/components/analysis/NotConnected";
+import { PvmModule } from "@/components/analysis/PvmModule";
 import { ModuleStatusBadge } from "@/components/analysis/StatusBadge";
 import { WaterfallModule } from "@/components/analysis/WaterfallModule";
 import { CustomerTable } from "@/components/customers/CustomerTable";
@@ -133,6 +134,27 @@ async function RevenueLeakage() {
   );
 }
 
+async function Pvm() {
+  const source = getDataSource();
+  const [bridges, customers, products] = await Promise.all([source.pvm(), source.customers(), source.products()]);
+  if (!bridges.length) {
+    return customers.length ? (
+      <NotConnectedNote text="Az adatban nincs két összevethető időszak (legalább két hónap kell)." />
+    ) : (
+      <NoData />
+    );
+  }
+  return (
+    <PvmModule bridges={bridges}
+      customerNames={Object.fromEntries(customers.map((c) => [c.customer_id, c.name]))}
+      productNames={Object.fromEntries(products.map((p) => [p.sku_id, p.sku_name]))} />
+  );
+}
+
+function NotConnectedNote({ text }: { text: string }) {
+  return <p className="border border-dashed border-line-strong px-6 py-8 text-[13px] text-ink-2">{text}</p>;
+}
+
 function Method({ module }: { module: AnalysisModule }) {
   return (
     <Section title="Módszer és adatigény">
@@ -162,6 +184,7 @@ export default async function ModulePage({ params }: PageProps<"/analysis/[modul
   } else if (mod.id === "customer-profitability") body = <CustomerProfitability />;
   else if (mod.id === "sku-profitability") body = <SkuProfitability />;
   else if (mod.id === "revenue-leakage") body = <RevenueLeakage />;
+  else if (mod.id === "pvm") body = <Pvm />;
   else body = <NotConnected module={mod} />;
 
   return (

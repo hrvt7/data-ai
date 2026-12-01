@@ -40,11 +40,12 @@ export const EMPTY_DATASET: Dataset = {
   customer_totals: [],
   sku_totals: [],
   waterfall_total: null,
+  pvm: [],
 };
 
 type CubeMethods = Pick<
   DataSource,
-  "customers" | "products" | "months" | "overview" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
+  "customers" | "products" | "months" | "overview" | "pvm" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
 >;
 
 /** Builds the analysis methods of a DataSource from a dataset loader. */
@@ -62,6 +63,9 @@ export function cubeMethods(load: () => Promise<Dataset>, leakage: () => Promise
     },
     async overview(filters) {
       return overviewOf(filterCube((await load()).cube, filters, await countries()));
+    },
+    async pvm() {
+      return (await load()).pvm ?? [];
     },
     async customerTotals() {
       return (await load()).customer_totals;

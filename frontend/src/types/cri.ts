@@ -101,6 +101,39 @@ export interface DatasetMeta {
   current_upload_id?: string | null;
 }
 
+export type PvmComponent = "price" | "volume" | "mix" | "new" | "lost" | "not_bridged";
+
+export interface PvmItem {
+  customer_id?: string;
+  sku_id: string;
+  base_units: number;
+  current_units: number;
+  base_revenue_eur: number;
+  current_revenue_eur: number;
+  change_eur: number;
+  price_eur: number;
+  volume_eur: number;
+  mix_eur: number;
+  new_eur: number;
+  lost_eur: number;
+  not_bridged_eur: number;
+}
+
+/** A price–volume–mix bridge (Python: `cri.metrics.pvm`, `cri.views.pvm_view`). */
+export interface PvmBridge {
+  id: string;
+  label: string;
+  base: Period;
+  current: Period;
+  by: string[];
+  base_revenue_eur: number;
+  current_revenue_eur: number;
+  change_eur: number;
+  components: Record<PvmComponent, number>;
+  item_count: number;
+  top_items: PvmItem[];
+}
+
 /** Analysis views of one processed upload (Python: `cri.views.dataset_view`). */
 export interface Dataset {
   period: Period | null;
@@ -110,6 +143,7 @@ export interface Dataset {
   customer_totals: CustomerTotals[];
   sku_totals: SkuTotals[];
   waterfall_total: Totals | null;
+  pvm: PvmBridge[];
 }
 
 export interface Client {

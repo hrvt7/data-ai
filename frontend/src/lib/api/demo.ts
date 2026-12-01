@@ -10,6 +10,7 @@ import customersJson from "@/data/demo/customers.json";
 import leakageJson from "@/data/demo/leakage.json";
 import metaJson from "@/data/demo/meta.json";
 import productsJson from "@/data/demo/products.json";
+import pvmJson from "@/data/demo/pvm.json";
 import qualityJson from "@/data/demo/quality.json";
 import skuTotalsJson from "@/data/demo/sku_totals.json";
 import templateJson from "@/data/demo/template.json";
@@ -23,6 +24,7 @@ import type {
   DatasetMeta,
   LeakageTruth,
   Product,
+  PvmBridge,
   QualityReport,
   SkuTotals,
   Totals,
@@ -40,6 +42,7 @@ const dataset: Dataset = {
   customer_totals: customerTotalsJson as CustomerTotals[],
   sku_totals: skuTotalsJson as SkuTotals[],
   waterfall_total: waterfallTotalJson as Totals,
+  pvm: pvmJson as PvmBridge[],
 };
 const leakage = leakageJson as LeakageTruth[];
 const countryOf = new Map(dataset.customers.map((c) => [c.customer_id, c.country]));
