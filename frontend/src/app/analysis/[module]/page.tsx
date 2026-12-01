@@ -11,6 +11,7 @@ import { WaterfallModule } from "@/components/analysis/WaterfallModule";
 import { CustomerTable } from "@/components/customers/CustomerTable";
 import { ProductTable } from "@/components/products/ProductTable";
 import { Badge } from "@/components/ui/Badge";
+import { NoData } from "@/components/ui/NoData";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { MODULES, moduleById, type AnalysisModule } from "@/lib/analysis";
@@ -32,6 +33,7 @@ async function CustomerProfitability() {
   const [customers, totals] = await Promise.all([source.customers(), source.customerTotals()]);
   const byId = new Map(customers.map((c) => [c.customer_id, c]));
   const rows = totals.flatMap((r) => (byId.get(r.customer_id) ? [{ ...r, customer: byId.get(r.customer_id)! }] : []));
+  if (!rows.length) return <NoData />;
   const sorted = [...rows].sort((a, b) => (a.contribution_margin ?? 0) - (b.contribution_margin ?? 0));
   const worst = sorted[0];
   const best = sorted.at(-1);
@@ -59,6 +61,7 @@ async function SkuProfitability() {
   const [products, totals] = await Promise.all([source.products(), source.skuTotals()]);
   const byId = new Map(products.map((p) => [p.sku_id, p]));
   const rows = totals.flatMap((r) => (byId.get(r.sku_id) ? [{ ...r, product: byId.get(r.sku_id)! }] : []));
+  if (!rows.length) return <NoData />;
   const sorted = [...rows].sort((a, b) => (a.contribution_margin ?? 0) - (b.contribution_margin ?? 0));
   const bigVolumeLowMargin = [...rows].sort((a, b) => b.units - a.units).slice(0, 10)
     .sort((a, b) => (a.contribution_margin ?? 0) - (b.contribution_margin ?? 0))[0];
@@ -83,6 +86,7 @@ async function RevenueLeakage() {
   const [customers, totals, leakage] = await Promise.all([source.customers(), source.customerTotals(), source.leakage()]);
   const name = new Map(customers.map((c) => [c.customer_id, c.name]));
   const rows = [...totals].sort((a, b) => (b.discount_rate ?? 0) - (a.discount_rate ?? 0));
+  if (!rows.length) return <NoData />;
   return (
     <>
       <Section title="Levonások vevőnként (motor)" description="A listaártól a nettó-nettó árbevételig tartó levonások, EUR, teljes időszak."
@@ -110,7 +114,7 @@ async function RevenueLeakage() {
           </table>
         </div>
       </Section>
-      <Section title="Ismert szivárgások (szimulátor-igazság)"
+      {leakage.length > 0 && <Section title="Ismert szivárgások (szimulátor-igazság)"
         description="A szimulátorba szándékosan beoltott, előre ismert szivárgások. Ellenőrzési mérce a jövőbeli felderítő algoritmushoz — nem a motor felderítése.">
         <ul className="flex flex-col">
           {leakage.map((l) => (
@@ -123,7 +127,7 @@ async function RevenueLeakage() {
             </li>
           ))}
         </ul>
-      </Section>
+      </Section>}
       <Section title="Automatikus felderítés"><NotConnected module={moduleById("revenue-leakage")!} /></Section>
     </>
   );

@@ -13,107 +13,52 @@ import productsJson from "@/data/demo/products.json";
 import qualityJson from "@/data/demo/quality.json";
 import skuTotalsJson from "@/data/demo/sku_totals.json";
 import templateJson from "@/data/demo/template.json";
+import waterfallTotalJson from "@/data/demo/waterfall_total.json";
 import type {
   ActivityEvent,
   CubeRow,
   Customer,
   CustomerTotals,
+  Dataset,
   DatasetMeta,
   LeakageTruth,
-  Overview,
-  OverviewFilters,
   Product,
   QualityReport,
   SkuTotals,
+  Totals,
   UploadTemplate,
 } from "@/types/cri";
 
-import { groupSum, sumMeasures, withRatios } from "./aggregate";
-import type { CustomerDetail, DataSource, ProductDetail } from "./source";
+import { cubeMethods, filterCube as filterRows } from "./cube";
+import type { DataSource } from "./source";
 
-const cube = cubeJson as CubeRow[];
-const customers = customersJson as Customer[];
-const products = productsJson as Product[];
-const customerTotals = customerTotalsJson as CustomerTotals[];
-const skuTotals = skuTotalsJson as SkuTotals[];
+const dataset: Dataset = {
+  period: (metaJson as DatasetMeta).period,
+  customers: customersJson as Customer[],
+  products: productsJson as Product[],
+  cube: cubeJson as CubeRow[],
+  customer_totals: customerTotalsJson as CustomerTotals[],
+  sku_totals: skuTotalsJson as SkuTotals[],
+  waterfall_total: waterfallTotalJson as Totals,
+};
 const leakage = leakageJson as LeakageTruth[];
+const countryOf = new Map(dataset.customers.map((c) => [c.customer_id, c.country]));
 
-const countryOf = new Map(customers.map((c) => [c.customer_id, c.country]));
-const allMonths = [...new Set(cube.map((r) => r.month))].sort();
-
-export function filterCube(rows: readonly CubeRow[], f: OverviewFilters = {}): CubeRow[] {
-  return rows.filter(
-    (r) =>
-      (!f.fromMonth || r.month >= f.fromMonth) &&
-      (!f.toMonth || r.month <= f.toMonth) &&
-      (!f.customerId || r.customer_id === f.customerId) &&
-      (!f.category || r.category === f.category) &&
-      (!f.country || countryOf.get(r.customer_id) === f.country),
-  );
+/** Filter the demo cube (country filter uses the demo customers). */
+export function filterCube(rows: readonly CubeRow[], f: Parameters<typeof filterRows>[1] = {}): CubeRow[] {
+  return filterRows(rows, f, countryOf);
 }
 
-function overviewOf(rows: CubeRow[]): Overview {
-  const byMonth = groupSum(rows, (r) => r.month);
-  const byCustomer = groupSum(rows, (r) => r.customer_id);
-  const byCategory = groupSum(rows, (r) => r.category);
-  return {
-    totals: withRatios(sumMeasures(rows)),
-    months: [...byMonth]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, t]) => ({
-        month,
-        net_invoice_eur: t.net_invoice_eur,
-        contribution_eur: t.contribution_eur,
-      })),
-    customers: [...byCustomer].map(([customer_id, t]) => ({ customer_id, ...t })),
-    categories: [...byCategory].map(([category, t]) => ({ category, ...t })),
-  };
-}
+export const demoIds = {
+  customers: dataset.customers.map((c) => c.customer_id),
+  products: dataset.products.map((p) => p.sku_id),
+};
 
 export const demoSource: DataSource = {
   kind: "demo",
+  ...cubeMethods(async () => dataset, async () => leakage),
   async meta() {
     return metaJson as DatasetMeta;
-  },
-  async customers() {
-    return customers;
-  },
-  async products() {
-    return products;
-  },
-  async months() {
-    return allMonths;
-  },
-  async overview(filters) {
-    return overviewOf(filterCube(cube, filters));
-  },
-  async customerTotals() {
-    return customerTotals;
-  },
-  async skuTotals() {
-    return skuTotals;
-  },
-  async customerDetail(customerId): Promise<CustomerDetail | null> {
-    const customer = customers.find((c) => c.customer_id === customerId);
-    const totals = customerTotals.find((c) => c.customer_id === customerId);
-    if (!customer || !totals) return null;
-    const ranked = [...customerTotals].sort((a, b) => b.contribution_eur - a.contribution_eur);
-    const view = overviewOf(filterCube(cube, { customerId }));
-    return {
-      customer,
-      totals,
-      months: view.months,
-      categories: view.categories,
-      rank: ranked.findIndex((c) => c.customer_id === customerId) + 1,
-      leakage: leakage.find((l) => l.customer_id === customerId) ?? null,
-    };
-  },
-  async productDetail(skuId): Promise<ProductDetail | null> {
-    const product = products.find((p) => p.sku_id === skuId);
-    const totals = skuTotals.find((s) => s.sku_id === skuId);
-    if (!product || !totals) return null;
-    const ranked = [...skuTotals].sort((a, b) => b.contribution_eur - a.contribution_eur);
-    return { product, totals, rank: ranked.findIndex((s) => s.sku_id === skuId) + 1 };
   },
   async leakage() {
     return leakage;

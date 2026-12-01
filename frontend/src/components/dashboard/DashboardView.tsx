@@ -24,12 +24,14 @@ export function DashboardView({
   categories,
   countries,
   leakage,
+  mode,
 }: {
   months: string[];
   customers: Customer[];
   categories: string[];
   countries: string[];
   leakage: LeakageTruth[];
+  mode: "demo" | "api";
 }) {
   const [filters, setFilters] = useState<Filters>({});
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -76,7 +78,13 @@ export function DashboardView({
       {!overview ? (
         <LoadingState />
       ) : overview.months.length === 0 ? (
-        <EmptyState title={t.common.empty}>Válassz szélesebb időszakot vagy töröld a szűrőket.</EmptyState>
+        months.length === 0 ? (
+          <EmptyState title="Még nincs elemezhető adat.">
+            Tölts fel adatot az <Link href="/import" className="text-accent hover:underline">Adatimport</Link> oldalon; a hibátlanul feldolgozott feltöltés eredménye itt jelenik meg.
+          </EmptyState>
+        ) : (
+          <EmptyState title={t.common.empty}>Válassz szélesebb időszakot vagy töröld a szűrőket.</EmptyState>
+        )
       ) : (
         <>
           <div>
@@ -127,8 +135,12 @@ export function DashboardView({
                   }))}
               />
             </Section>
-            <Section title="Szivárgási jelek" description="A szimulátorba beoltott, ismert szivárgások (truths.json), teljes időszak. Nem a motor felderítése — az még fejlesztés alatt.">
-              {filteredLeakage.length === 0 ? (
+            <Section title="Szivárgási jelek" description={mode === "demo"
+              ? "A szimulátorba beoltott, ismert szivárgások (truths.json), teljes időszak. Nem a motor felderítése — az még fejlesztés alatt."
+              : "Automatikus szivárgásfelderítés még nincs a motorban; a levonások az Elemzések / Bevételszivárgás modulban láthatók."}>
+              {mode === "api" ? (
+                <EmptyState title="Nincs még összekötve">A motor még nem keres szivárgást; helyettesítő számot nem mutatunk.</EmptyState>
+              ) : filteredLeakage.length === 0 ? (
                 <EmptyState title="Ennél a szűrésnél nincs igazolt szivárgás." />
               ) : (
                 <ul className="flex flex-col">

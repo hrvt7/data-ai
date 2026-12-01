@@ -1,0 +1,128 @@
+/**
+ * API data source: the Python engine's HTTP API (`uv run --group api cri serve`).
+ * Selected when `NEXT_PUBLIC_CRI_API_URL` is set. The engine runs next to the data
+ * (locally), so this mode is for a locally running frontend, not the Vercel demo.
+ */
+import type {
+  ActivityEvent,
+  Client,
+  Dataset,
+  DatasetMeta,
+  QualityReport,
+  UploadDetail,
+  UploadTemplate,
+} from "@/types/cri";
+
+import { EMPTY_DATASET, cubeMethods } from "./cube";
+import type { DataSource } from "./source";
+
+export class EngineError extends Error {
+  constructor(
+    message: string,
+    readonly status: number | null,
+  ) {
+    super(message);
+    this.name = "EngineError";
+  }
+}
+
+export function engineClient(baseUrl: string) {
+  const base = baseUrl.replace(/\/+$/, "");
+
+  async function request<T>(path: string, init?: RequestInit): Promise<T> {
+    let response: Response;
+    try {
+      response = await fetch(`${base}${path}`, { cache: "no-store", ...init });
+    } catch {
+      throw new EngineError(`A Python-motor nem érhető el (${base}). Fut a „cri serve”?`, null);
+    }
+    if (!response.ok) {
+      let detail = response.statusText;
+      try {
+        detail = ((await response.json()) as { detail?: string }).detail ?? detail;
+      } catch {
+        /* keep statusText */
+      }
+      throw new EngineError(detail, response.status);
+    }
+    return (await response.json()) as T;
+  }
+
+  return {
+    base,
+    health: () => request<{ status: string; version: string }>("/api/health"),
+    template: () => request<UploadTemplate>("/api/template"),
+    clients: () => request<Client[]>("/api/clients"),
+    createClient: (body: { name: string; country?: string; note?: string }) =>
+      request<Client>("/api/clients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    uploads: (clientId?: string) =>
+      request<UploadDetail[]>(`/api/uploads${clientId ? `?client_id=${encodeURIComponent(clientId)}` : ""}`),
+    upload: (clientId: string, files: File[], label?: string) => {
+      const form = new FormData();
+      for (const f of files) form.append("files", f, f.name);
+      if (label) form.append("label", label);
+      return request<UploadDetail>(`/api/clients/${encodeURIComponent(clientId)}/uploads`, { method: "POST", body: form });
+    },
+    process: (uploadId: string) => request<UploadDetail>(`/api/uploads/${encodeURIComponent(uploadId)}/process`, { method: "POST" }),
+    events: (uploadId: string) => request<ActivityEvent[]>(`/api/uploads/${encodeURIComponent(uploadId)}/events`),
+    quality: (uploadId: string) => request<QualityReport>(`/api/uploads/${encodeURIComponent(uploadId)}/quality`),
+    dataset: (uploadId: string) =>
+      request<Dataset & { upload: UploadDetail; code_version: string }>(`/api/uploads/${encodeURIComponent(uploadId)}/dataset`),
+    current: () => request<{ upload: UploadDetail | null }>("/api/current"),
+  };
+}
+
+export type EngineClient = ReturnType<typeof engineClient>;
+
+export function httpSource(baseUrl: string): DataSource {
+  const api = engineClient(baseUrl);
+  // One dataset per source instance; a new page load gets fresh data.
+  let datasetPromise: Promise<(Dataset & { code_version?: string }) | null> | null = null;
+  const current = async () => (await api.current()).upload;
+  const loadFull = () => {
+    datasetPromise ??= current().then((u) => (u ? api.dataset(u.upload_id) : null));
+    return datasetPromise;
+  };
+  const load = async () => (await loadFull()) ?? EMPTY_DATASET;
+
+  return {
+    kind: "api",
+    ...cubeMethods(load, async () => []),
+    async meta(): Promise<DatasetMeta> {
+      const [uploads, data, health] = await Promise.all([api.uploads(), loadFull(), api.health()]);
+      const cur = await current();
+      return {
+        synthetic: false,
+        disclaimer: "",
+        source: `CRI API (${api.base})`,
+        seed: null,
+        generated_at: cur?.processed_at ?? null,
+        code_version: health.version,
+        currency: "EUR",
+        period: data?.period ?? null,
+        company: cur?.client_name ?? "Nincs feldolgozott adat",
+        uploads,
+        current_upload_id: cur?.upload_id ?? null,
+      };
+    },
+    async leakage() {
+      return []; // no detection in the engine yet; never invented
+    },
+    async quality(uploadId?: string) {
+      if (uploadId) return api.quality(uploadId);
+      const processed = (await api.uploads()).find((u) => u.status === "ready" || u.status === "quality_failed");
+      return processed ? api.quality(processed.upload_id) : null;
+    },
+    async activity() {
+      const uploads = (await api.uploads()).slice(0, 3);
+      return (await Promise.all(uploads.map((u) => api.events(u.upload_id)))).flat();
+    },
+    async template() {
+      return api.template();
+    },
+  };
+}

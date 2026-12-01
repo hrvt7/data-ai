@@ -79,17 +79,53 @@ export interface UploadSummary {
   run_id: string | null;
 }
 
+export interface Period {
+  first_month: string;
+  last_month: string;
+}
+
 export interface DatasetMeta {
   synthetic: boolean;
   disclaimer: string;
   source: string;
-  seed: number;
-  generated_at: string;
+  /** Simulator seed; null for real uploads. */
+  seed: number | null;
+  generated_at: string | null;
   code_version: string;
   currency: string;
-  period: { first_month: string; last_month: string };
+  /** Null when no processed data is available yet. */
+  period: Period | null;
   company: string;
   uploads: UploadSummary[];
+  /** The upload the analysis pages show (API mode). */
+  current_upload_id?: string | null;
+}
+
+/** Analysis views of one processed upload (Python: `cri.views.dataset_view`). */
+export interface Dataset {
+  period: Period | null;
+  customers: Customer[];
+  products: Product[];
+  cube: CubeRow[];
+  customer_totals: CustomerTotals[];
+  sku_totals: SkuTotals[];
+  waterfall_total: Totals | null;
+}
+
+export interface Client {
+  client_id: string;
+  name: string;
+  country: string | null;
+  note: string | null;
+  created_at: string;
+  upload_count: number;
+  ready_count: number;
+  last_upload_at: string | null;
+}
+
+export interface UploadDetail extends UploadSummary {
+  client_id: string;
+  client_name: string;
 }
 
 export type Severity = "high" | "medium" | "low";

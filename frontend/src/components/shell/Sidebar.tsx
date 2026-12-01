@@ -64,23 +64,25 @@ function Brand() {
   );
 }
 
-function Footer() {
+export type SourceMode = "demo" | "api";
+
+function Footer({ mode }: { mode: SourceMode }) {
   return (
     <div className="space-y-3 px-3 text-[12px] text-muted">
       <div className="border-t border-line pt-3">
-        <p className="eyebrow mb-1">Ügyfél</p>
-        <p className="text-ink">Alpenkorn Foods</p>
-        <p>{t.app.demoBadge}</p>
+        <p className="eyebrow mb-1">Adatforrás</p>
+        <p className="text-ink">{mode === "demo" ? "Alpenkorn Foods" : "Python-motor (helyi API)"}</p>
+        <p>{mode === "demo" ? t.app.demoBadge : "Valódi feltöltések"}</p>
       </div>
       <p className="flex items-center gap-2">
-        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-warning" />
-        {t.app.engineOffline}
+        <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${mode === "demo" ? "bg-warning" : "bg-positive"}`} />
+        {mode === "demo" ? t.app.engineOffline : "A Python-motor API-ja összekötve"}
       </p>
     </div>
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ mode }: { mode: SourceMode }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -90,7 +92,7 @@ export function Sidebar() {
           <Brand />
           <NavList />
         </div>
-        <Footer />
+        <Footer mode={mode} />
       </aside>
 
       {/* Mobile and tablet */}
@@ -124,7 +126,7 @@ export function Sidebar() {
               </div>
               <NavList onNavigate={() => setOpen(false)} />
             </div>
-            <Footer />
+            <Footer mode={mode} />
           </div>
         </div>
       )}

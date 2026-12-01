@@ -1,8 +1,9 @@
 "use client";
 
-import { Download, FileSpreadsheet, FileText, PlugZap, Trash2, UploadCloud } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, Trash2, UploadCloud } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
+import { ProcessPanel } from "@/components/import/ProcessPanel";
 import { Badge, type Tone } from "@/components/ui/Badge";
 import { Section } from "@/components/ui/Section";
 import { bytes } from "@/lib/format";
@@ -119,19 +120,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
           {missing.length > 0 && (
             <p className="mt-4 text-[13px] text-warning">Hiányzó kötelező tábla: {missing.join(", ")}.</p>
           )}
-          <div className="mt-6 flex flex-col gap-3 border border-line bg-panel p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <PlugZap size={18} className="mt-0.5 shrink-0 text-warning" aria-hidden />
-              <div className="text-[13px]">
-                <p className="font-medium text-ink">Feldolgozás a Python-motorral: {engineConfigured ? "API beállítva, de a feltöltési végpont még nincs kész" : "nincs összekötve"}</p>
-                <p className="text-muted">A fájlok nem hagyják el a böngészőt, és nem kerülnek feldolgozásra. Addig helyben: <code className="text-ink-2">uv run cri</code> munkaterület-pipeline (lásd docs/workspace.md).</p>
-              </div>
-            </div>
-            <button type="button" disabled title="A Python-motor API-ja még nincs összekötve"
-              className="shrink-0 cursor-not-allowed rounded-sm border border-line-strong bg-canvas px-3 py-1.5 text-[13px] text-faint">
-              Feldolgozás indítása {errors > 0 ? `(${errors} hiba)` : ""}
-            </button>
-          </div>
+          <ProcessPanel files={files.map((f) => f.file)} errors={errors} missing={missing} engineConfigured={engineConfigured} />
         </Section>
       )}
 

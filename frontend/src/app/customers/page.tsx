@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { CustomerTable } from "@/components/customers/CustomerTable";
 import { MetricStrip } from "@/components/ui/Metrics";
+import { NoData } from "@/components/ui/NoData";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { getDataSource } from "@/lib/api";
@@ -26,6 +27,7 @@ export default async function CustomersPage() {
       <PageHeader eyebrow="Elemzés" title={t.nav.customers}
         description="Vevőnkénti árlépcső és profitabilitás a teljes időszakra. A számlán kívüli feltételeket a motor számlasor-szinten osztja fel." />
       <PageBody>
+        {rows.length === 0 ? <NoData /> : <>
         <MetricStrip
           metrics={[
             { label: "Vevők száma", value: rows.length, detail: `${new Set(customers.map((c) => c.country)).size} piac` },
@@ -39,6 +41,7 @@ export default async function CustomersPage() {
         <Section title="Vevői profitabilitás" description="Teljes időszak, EUR. A fedezet = nettó-nettó árbevétel − önköltség.">
           <CustomerTable rows={rows} />
         </Section>
+        </>}
       </PageBody>
     </>
   );

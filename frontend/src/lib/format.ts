@@ -18,14 +18,14 @@ export function eurPrecise(value: number | null | undefined): string {
   return `${eurCents.format(value)} €`;
 }
 
-/** 42,1 M € / 856 E € */
+/** 42,1 M € / 856 E € / 6624 € (small amounts stay exact to the euro) */
 export function eurCompact(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
   const abs = Math.abs(value);
   const fmt = (v: number, digits: number) =>
     new Intl.NumberFormat(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
   if (abs >= 1_000_000) return `${fmt(value / 1_000_000, abs >= 10_000_000 ? 1 : 2)} M €`;
-  if (abs >= 1_000) return `${fmt(value / 1_000, 0)} E €`;
+  if (abs >= 100_000) return `${fmt(value / 1_000, 0)} E €`;
   return `${fmt(value, 0)} €`;
 }
 

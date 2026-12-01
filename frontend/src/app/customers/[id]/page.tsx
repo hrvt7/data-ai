@@ -12,12 +12,13 @@ import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { WaterfallTable } from "@/components/ui/WaterfallTable";
 import { getDataSource } from "@/lib/api";
+import { demoIds } from "@/lib/api/demo";
 import { eur, eurCompact, eurPrecise, percent } from "@/lib/format";
 import { categoryLabel, t } from "@/lib/i18n";
 
-export async function generateStaticParams() {
-  const customers = await getDataSource().customers();
-  return customers.map((c) => ({ id: c.customer_id }));
+// Prerender the demo ids; other ids (API mode) render on request.
+export function generateStaticParams() {
+  return demoIds.customers.map((id) => ({ id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/customers/[id]">): Promise<Metadata> {

@@ -23,7 +23,7 @@ export function UploadHistory({ uploads }: { uploads: UploadSummary[] }) {
           </div>
           <div className="text-[12.5px] text-ink-2">
             {u.status === "quality_failed" ? (
-              <Link href="/quality" className="text-accent hover:underline">{u.finding_count} adatminőségi hiba →</Link>
+              <Link href={`/quality?upload=${u.upload_id}`} className="text-accent hover:underline">{u.finding_count} adatminőségi hiba →</Link>
             ) : (
               u.message
             )}

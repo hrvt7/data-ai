@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 
 import { FindingsTable, severityTone } from "@/components/quality/FindingsTable";
@@ -7,17 +8,34 @@ import { MetricStrip } from "@/components/ui/Metrics";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { ShareBar } from "@/components/ui/ShareBar";
+import { EmptyState } from "@/components/ui/States";
 import { getDataSource } from "@/lib/api";
 import { integer, percent } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Adatminőség" };
 
-export default async function QualityPage() {
+export default async function QualityPage({ searchParams }: PageProps<"/quality">) {
+  const { upload: requested } = await searchParams;
   const source = getDataSource();
-  const [report, meta] = await Promise.all([source.quality(), source.meta()]);
+  const [report, meta] = await Promise.all([
+    source.quality(typeof requested === "string" ? requested : undefined),
+    source.meta(),
+  ]);
+  if (!report) {
+    return (
+      <>
+        <PageHeader eyebrow="Adat" title="Adatminőség" description="A Python-motor 31 szabályos minőségellenőrzésének eredménye." />
+        <PageBody>
+          <EmptyState title="Még nincs feldolgozott feltöltés.">
+            Tölts fel adatot az <Link href="/import" className="text-accent hover:underline">Adatimport</Link> oldalon; a feldolgozás után itt jelenik meg az eredmény.
+          </EmptyState>
+        </PageBody>
+      </>
+    );
+  }
   const upload = meta.uploads.find((u) => u.upload_id === report.upload_id);
-  const maxCount = Math.max(...report.categories.map((c) => c.count));
+  const maxCount = Math.max(1, ...report.categories.map((c) => c.count));
   const tables = Object.entries(report.row_counts).sort(([a], [b]) => a.localeCompare(b));
   const perTable = new Map<string, number>();
   for (const f of report.findings) perTable.set(f.table, (perTable.get(f.table) ?? 0) + 1);

@@ -48,7 +48,8 @@ export interface DataSource {
   customerDetail(customerId: string): Promise<CustomerDetail | null>;
   productDetail(skuId: string): Promise<ProductDetail | null>;
   leakage(): Promise<LeakageTruth[]>;
-  quality(): Promise<QualityReport>;
+  /** Quality report of an upload (default: the newest processed one); null if none. */
+  quality(uploadId?: string): Promise<QualityReport | null>;
   activity(): Promise<ActivityEvent[]>;
   template(): Promise<UploadTemplate>;
 }

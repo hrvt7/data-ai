@@ -25,9 +25,10 @@ export default async function SettingsPage() {
   const source = getDataSource();
   const meta = await source.meta();
   const engine = engineConnection();
+  const engineStatus = source.kind === "api" ? "Összekötve" : engine.configured ? "Beállítva" : "Nincs összekötve";
   const integrations: [string, string, Tone, string][] = [
-    ["Python-motor (CRI API)", engine.configured ? "Beállítva" : "Nincs összekötve", engine.configured ? "warning" : "neutral",
-      engine.configured ? `NEXT_PUBLIC_CRI_API_URL = ${engine.url}; az API-adapter még nincs megírva.` : "A felület a demóadat-adaptert használja. Lásd docs/frontend-architecture.md."],
+    ["Python-motor (CRI API)", engineStatus, source.kind === "api" ? "positive" : "neutral",
+      source.kind === "api" ? `${engine.url} · motor v${meta.code_version}` : "A felület a demóadat-adaptert használja. Helyi bekötés: docs/frontend-architecture.md."],
     ["SharePoint (Parquet-export)", "Nincs összekötve", "neutral", "Tervezett: gold táblák Parquetben, Power BI forrásként."],
     ["Power BI", "Nincs összekötve", "neutral", "A Power BI csak megjelenít; T13 spike Windowson."],
     ["Ügyfél-ERP közvetlen kapcsolat", "Nincs tervben", "neutral", "Az adat CRI-sablonban érkezik (CSV/XLSX)."],
@@ -38,12 +39,12 @@ export default async function SettingsPage() {
       <PageBody>
         <Section title="Ügyfél és adat">
           <Rows rows={[
-            ["Ügyfél", <>{meta.company} <Badge tone="warning">szintetikus</Badge></>],
+            ["Ügyfél", <>{meta.company} {meta.synthetic && <Badge tone="warning">szintetikus</Badge>}</>],
             ["Adatforrás", <code key="s">{meta.source}</code>],
-            ["Időszak", `${monthLabel(meta.period.first_month, false)} – ${monthLabel(meta.period.last_month, false)}`],
+            ["Időszak", meta.period ? `${monthLabel(meta.period.first_month, false)} – ${monthLabel(meta.period.last_month, false)}` : "–"],
             ["Riportpénznem", `${meta.currency} (minden összeg a dim_fx_rate rögzített havi árfolyamával)`],
-            ["Szimulátor seed", <span key="seed" className="num">{meta.seed}</span>],
-            ["Generálva", dateTime(meta.generated_at)],
+            ["Szimulátor seed", meta.seed === null ? "– (valódi feltöltés)" : <span key="seed" className="num">{meta.seed}</span>],
+            [meta.synthetic ? "Generálva" : "Feldolgozva", meta.generated_at ? dateTime(meta.generated_at) : "–"],
             ["Motorverzió", <code key="v">cri {meta.code_version}</code>],
           ]} />
         </Section>

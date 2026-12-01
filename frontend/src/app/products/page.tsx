@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { BarList } from "@/components/charts/BarList";
 import { ProductTable } from "@/components/products/ProductTable";
+import { NoData } from "@/components/ui/NoData";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { getDataSource } from "@/lib/api";
@@ -29,6 +30,7 @@ export default async function ProductsPage() {
       <PageHeader eyebrow="Elemzés" title={t.nav.products}
         description={`${rows.length} termék (SKU) árlépcsője és fedezete a teljes időszakra, a vevői eredményekkel azonos motorszámításból.`} />
       <PageBody>
+        {rows.length === 0 ? <NoData /> : <>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
           <Section title="Legalacsonyabb fedezeti hányad" description="Ezeknél a termékeknél marad a legkevesebb a nettó árbevételből.">
             <BarList items={byMargin.slice(0, 6).map(toItem)} />
@@ -40,6 +42,7 @@ export default async function ProductsPage() {
         <Section title="Összes termék" description="Rendezhető táblázat; kattints a termék nevére a részletekért.">
           <ProductTable rows={rows} />
         </Section>
+        </>}
       </PageBody>
     </>
   );
