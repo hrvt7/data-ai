@@ -223,6 +223,47 @@ export interface Dataset {
   pass_through?: PassThrough;
 }
 
+/** Client format → template mapping (Python: `cri.workspace.mapping`, ADR 0013). */
+export type ColumnRule = { from: string; map?: Record<string, string> } | { value: string };
+
+export interface TableMapping {
+  source: string;
+  columns: Record<string, ColumnRule>;
+  date_format: string;
+  decimal: "." | ",";
+}
+
+export interface MappingSpec {
+  version: number;
+  tables: Record<string, TableMapping>;
+}
+
+export interface SourceSummary {
+  source_id: string;
+  file_name: string;
+  headers: string[];
+  row_count: number;
+  sample: string[][];
+  distinct: Record<string, string[]>;
+}
+
+export interface TargetColumn {
+  name: string;
+  type: string;
+  required: boolean;
+  codes: string[];
+}
+
+export interface InspectResult {
+  template: boolean;
+  sources: SourceSummary[];
+  suggestion: MappingSpec;
+  from_saved: boolean;
+  problems: string[];
+  targets: Record<string, { required: boolean; columns: TargetColumn[] }>;
+  date_formats: string[];
+}
+
 export interface Client {
   client_id: string;
   name: string;

@@ -7,6 +7,8 @@ import type {
   ActivityEvent,
   Client,
   Dataset,
+  InspectResult,
+  MappingSpec,
   DatasetMeta,
   QualityReport,
   UploadDetail,
@@ -61,10 +63,16 @@ export function engineClient(baseUrl: string) {
       }),
     uploads: (clientId?: string) =>
       request<UploadDetail[]>(`/api/uploads${clientId ? `?client_id=${encodeURIComponent(clientId)}` : ""}`),
-    upload: (clientId: string, files: File[], label?: string) => {
+    inspect: (files: File[], clientId?: string) => {
+      const form = new FormData();
+      for (const f of files) form.append("files", f, f.name);
+      return request<InspectResult>(`/api/inspect${clientId ? `?client_id=${encodeURIComponent(clientId)}` : ""}`, { method: "POST", body: form });
+    },
+    upload: (clientId: string, files: File[], label?: string, mapping?: MappingSpec | null) => {
       const form = new FormData();
       for (const f of files) form.append("files", f, f.name);
       if (label) form.append("label", label);
+      if (mapping) form.append("mapping", JSON.stringify(mapping));
       return request<UploadDetail>(`/api/clients/${encodeURIComponent(clientId)}/uploads`, { method: "POST", body: form });
     },
     process: (uploadId: string) => request<UploadDetail>(`/api/uploads/${encodeURIComponent(uploadId)}/process`, { method: "POST" }),

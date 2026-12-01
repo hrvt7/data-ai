@@ -38,7 +38,7 @@ async function firstLine(file: File): Promise<string> {
   return text.split("\n")[0] ?? "";
 }
 
-async function inspect(file: File, template: UploadTemplate): Promise<Selected> {
+async function inspect(file: File, template: UploadTemplate, engine: boolean): Promise<Selected> {
   const kind = fileKind(file.name);
   const id = `${file.name}-${file.size}-${file.lastModified}`;
   const base = { table: tableFromFileName(file.name), missing: [], unexpected: [] };
@@ -49,7 +49,11 @@ async function inspect(file: File, template: UploadTemplate): Promise<Selected> 
     return { id, file, kind, check: { ...base, table: null, status: "unchecked",
       messages: ["Excel-munkafüzet: a munkalapokat (táblánként egy) a Python-motor olvassa be; a böngésző nem ellenőrzi."] } };
   }
-  return { id, file, kind, check: precheckCsv(file.name, await firstLine(file), template) };
+  const check = precheckCsv(file.name, await firstLine(file), template);
+  if (engine && check.table && !template.columns[check.table]) {
+    return { id, file, kind, check: { ...check, status: "unchecked", messages: ["Nem a CRI-sablon fájlneve: ügyfélformátumként, hozzárendeléssel dolgozzuk fel (lásd lent)."] } };
+  }
+  return { id, file, kind, check };
 }
 
 export function ImportWorkbench({ template, engineConfigured }: { template: UploadTemplate; engineConfigured: boolean }) {
@@ -60,10 +64,10 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
   const add = useCallback(
     async (list: FileList | null) => {
       if (!list?.length) return;
-      const inspected = await Promise.all([...list].map((f) => inspect(f, template)));
+      const inspected = await Promise.all([...list].map((f) => inspect(f, template, engineConfigured)));
       setFiles((prev) => [...prev.filter((p) => !inspected.some((n) => n.file.name === p.file.name)), ...inspected]);
     },
-    [template],
+    [template, engineConfigured],
   );
 
   const hasXlsx = files.some((f) => f.kind === "xlsx");

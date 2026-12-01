@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { CircleCheck, Loader2, PlugZap, ShieldAlert, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { MappingEditor } from "@/components/import/MappingEditor";
 import { Select } from "@/components/ui/Select";
 import { getEngineClient } from "@/lib/api";
 import { EngineError } from "@/lib/api/http";
-import type { Client, UploadDetail } from "@/types/cri";
+import { hasBlockingIssues, mappingIssues } from "@/lib/mapping";
+import type { Client, InspectResult, MappingSpec, UploadDetail } from "@/types/cri";
 
 const NEW = "__new__";
 
@@ -33,6 +35,11 @@ export function ProcessPanel({
   const [newCountry, setNewCountry] = useState("AT");
   const [label, setLabel] = useState("");
   const [step, setStep] = useState<Step>({ kind: "idle" });
+  const [inspected, setInspected] = useState<{ key: string; result: InspectResult } | null>(null);
+  const [spec, setSpec] = useState<MappingSpec | null>(null);
+  const [inspectError, setInspectError] = useState<string | null>(null);
+  const filesKey = files.map((f) => `${f.name}:${f.size}:${f.lastModified}`).join("|");
+  const inspectClient = clientId && clientId !== NEW ? clientId : undefined;
 
   useEffect(() => {
     const api = getEngineClient();
@@ -45,6 +52,28 @@ export function ProcessPanel({
       })
       .catch((e: unknown) => setStep({ kind: "error", message: e instanceof Error ? e.message : String(e) }));
   }, []);
+
+  // Read the selected files in the engine: template or client format (with a suggested mapping).
+  useEffect(() => {
+    const api = getEngineClient();
+    if (!api || !files.length) return;
+    let current = true;
+    const key = `${filesKey}#${inspectClient ?? ""}`;
+    api
+      .inspect(files, inspectClient)
+      .then((result) => {
+        if (!current) return;
+        setInspected({ key, result });
+        setSpec(result.template ? null : result.suggestion);
+        setInspectError(null);
+      })
+      .catch((e: unknown) => current && setInspectError(e instanceof Error ? e.message : String(e)));
+    return () => {
+      current = false;
+    };
+    // filesKey stands for the file list
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filesKey, inspectClient]);
 
   if (!engineConfigured) {
     return (
@@ -66,7 +95,11 @@ export function ProcessPanel({
     );
   }
 
-  const blocked = errors > 0 || missing.length > 0 || files.length === 0 || step.kind === "busy" || (clientId === NEW && !newName.trim());
+  const result = inspected?.key === `${filesKey}#${inspectClient ?? ""}` ? inspected.result : undefined;
+  const mappingMode = Boolean(result && !result.template && spec);
+  const issues = mappingMode && result && spec ? mappingIssues(spec, result) : [];
+  const formatBlocked = mappingMode ? hasBlockingIssues(issues) : errors > 0 || missing.length > 0;
+  const blocked = formatBlocked || !result || files.length === 0 || step.kind === "busy" || (clientId === NEW && !newName.trim());
 
   async function run() {
     const api = getEngineClient();
@@ -81,7 +114,7 @@ export function ProcessPanel({
         setClientId(target);
       }
       setStep({ kind: "busy", message: `${files.length} fájl feltöltése…` });
-      const upload = await api.upload(target, files, label.trim() || undefined);
+      const upload = await api.upload(target, files, label.trim() || undefined, mappingMode ? spec : null);
       setStep({ kind: "busy", message: "Feldolgozás a Python-motorban (beolvasás, minőség, validált réteg)…" });
       const processed = await api.process(upload.upload_id);
       setStep({ kind: "done", upload: processed });
@@ -117,7 +150,21 @@ export function ProcessPanel({
           Feltöltés és feldolgozás
         </button>
       </div>
-      {(errors > 0 || missing.length > 0) && (
+      {inspectError && <p role="alert" className="text-[12.5px] text-negative">{inspectError}</p>}
+      {!result && !inspectError && files.length > 0 && <p className="text-[12.5px] text-muted">A fájlok beolvasása a motorban…</p>}
+      {mappingMode && result && spec && (
+        <div className="flex flex-col gap-3">
+          <div className="text-[13px]">
+            <p className="font-medium text-ink">Ügyfélformátum → CRI-sablon</p>
+            <p className="text-muted">
+              {result.from_saved ? "Az ügyfél mentett hozzárendelését töltöttük be; ellenőrizd." : "Javaslat a fejlécek alapján (magyar, német, angol nevek); ellenőrizd és egészítsd ki."}{" "}
+              A hozzárendelés csak oszlopot nevez át, dátumot és tizedesjelet egységesít, kódot fordít – értéket nem talál ki. Feldolgozáskor mentjük az ügyfélhez.
+            </p>
+          </div>
+          <MappingEditor inspect={result} spec={spec} onChange={setSpec} issues={issues} />
+        </div>
+      )}
+      {!mappingMode && result && (errors > 0 || missing.length > 0) && (
         <p className="text-[12.5px] text-muted">Előbb javítsd a hibás fájlokat és pótold a kötelező táblákat.</p>
       )}
       <Result step={step} />
