@@ -308,6 +308,9 @@ class SimulatorConfig:
     credit_note_delay_days: tuple[int, int] = (7, 28)
     first_credit_note_number: int = 900001
     vat_rate: str = "0.10"
+    # Deliberate defects in the dirty copy (T09).
+    defects_per_type: int = 3
+    cogs_gap_days: int = 28
     # Fixed "import time" written to the lineage columns, so output is reproducible.
     generated_at: datetime = datetime(2026, 11, 30, 6, 0, 0)
 

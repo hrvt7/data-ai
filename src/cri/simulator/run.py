@@ -1,7 +1,7 @@
 """One simulator run: every table from one configuration and one random generator.
 
 Draw order (fixed, CLAUDE.md 4.2): dimensions, assortment, promotion calendar,
-order quantities, credit notes, retailer article codes, sell-out.
+order quantities, credit notes, retailer article codes, sell-out, defects (T09).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from cri.simulator.commercial import (
     generate_sell_in,
 )
 from cri.simulator.config import SimulatorConfig
+from cri.simulator.defects import DirtyRun, inject_defects
 from cri.simulator.dims import generate_dimensions
 from cri.simulator.sell_out import generate_sell_out, retailer_codes
 
@@ -34,6 +35,7 @@ class Simulation:
     tables: dict[str, pd.DataFrame]
     sell_in: SellIn
     truths: list[dict[str, object]] = field(default_factory=list)
+    dirty: DirtyRun | None = None
 
 
 def no_promos() -> pd.DataFrame:
@@ -41,11 +43,14 @@ def no_promos() -> pd.DataFrame:
     return pd.DataFrame(columns=list(PROMO_COLUMNS), dtype=object)
 
 
-def simulate(config: SimulatorConfig, promos: pd.DataFrame | None = None) -> Simulation:
+def simulate(
+    config: SimulatorConfig, promos: pd.DataFrame | None = None, *, defects: bool = False
+) -> Simulation:
     """Generate every table of a run from a single generator.
 
     ``promos=None`` draws the promotion calendar; pass a ``fact_promo`` frame (or
-    :func:`no_promos`) to use a fixed one instead, e.g. in tests.
+    :func:`no_promos`) to use a fixed one instead, e.g. in tests. ``defects=True`` also
+    builds the dirty copy (T09); its draws come last, so the clean tables are the same.
     """
     from cri.simulator.truths import compute_truths  # truths reads the finished tables
 
@@ -64,4 +69,6 @@ def simulate(config: SimulatorConfig, promos: pd.DataFrame | None = None) -> Sim
     tables["fact_sell_out"] = generate_sell_out(config, sell_in.demand, mapping, promos, rng)
     simulation = Simulation(tables, sell_in)
     simulation.truths = compute_truths(config, simulation)
+    if defects:
+        simulation.dirty = inject_defects(config, tables, rng)
     return simulation
