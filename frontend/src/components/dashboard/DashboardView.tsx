@@ -9,7 +9,6 @@ import { TrendChart } from "@/components/charts/TrendChart";
 import { WaterfallChart } from "@/components/charts/WaterfallChart";
 import { OverviewFilters } from "@/components/dashboard/OverviewFilters";
 import { OverviewHero } from "@/components/dashboard/OverviewHero";
-import { Badge } from "@/components/ui/Badge";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Section } from "@/components/ui/Section";
 import { EmptyState, LoadingState } from "@/components/ui/States";
@@ -54,7 +53,7 @@ export function DashboardView({
       sortValue: (r) => nameOf.get(r.customer_id)?.name ?? r.customer_id },
     { key: "channel", header: "Csatorna", hideBelow: "md",
       render: (r) => <span className="text-ink-2">{t.channels[nameOf.get(r.customer_id)?.channel ?? ""] ?? "–"}</span> },
-    { key: "net", header: t.measures.net_invoice_eur, align: "right", render: (r) => eur(r.net_invoice_eur), sortValue: (r) => r.net_invoice_eur },
+    { key: "net", header: t.measures.net_invoice_eur, align: "right", hideBelow: "sm", render: (r) => eur(r.net_invoice_eur), sortValue: (r) => r.net_invoice_eur },
     { key: "disc", header: t.measures.discount_rate, align: "right", hideBelow: "sm", render: (r) => percent(r.discount_rate), sortValue: (r) => r.discount_rate },
     { key: "off", header: "Számlán kívül", align: "right", hideBelow: "lg", render: (r) => eur(r.off_invoice_eur), sortValue: (r) => r.off_invoice_eur },
     { key: "contrib", header: t.measures.contribution_eur, align: "right",
@@ -94,23 +93,24 @@ export function DashboardView({
           <div className="-mb-1 flex items-center gap-2 text-[12px] text-muted"><span className="num">{period}</span> · EUR · {t.measures.discount_rate}: <span className="num text-ink">{percent(overview.totals.discount_rate)}</span></div>
           <OverviewHero totals={overview.totals} months={overview.months} customers={overview.customers} names={nameOf} />
 
-          <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-[1.35fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-2">
             <Section title="Árbevétel és fedezet alakulása" description="Havi nettó árbevétel és fedezet a kiválasztott szűrőkkel.">
               <TrendChart data={overview.months} />
             </Section>
             <Section title="Árlépcső" description="Listaártól a fedezetig: hol marad el a pénz."
               actions={<Link href="/analysis/price-waterfall" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Részletek <ArrowUpRight size={13} /></Link>}>
-              <WaterfallChart measures={overview.totals} height={260} />
+              <WaterfallChart measures={overview.totals} />
             </Section>
           </div>
 
-          <Section id="customers" title="Vevői profitabilitás" description="Kattints egy oszlopfejre a rendezéshez; a vevő nevére a részletekért."
+          <Section id="customers" title="Vevői profitabilitás" description="A leggyengébb fedezetű vevő elöl."
             actions={<Link href="/customers" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Összes vevő <ArrowUpRight size={13} /></Link>}>
             <DataTable rows={overview.customers} columns={columns} rowKey={(r) => r.customer_id}
-              rowHref={(r) => `/customers/${r.customer_id}`} initialSort={{ key: "contrib", dir: "desc" }} caption="Vevői profitabilitás" />
+              rowHref={(r) => `/customers/${r.customer_id}`} initialSort={{ key: "margin", dir: "asc" }} caption="Vevői profitabilitás"
+              rowClassName={(r) => (r.contribution_eur < 0 ? "bg-negative-soft/60" : "")} />
           </Section>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+          <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-2">
             <Section title="Kategóriák teljesítménye" description="Fedezet termékkategóriánként."
               actions={<Link href="/products" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Termékek <ArrowUpRight size={13} /></Link>}>
               <BarList
@@ -125,7 +125,7 @@ export function DashboardView({
                   }))}
               />
             </Section>
-            <Section title="Szivárgási jelek" description="Késve vagy nem átvezetett listaár-emelés, a motor felderítése a számlákból (teljes időszak)."
+            <Section title="Szivárgási jelek" description="Késve vagy nem átvezetett listaár-emelés vevőnként, a teljes időszakban."
               actions={<Link href="/analysis/revenue-leakage" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Részletek <ArrowUpRight size={13} /></Link>}>
               {filteredLeakage.length === 0 ? (
                 <EmptyState title="Ennél a szűrésnél nincs árszivárgás." />
@@ -134,17 +134,14 @@ export function DashboardView({
                   {filteredLeakage.map((l) => (
                     <li key={`${l.customer_id}-${l.increase_date}`} className="flex items-start justify-between gap-4 border-b border-line py-3">
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Link href={`/customers/${l.customer_id}`} className="text-[13px] font-medium text-ink hover:text-accent">
-                            {nameOf.get(l.customer_id)?.name ?? l.customer_id}
-                          </Link>
-                          <Badge tone="negative">{l.not_passed_through_count ? "Nem átvezetett áremelés" : "Késve átvezetett áremelés"}</Badge>
-                        </div>
-                        <p className="mt-1 text-[12.5px] text-muted">
+                        <Link href={`/customers/${l.customer_id}`} className="text-[13px] font-medium text-ink hover:text-accent">
+                          {nameOf.get(l.customer_id)?.name ?? l.customer_id}
+                        </Link>
+                        <p className="mt-1 text-[12.5px] text-ink-2">
                           {l.delay_days !== null ? `${l.delay_days} nap késés, ${l.late_sku_count} termék, ${l.late_lines} számlasor` : `${l.not_passed_through_count} termék még régi áron`}
                         </p>
                       </div>
-                      <span className="num shrink-0 text-[13px] text-negative">{l.leakage_eur > 0 ? `−${eur(l.leakage_eur)}` : "–"}</span>
+                      <span className="num shrink-0 text-[13px] font-medium text-ink">{l.leakage_eur > 0 ? `−${eur(l.leakage_eur)}` : "–"}</span>
                     </li>
                   ))}
                 </ul>

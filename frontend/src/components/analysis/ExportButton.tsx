@@ -16,7 +16,7 @@ export function ExportButton({ fileName, headers, rows }: { fileName: string; he
         a.click();
         URL.revokeObjectURL(url);
       }}
-      className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-line-strong bg-panel px-2.5 text-[12.5px] text-ink-2 hover:border-ink-2/40 hover:text-ink"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong bg-panel px-3.5 text-[12.5px] text-ink-2 hover:border-ink-2/40 hover:text-ink"
     >
       <Download size={13} /> CSV export
     </button>

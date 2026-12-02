@@ -20,7 +20,7 @@ const PAGE_LABELS: Record<string, string> = {
   focus: "Vevői adatlap",
 };
 
-const input = "w-full rounded-sm border border-line-strong bg-panel px-2 py-1.5 text-[13px] text-ink";
+const input = "w-full rounded-[12px] border border-line-strong bg-panel px-3 py-1.5 text-[13px] text-ink";
 
 /**
  * AI interpretation of one ready upload (ADR 0017): draft with Claude, edit, approve.
@@ -96,7 +96,7 @@ export function AiInterpretationPanel({ uploadId, approver }: { uploadId: string
       <div className="flex flex-wrap items-center gap-2">
         {(["hu", "de"] as const).map((l) => (
           <button key={l} type="button" onClick={() => chooseLang(l)}
-            className={`h-8 rounded-sm border px-2.5 text-[13px] ${lang === l ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong bg-panel text-ink-2"}`}>
+            className={`h-9 rounded-full border px-3.5 text-[13px] ${lang === l ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong bg-panel text-ink-2"}`}>
             {l === "hu" ? "Magyar" : "Deutsch"}
           </button>
         ))}
@@ -118,7 +118,7 @@ export function AiInterpretationPanel({ uploadId, approver }: { uploadId: string
       {state === "empty" && (
         <div className="flex flex-col items-start gap-2">
           <p className="text-[13px] text-ink-2">Még nincs AI-értelmezés ehhez a feltöltéshez. Claude csak a motor kiszámolt eredményeit kapja meg; minden számát automatikus ellenőrzés veti össze velük.</p>
-          <button type="button" onClick={draft} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-accent px-3 text-[13px] font-medium text-white hover:bg-accent-ink">
+          <button type="button" onClick={draft} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-medium text-white hover:bg-accent-ink">
             <Sparkles size={14} aria-hidden />AI-tervezet készítése
           </button>
         </div>
@@ -150,12 +150,12 @@ export function AiInterpretationPanel({ uploadId, approver }: { uploadId: string
             ))}
           </section>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => save(false)} className="h-8 rounded-sm border border-line-strong bg-panel px-3 text-[13px] text-ink hover:border-accent">Mentés tervezetként</button>
+            <button type="button" onClick={() => save(false)} className="h-9 rounded-full border border-line-strong bg-panel px-3 text-[13px] text-ink hover:border-accent">Mentés tervezetként</button>
             <button type="button" disabled={!approver.trim()} onClick={() => save(true)}
-              className="h-8 rounded-sm bg-accent px-3 text-[13px] font-medium text-white hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-40">
+              className="h-9 rounded-full bg-accent px-3 text-[13px] font-medium text-white hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-40">
               Jóváhagyás{approver.trim() ? `: ${approver.trim()}` : " (add meg a nevet fent)"}
             </button>
-            <button type="button" onClick={draft} className="h-8 rounded-sm px-2 text-[13px] text-ink-2 hover:text-accent">Új AI-tervezet</button>
+            <button type="button" onClick={draft} className="h-9 rounded-full px-3 text-[13px] text-ink-2 hover:text-accent">Új AI-tervezet</button>
           </div>
         </>
       )}

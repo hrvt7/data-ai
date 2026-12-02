@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ExportButton } from "@/components/analysis/ExportButton";
 import { Insight } from "@/components/analysis/Insight";
 import { BarList } from "@/components/charts/BarList";
-import { Badge } from "@/components/ui/Badge";
+import { StatusText } from "@/components/ui/StatusText";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { MetricStrip } from "@/components/ui/Metrics";
 import { Section } from "@/components/ui/Section";
@@ -74,7 +74,7 @@ export function PromoModule({ data, customerNames, productNames }: {
       render: (p) => (p.investment_eur === null ? "–" : eur(p.investment_eur + p.fee_eur)), sortValue: (p) => (p.investment_eur ?? 0) + p.fee_eur },
     { key: "inc", header: "Többletfedezet", align: "right", sortValue: (p) => p.incremental_contribution_eur,
       render: (p) => <span className={(p.incremental_contribution_eur ?? 0) < 0 ? "text-negative" : ""}>{signed(p.incremental_contribution_eur)}</span> },
-    { key: "v", header: "Ítélet", render: (p) => (!p.evaluable ? <Badge>Nem értékelhető</Badge> : p.paid_off ? <Badge tone="positive">Megtérült</Badge> : <Badge tone="negative">Veszteséges</Badge>) },
+    { key: "v", header: "Ítélet", render: (p) => (!p.evaluable ? <StatusText>Nem értékelhető</StatusText> : p.paid_off ? <StatusText tone="positive">Megtérült</StatusText> : <StatusText tone="negative">Veszteséges</StatusText>) },
   ];
 
   return (
@@ -121,7 +121,7 @@ export function PromoModule({ data, customerNames, productNames }: {
           <p className="num ml-auto self-center text-[12.5px] text-muted">{integer(visible.length)} / {integer(all.length)} akció</p>
         </div>
         {visible.length === 0 ? <EmptyState title={t.common.empty} /> : (
-          <DataTable rows={visible} columns={promoColumns} rowKey={(p) => p.promo_id} initialSort={{ key: "inc", dir: "asc" }} caption="Akciók" pageSize={50} />
+          <DataTable rows={visible} columns={promoColumns} rowKey={(p) => p.promo_id} initialSort={{ key: "inc", dir: "asc" }} caption="Akciók" pageSize={15} />
         )}
       </Section>
     </div>

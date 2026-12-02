@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Upload, X } from "lucide-react";
+import { FileText, Layers3, LayoutGrid, Menu, Upload, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import { t } from "@/lib/i18n";
@@ -34,13 +34,13 @@ function SourceChip({ mode }: { mode: SourceMode }) {
   );
 }
 
-/** Primary navigation: one row of pills; the current page is the black pill. */
+/** Primary navigation: a segmented track; the current page is the white chip (black is kept for the import action). */
 function TopNav() {
   const pathname = usePathname();
   const items = NAV.flatMap((g) => g.items).filter((i) => i.href !== "/import");
   return (
     <nav aria-label="Fő navigáció" className="min-w-0 overflow-x-auto">
-      <ul className="flex items-center gap-1 rounded-full bg-panel/80 p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
+      <ul className="flex items-center gap-1 rounded-full bg-[#dfe0dc] p-1">
         {items.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
@@ -48,9 +48,9 @@ function TopNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`pill h-9 px-3.5 ${active ? "bg-ink text-white shadow-[0_6px_16px_-8px_rgb(17_19_20/0.6)]" : "text-ink-2 hover:bg-paper hover:text-ink"}`}
+                className={`pill h-9 px-3.5 ${active ? "bg-panel font-medium text-ink shadow-[0_1px_2px_rgb(17_19_20/0.08),0_4px_12px_-6px_rgb(17_19_20/0.25)]" : "text-ink-2 hover:bg-panel/60 hover:text-ink"}`}
               >
-                <Icon aria-hidden size={15} strokeWidth={1.7} className={active ? "text-lime" : "text-muted"} />
+                <Icon aria-hidden size={15} strokeWidth={1.7} className={active ? "text-ink" : "text-ink-2"} />
                 {label}
               </Link>
             </li>
@@ -92,6 +92,41 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
+/** Phone tab bar: the four places used most, plus the import action as the black button. */
+function BottomNav() {
+  const pathname = usePathname();
+  const tabs = [
+    { href: "/", label: t.nav.dashboard, icon: LayoutGrid },
+    { href: "/customers", label: t.nav.customers, icon: Users },
+    { href: "/analysis", label: t.nav.analysis, icon: Layers3 },
+    { href: "/reports", label: t.nav.reports, icon: FileText },
+  ];
+  return (
+    <nav aria-label="Alsó navigáció" className="fixed inset-x-3 bottom-3 z-30 sm:hidden">
+      <ul className="flex items-center justify-between rounded-full bg-panel/95 p-1.5 shadow-[0_10px_30px_-10px_rgb(17_19_20/0.35),0_0_0_1px_var(--color-line)] backdrop-blur">
+        {tabs.map(({ href, label, icon: Icon }) => {
+          const active = isActive(pathname, href);
+          return (
+            <li key={href} className="flex-1">
+              <Link href={href} aria-current={active ? "page" : undefined}
+                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] ${active ? "font-semibold text-ink" : "text-ink-2"}`}>
+                <Icon aria-hidden size={19} strokeWidth={active ? 2 : 1.7} />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <Link href="/import" aria-label={t.nav.import}
+            className={`grid h-12 w-12 place-items-center rounded-full ${isActive(pathname, "/import") ? "bg-lime text-ink" : "bg-ink text-white"}`}>
+            <Upload aria-hidden size={19} />
+          </Link>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
 /** Application header: brand, page pills, data source and the import action. */
 export function Sidebar({ mode }: { mode: SourceMode }) {
   const [open, setOpen] = useState(false);
@@ -111,7 +146,7 @@ export function Sidebar({ mode }: { mode: SourceMode }) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line-strong bg-panel text-ink-2 lg:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-panel text-ink-2 lg:hidden"
             aria-label={t.app.menu}
             aria-expanded={open}
           >
@@ -133,6 +168,7 @@ export function Sidebar({ mode }: { mode: SourceMode }) {
           </div>
         </div>
       )}
+      <BottomNav />
     </>
   );
 }

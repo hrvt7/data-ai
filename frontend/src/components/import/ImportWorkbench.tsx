@@ -96,12 +96,15 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
           <UploadCloud size={26} strokeWidth={1.4} className="text-accent" aria-hidden />
           <p className="text-[14px] text-ink">Húzd ide a fájlokat, vagy</p>
           <button type="button" onClick={() => input.current?.click()}
-            className="rounded-sm border border-ink bg-ink px-3 py-1.5 text-[13px] font-medium text-paper hover:bg-ink-2">
+            className="pill h-10 bg-ink font-medium text-white hover:bg-ink-2">
             Fájlok tallózása
           </button>
           <input ref={input} type="file" multiple accept=".csv,.xlsx" className="sr-only" aria-label="Fájlok tallózása"
             onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
-          <p className="text-[12px] text-muted">.csv vagy .xlsx · legfeljebb 200 MB fájlonként</p>
+          <p className="text-[12.5px] text-ink-2">.csv vagy .xlsx · legfeljebb 200 MB fájlonként</p>
+          {!engineConfigured && (
+            <p className="mt-1 rounded-full bg-warning-soft px-3 py-1 text-[12.5px] text-ink-2">Demó mód: csak a fájlok formáját ellenőrizzük, feldolgozás nem történik.</p>
+          )}
         </div>
       </Section>
 

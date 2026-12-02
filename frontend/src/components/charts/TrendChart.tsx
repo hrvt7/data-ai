@@ -2,7 +2,7 @@
 
 import { Area, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import { eur, eurCompact, monthLabel } from "@/lib/format";
+import { eur, eurMillions, monthLabel } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { MonthPoint } from "@/types/cri";
 
@@ -24,15 +24,15 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
               tickFormatter={(m: string) => monthLabel(m)}
               tickLine={false}
               axisLine={{ stroke: "var(--color-line-strong)" }}
-              tick={{ fontSize: 11, fill: "var(--color-muted)" }}
+              tick={{ fontSize: 11.5, fill: "var(--color-ink-2)" }}
               minTickGap={24}
             />
             <YAxis
-              tickFormatter={(v: number) => eurCompact(v)}
+              tickFormatter={(v: number) => eurMillions(v)}
               tickLine={false}
               axisLine={false}
               width={64}
-              tick={{ fontSize: 11, fill: "var(--color-muted)" }}
+              tick={{ fontSize: 11.5, fill: "var(--color-ink-2)" }}
             />
             <Tooltip
               content={({ active, payload, label }) => {
@@ -40,7 +40,7 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
                 const p = payload[0].payload as MonthPoint;
                 return (
                   <div className="rounded-2xl bg-ink px-3.5 py-2.5 text-[12px] text-white shadow-lg">
-                    <p className="font-medium text-lime">{monthLabel(String(label), false)}</p>
+                    <p className="font-medium text-white">{monthLabel(String(label), false)}</p>
                     <p className="num text-white/80">
                       {t.measures.net_invoice_eur}: {eur(p.net_invoice_eur)}
                     </p>
@@ -76,6 +76,7 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
               strokeWidth={1.8}
               strokeDasharray="1 0"
               dot={false}
+              activeDot={{ r: 4, fill: "var(--color-ink)", stroke: "#fff", strokeWidth: 2 }}
               isAnimationActive={false}
             />
           </ComposedChart>

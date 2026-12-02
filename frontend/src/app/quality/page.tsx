@@ -3,8 +3,9 @@ import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 
 import { FindingsTable, severityTone } from "@/components/quality/FindingsTable";
-import { Badge } from "@/components/ui/Badge";
+import { StatusText } from "@/components/ui/StatusText";
 import { MetricStrip } from "@/components/ui/Metrics";
+import { WorkflowSteps } from "@/components/ui/WorkflowSteps";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { ShareBar } from "@/components/ui/ShareBar";
@@ -25,7 +26,8 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
   if (!report) {
     return (
       <>
-        <PageHeader eyebrow="Adat" title="Adatminőség" description="31 szabály szerinti minőségellenőrzés." />
+        <div className="pt-6 lg:pt-8"><WorkflowSteps current="/quality" /></div>
+        <PageHeader title="Adatminőség" description="31 szabály szerinti minőségellenőrzés." />
         <PageBody>
           <EmptyState title="Még nincs feldolgozott feltöltés.">
             Tölts fel adatot az <Link href="/import" className="text-accent hover:underline">Adatimport</Link> oldalon; a feldolgozás után itt jelenik meg az eredmény.
@@ -37,12 +39,22 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
   const upload = meta.uploads.find((u) => u.upload_id === report.upload_id);
   const engineUrl = engineConnection().url;
   const maxCount = Math.max(1, ...report.categories.map((c) => c.count));
+  // Group findings into causes: same rule, table and value (display grouping only, no new figures).
+  const byCause = new Map<string, { key: string; first: (typeof report.findings)[number]; rows: number[] }>();
+  for (const f of report.findings) {
+    const key = `${f.rule_id}|${f.table}|${f.value ?? ""}`;
+    const c = byCause.get(key) ?? { key, first: f, rows: [] };
+    c.rows.push(f.source_row);
+    byCause.set(key, c);
+  }
+  const causes = [...byCause.values()].sort((a, b) => b.rows.length - a.rows.length);
   const tables = Object.entries(report.row_counts).sort(([a], [b]) => a.localeCompare(b));
   const perTable = new Map<string, number>();
   for (const f of report.findings) perTable.set(f.table, (perTable.get(f.table) ?? 0) + 1);
   return (
     <>
-      <PageHeader eyebrow="Adat" title="Adatminőség"
+      <div className="pt-6 lg:pt-8"><WorkflowSteps current="/quality" /></div>
+      <PageHeader title="Adatminőség"
         description={<>31 szabály szerinti minőségellenőrzés. Feltöltés: <strong className="font-medium text-ink">{upload?.label ?? report.upload_id}</strong> ({report.upload_id}).
           {engineUrl && <> <a href={`${engineUrl.replace(/\/+$/, "")}/api/uploads/${encodeURIComponent(report.upload_id)}/quality.md`} download className="text-accent hover:underline">Hibalista letöltése (Markdown)</a></>}</>} />
       <PageBody>
@@ -58,24 +70,50 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
             { label: "Ellenőrzött sor", value: integer(report.total_rows), detail: `${tables.length} tábla` },
             { label: "Hibás sor", value: integer(report.invalid_rows), tone: report.invalid_rows ? "negative" : "positive",
               detail: `${percent(report.total_rows ? report.invalid_rows / report.total_rows : 0)} az összesből` },
-            { label: "Megállapítás", value: integer(report.finding_count), tone: report.finding_count ? "negative" : "positive" },
-            { label: "Állapot", value: <span className="text-[18px]">{t.status[report.status]}</span> },
+            { label: "Hibaok", value: integer(causes.length), tone: causes.length ? "negative" : "positive",
+              detail: `${integer(report.finding_count)} megállapítás mögött` },
+            { label: "Állapot", value: <span className="text-[22px] font-normal tracking-[-0.02em]">{t.status[report.status]}</span>,
+              detail: report.status === "quality_failed" ? "nem került elemzésre" : undefined },
           ]}
         />
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1fr]">
+        {causes.length > 0 && (
+          <Section title="Hibaokok" description="Az azonos szabály és azonos érték miatti sorok egy okba vonva, a leggyakoribb elöl. Egy ok javítása a forrásban az összes sorát megoldja.">
+            <ol className="flex flex-col">
+              {causes.slice(0, 8).map((c) => (
+                <li key={c.key} className="grid grid-cols-[1fr_auto] items-start gap-4 border-b border-line py-3">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-ink">
+                      {c.first.category_label}{c.first.value ? <code className="text-[13px] font-normal text-ink-2">{c.first.value}</code> : null}
+                      <StatusText tone={severityTone[c.first.severity]}>{t.severity[c.first.severity]}</StatusText>
+                    </p>
+                    <p className="mt-1 text-[13px] text-ink-2">{c.first.reason}</p>
+                    <p className="mt-1 text-[12px] text-ink-2"><code>{c.first.source_file}</code>, sor: <span className="num">{c.rows.slice(0, 6).join(", ")}{c.rows.length > 6 ? ", …" : ""}</span></p>
+                  </div>
+                  <span className="num whitespace-nowrap text-[14px] font-semibold text-ink">{integer(c.rows.length)} sor</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
           <Section title="Hibakategóriák" description="A szabályok kategóriákba sorolva, súlyossággal.">
             <ul className="flex flex-col">
-              {report.categories.map((c) => (
+              {report.categories.filter((c) => c.count > 0).map((c) => (
                 <li key={c.id} className="grid grid-cols-[1fr_6rem_2.5rem] items-center gap-3 border-b border-line py-2.5">
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 text-[13px] text-ink">{c.label} <Badge tone={severityTone[c.severity]}>{t.severity[c.severity]}</Badge></p>
-                    <p className="truncate text-[11.5px] text-muted" title={c.rules.join(", ")}>{c.rules.join(", ")}</p>
+                    <p className="flex items-center gap-2 text-[13px] text-ink">{c.label} <StatusText tone={severityTone[c.severity]}>{t.severity[c.severity]}</StatusText></p>
+                    <p className="break-all text-[11.5px] text-ink-2">{c.rules.join(", ")}</p>
                   </div>
                   <ShareBar value={c.count} max={maxCount} tone="negative" />
                   <span className={`num text-right text-[13px] ${c.count ? "text-ink" : "text-faint"}`}>{c.count}</span>
                 </li>
               ))}
             </ul>
+            {report.categories.some((c) => c.count === 0) && (
+              <p className="mt-3 text-[12.5px] text-ink-2">
+                Hibátlan: {report.categories.filter((c) => c.count === 0).map((c) => c.label).join(", ")}.
+              </p>
+            )}
           </Section>
           <Section title="Táblák" description="Beolvasott sorok és megállapítások táblánként.">
             <table className="w-full text-[13px]">
