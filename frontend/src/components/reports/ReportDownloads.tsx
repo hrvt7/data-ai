@@ -22,6 +22,7 @@ const KINDS = [
 const DEMO_FILES = {
   premium: { de: "/demo/net-revenue-check-demo_de.pdf", hu: "/demo/net-revenue-check-demo_hu.pdf" },
   detail: { de: "/demo/net-revenue-check-demo-detail_de.pdf", hu: "/demo/net-revenue-check-demo-detail_hu.pdf" },
+  pulse: { de: "/demo/commercial-pulse-demo_de.pdf", hu: "/demo/commercial-pulse-demo_hu.pdf" },
 };
 
 function DownloadRow({ label, links }: { label: string; links: { href: string; label: string }[] }) {
@@ -55,6 +56,7 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
   const [uploads, setUploads] = useState<UploadDetail[] | null>(null);
   const [uploadId, setUploadId] = useState("");
   const [approver, setApprover] = useState("");
+  const [month, setMonth] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,6 +78,7 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
         {KINDS.map((k) => (
           <DownloadRow key={k.kind} label={k.label} links={LANGS.map((l) => ({ href: DEMO_FILES[k.kind][l.lang], label: l.label }))} />
         ))}
+        <DownloadRow label="Commercial Pulse (havi)" links={LANGS.map((l) => ({ href: DEMO_FILES.pulse[l.lang], label: l.label }))} />
         <div><Badge tone="warning">Szintetikus demó</Badge></div>
         <p className="text-[12px] text-muted">
           Az Alpenkorn Foods szimulátor kitalált adataiból, a Python-motorral készült tervezet. Valódi ügyfél riportjához a helyi motor kell.
@@ -113,6 +116,15 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
       {KINDS.map((k) => (
         <DownloadRow key={k.kind} label={k.label} links={LANGS.map((l) => ({ href: api.reportUrl(uploadId, l.lang, approved, k.kind), label: l.label }))} />
       ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <DownloadRow label="Commercial Pulse (havi)" links={LANGS.map((l) => ({ href: api.pulseUrl(uploadId, l.lang, month, approved), label: l.label }))} />
+        <label className="flex items-center gap-1.5 text-[12px] text-muted">
+          hónap
+          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Commercial Pulse hónapja"
+            className="h-8 rounded-sm border border-line-strong bg-panel px-2 text-[13px] text-ink" />
+        </label>
+        <span className="text-[12px] text-muted">{month ? "" : "üresen: a legutolsó hónap"}</span>
+      </div>
       <div>{approved ? <Badge tone="positive">Jóváhagyott: {approved}</Badge> : <Badge tone="negative">Tervezet</Badge>}</div>
       <p className="text-[12px] text-muted">
         Ügyfélnek csak Fruzsina jóváhagyásával mehet ki. A riport minden száma a motorból jön; a letöltést a feltöltés naplója rögzíti. Ha van AI-értelmezés, a fekvő riport tartalmazza, tervezetként vagy jóváhagyottként jelölve.

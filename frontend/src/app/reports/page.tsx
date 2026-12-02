@@ -10,8 +10,8 @@ import { Section } from "@/components/ui/Section";
 export const metadata: Metadata = { title: "Riportok" };
 
 const REPORTS = [
-  { name: "Commercial Pulse – havi riport", desc: "Havi követés: mit hoztak az árazási és akciós döntések az előző hónapban.",
-    status: "planned" as const, needs: "A PVM és az akcióértékelés már a motorban van; a havi riport formája még hátravan" },
+  { name: "Commercial Pulse – havi riport", desc: "Havi követés: a hónap az előző év azonos hónapjához, árbevétel-híd, vevők, akciók, figyelendő pontok.",
+    status: "available" as const, needs: "Fent, a letöltések között; hónap választható" },
   { name: "Power BI adatcsomag", desc: "Parquet-export a gold táblákból SharePointra; a Power BI csak megjelenít.",
     status: "planned" as const, needs: "T13 spike lefuttatása Windowson" },
   { name: "Adatminőségi hibalista", desc: "Markdown hibalista feltöltésenként (quality.md), forrásfájllal és sorszámmal.",
@@ -27,7 +27,7 @@ export default function ReportsPage() {
         description="Ügyfélnek csak Fruzsina jóváhagyásával megy ki riport. A Net Revenue Check PDF a Python-motorból készül; a többi riport állapotát a lista mutatja." />
       <PageBody>
         <Section title="Net Revenue Check – diagnózis"
-          description="A 3 hetes diagnózis zárójelentése németül és magyarul. A fekvő riport a vezetőségnek szól: visszanyerhető összeg, akciócímek, RGM-ábrák, akcióterv, vevői adatlap. A részletes melléklet a teljes táblákat tartalmazza.">
+          description="A 3 hetes diagnózis zárójelentése németül és magyarul. A fekvő riport a vezetőségnek szól: visszanyerhető összeg, akciócímek, RGM-ábrák, akcióterv, vevői adatlap. A részletes melléklet a teljes táblákat tartalmazza. A Commercial Pulse a havi követés.">
           <ReportDownloads engineConfigured={engineConnection().configured} />
         </Section>
         <Section title="Riportkönyvtár">

@@ -103,6 +103,13 @@ export function engineClient(baseUrl: string) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content, approved_by: approvedBy?.trim() || null }),
       }),
+    /** Download URL of the Commercial Pulse PDF of one month (default: the newest). */
+    pulseUrl: (uploadId: string, lang: ReportLang, month?: string, approvedBy?: string) => {
+      const params = new URLSearchParams({ lang });
+      if (month) params.set("month", month);
+      if (approvedBy?.trim()) params.set("approved_by", approvedBy.trim());
+      return `${base}/api/uploads/${encodeURIComponent(uploadId)}/pulse?${params}`;
+    },
     /** Download URL of the Net Revenue Check PDF; a draft unless an approver is named. */
     reportUrl: (uploadId: string, lang: "de" | "hu", approvedBy?: string, kind: "premium" | "detail" = "premium") => {
       const params = new URLSearchParams({ lang, kind });

@@ -59,10 +59,13 @@ DEMO_PDFS: dict[str, str] = {
     "net-revenue-check-demo-detail_de.pdf": "de",
     "net-revenue-check-demo-detail_hu.pdf": "hu",
 }
-#: Premium demo reports (ADR 0016); each with the SHA-256 of the HTML it was printed from.
+#: Premium demo reports (ADR 0016) and Commercial Pulse (ADR 0018), newest month; each
+#: with the SHA-256 of the HTML it was printed from.
 DEMO_PREMIUM: dict[str, str] = {
     "net-revenue-check-demo_de.pdf": "de",
     "net-revenue-check-demo_hu.pdf": "hu",
+    "commercial-pulse-demo_de.pdf": "de",
+    "commercial-pulse-demo_hu.pdf": "hu",
 }
 _DEMO_CLIENT = {
     "de": "{company} (synthetische Demodaten)",
@@ -182,6 +185,7 @@ def _write_pdfs(
     from cri.report import ReportMeta, net_revenue_check
     from cri.report.premium import build_premium, premium_html
     from cri.report.premium.render import html_to_pdf
+    from cri.report.pulse import build_pulse, pulse_html
 
     pdf_dir.mkdir(parents=True, exist_ok=True)
 
@@ -200,8 +204,12 @@ def _write_pdfs(
         (pdf_dir / name).write_bytes(net_revenue_check(con, meta(lang), lang))
         paths.append(pdf_dir / name)
     data = build_premium(con)
+    pulse = build_pulse(con)
     for name, lang in DEMO_PREMIUM.items():
-        html = premium_html(data, meta(lang), lang)
+        if name.startswith("commercial-pulse"):
+            html = pulse_html(pulse, meta(lang), lang)
+        else:
+            html = premium_html(data, meta(lang), lang)
         (pdf_dir / name).write_bytes(html_to_pdf(html))
         digest = pdf_dir / f"{name}.html.sha256"
         digest.write_text(hashlib.sha256(html.encode("utf-8")).hexdigest() + "\n", "utf-8")
