@@ -5,6 +5,9 @@
  */
 import type {
   ActivityEvent,
+  Interpretation,
+  InterpretationContent,
+  ReportLang,
   Client,
   Dataset,
   InspectResult,
@@ -22,6 +25,7 @@ export class EngineError extends Error {
   constructor(
     message: string,
     readonly status: number | null,
+    readonly data: unknown = null,
   ) {
     super(message);
     this.name = "EngineError";
@@ -40,12 +44,14 @@ export function engineClient(baseUrl: string) {
     }
     if (!response.ok) {
       let detail = response.statusText;
+      let data: unknown = null;
       try {
-        detail = ((await response.json()) as { detail?: string }).detail ?? detail;
+        data = await response.json();
+        detail = (data as { detail?: string }).detail ?? detail;
       } catch {
         /* keep statusText */
       }
-      throw new EngineError(detail, response.status);
+      throw new EngineError(detail, response.status, data);
     }
     return (await response.json()) as T;
   }
@@ -81,6 +87,22 @@ export function engineClient(baseUrl: string) {
     dataset: (uploadId: string) =>
       request<Dataset & { upload: UploadDetail; code_version: string }>(`/api/uploads/${encodeURIComponent(uploadId)}/dataset`),
     current: () => request<{ upload: UploadDetail | null }>("/api/current"),
+    interpretation: async (uploadId: string, lang: ReportLang): Promise<Interpretation | null> => {
+      try {
+        return await request<Interpretation>(`/api/uploads/${encodeURIComponent(uploadId)}/interpretation?lang=${lang}`);
+      } catch (e) {
+        if (e instanceof EngineError && e.status === 404) return null;
+        throw e;
+      }
+    },
+    draftInterpretation: (uploadId: string, lang: ReportLang) =>
+      request<Interpretation>(`/api/uploads/${encodeURIComponent(uploadId)}/interpretation?lang=${lang}`, { method: "POST" }),
+    saveInterpretation: (uploadId: string, lang: ReportLang, content: InterpretationContent, approvedBy?: string) =>
+      request<Interpretation>(`/api/uploads/${encodeURIComponent(uploadId)}/interpretation?lang=${lang}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, approved_by: approvedBy?.trim() || null }),
+      }),
     /** Download URL of the Net Revenue Check PDF; a draft unless an approver is named. */
     reportUrl: (uploadId: string, lang: "de" | "hu", approvedBy?: string, kind: "premium" | "detail" = "premium") => {
       const params = new URLSearchParams({ lang, kind });

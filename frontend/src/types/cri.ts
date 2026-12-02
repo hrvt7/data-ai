@@ -358,3 +358,34 @@ export interface Overview {
   customers: CustomerTotals[];
   categories: (Totals & { category: string })[];
 }
+
+/** Report language of the Net Revenue Check. */
+export type ReportLang = "de" | "hu";
+
+/** AI interpretation content (ADR 0017): titles and notes per page key, findings. */
+export interface InterpretationContent {
+  titles: Record<string, string>;
+  notes: Record<string, string>;
+  findings: { title: string; finding: string; action: string }[];
+}
+
+/** A stored AI interpretation of one upload and language. */
+export interface Interpretation {
+  lang: ReportLang;
+  model: string;
+  status: "draft" | "approved";
+  approved_by: string | null;
+  created_at: string;
+  updated_at: string;
+  content: InterpretationContent;
+  check: { numbers: number; problems: NumberProblem[] };
+  dropped: string[];
+  pages: string[];
+}
+
+/** A number in an AI text that is not one of the computed figures. */
+export interface NumberProblem {
+  where: string;
+  number: string;
+  text: string;
+}

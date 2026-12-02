@@ -23,8 +23,8 @@ describe("ReportDownloads", () => {
 
   it("links the engine report of a ready upload, draft until an approver is named", async () => {
     vi.stubEnv("NEXT_PUBLIC_CRI_API_URL", "http://engine");
-    vi.stubGlobal("fetch", async () =>
-      new Response(
+    vi.stubGlobal("fetch", async (url: string) =>
+      url.includes("/interpretation") ? new Response(JSON.stringify({ detail: "nincs" }), { status: 404 }) : new Response(
         JSON.stringify([
           { upload_id: "up-00003", status: "quality_failed", client_name: "Arany Kft.", label: "hibás" },
           { upload_id: "up-00002", status: "ready", client_name: "Arany Kft.", label: "2026 Q3" },

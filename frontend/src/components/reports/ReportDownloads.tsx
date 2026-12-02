@@ -3,6 +3,7 @@
 import { FileDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { AiInterpretationPanel } from "@/components/reports/AiInterpretationPanel";
 import { Badge } from "@/components/ui/Badge";
 import { Select } from "@/components/ui/Select";
 import { getEngineClient } from "@/lib/api";
@@ -114,8 +115,12 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
       ))}
       <div>{approved ? <Badge tone="positive">Jóváhagyott: {approved}</Badge> : <Badge tone="negative">Tervezet</Badge>}</div>
       <p className="text-[12px] text-muted">
-        Ügyfélnek csak Fruzsina jóváhagyásával mehet ki. A riport minden száma a motorból jön; a letöltést a feltöltés naplója rögzíti.
+        Ügyfélnek csak Fruzsina jóváhagyásával mehet ki. A riport minden száma a motorból jön; a letöltést a feltöltés naplója rögzíti. Ha van AI-értelmezés, a fekvő riport tartalmazza, tervezetként vagy jóváhagyottként jelölve.
       </p>
+      <div className="mt-2 border-t border-line pt-4">
+        <p className="mb-3 text-[14px] font-medium text-ink">AI-értelmezés</p>
+        <AiInterpretationPanel uploadId={uploadId} approver={approved} />
+      </div>
     </div>
   );
 }
