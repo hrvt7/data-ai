@@ -83,6 +83,7 @@ A W01–W10 lényegében kész: motor-munkaterület és pipeline (W02), árlépc
 | W12 | Akcióértékelés (**kész**) | alapvonal, uplift indokolt tűréssel, fedezeti eredmény akciónként; ellenőrzés a `truths.json` akciós igazságaival |
 | W13 | Szivárgásfelderítés (**kész**) | késve átvezetett áremelés vevőnként; ellenőrzés a szimulátor ismert szivárgásaival |
 | W14 | Ügyfélformátum (**kész**) | oszlop-hozzárendelés, dátum- és számformátum, kódfordítás, ügyfelenként mentve (ADR 0013) |
+| W15 | Net Revenue Check PDF-riport (**kész**) | német és magyar PDF a motor számaiból (árlépcső, vevői profitabilitás, PVM, akciók, áremelés-átvezetés, módszertan), tervezet-jelzés jóváhagyásig; `cri report` és API-végpont (ADR 0014) |
 | T13 | Power BI-próba (a Phase 0-ból áthozva) | Windowson, `docs/spikes/powerbi-parquet.md` szerint |
 
 ## 4. Design-irány
