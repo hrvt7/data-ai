@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, FileText } from "lucide-react";
 
-import { eurCompact, percent } from "@/lib/format";
+import { percent } from "@/lib/format";
 import type { Headlines } from "@/types/cri";
 
 const LEVERS = [
@@ -15,7 +15,17 @@ const LEVERS = [
  * (engine opportunity sizing, ADR 0015) and from which levers. Quotes engine
  * figures only; the sentence is the biggest text on the screen.
  */
-export function FindingBanner({ headlines }: { headlines: Headlines | null }) {
+export interface ProblemCustomer {
+  customer_id: string;
+  name: string;
+  contribution_margin: number | null;
+  discount_rate: number | null;
+}
+
+const millions = (v: number) =>
+  new Intl.NumberFormat("hu-HU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v / 1_000_000);
+
+export function FindingBanner({ headlines, problem }: { headlines: Headlines | null; problem?: ProblemCustomer | null }) {
   const opp = headlines?.opportunity;
   if (!opp || opp.total_annual_eur <= 0) return null;
   return (
@@ -23,7 +33,7 @@ export function FindingBanner({ headlines }: { headlines: Headlines | null }) {
       <div>
         <p className="text-[13px] font-medium text-ink-2">Fő megállapítás · becslés</p>
         <h2 className="mt-2 max-w-3xl text-[26px] leading-[1.15] font-medium tracking-[-0.025em] text-ink sm:text-[32px]">
-          Évente <span className="num">{eurCompact(opp.low_annual_eur)}–{eurCompact(opp.total_annual_eur)}</span> fedezet nyerhető vissza
+          Évente <span className="num">{millions(opp.low_annual_eur)}–{millions(opp.total_annual_eur)} M €</span> fedezet nyerhető vissza
           {opp.share_of_contribution !== null && (
             <span className="text-ink-2">, a mostani fedezet <span className="num">{percent(opp.share_of_contribution)}</span>-a</span>
           )}
@@ -32,13 +42,23 @@ export function FindingBanner({ headlines }: { headlines: Headlines | null }) {
         <ul className="mt-5 flex flex-wrap gap-2">
           {LEVERS.filter((l) => opp.by_lever[l.key] > 0).map((l) => (
             <li key={l.key}>
-              <Link href={l.href} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-4 text-[13px] text-ink hover:bg-ink hover:text-white">
-                {l.label} <span className="num font-semibold">{eurCompact(opp.by_lever[l.key])}</span>
+              <Link href={l.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-[13px] text-ink hover:border-ink">
+                {l.label} <span className="num font-semibold">{millions(opp.by_lever[l.key])} M €/év</span>
                 <ArrowUpRight size={14} aria-hidden />
               </Link>
             </li>
           ))}
         </ul>
+        {problem && (
+          <Link href={`/customers/${problem.customer_id}`} className="mt-4 flex max-w-3xl items-center justify-between gap-3 rounded-2xl bg-negative-soft px-4 py-3 text-[14px] text-ink hover:bg-[#f7dccf]">
+            <span>
+              Legnagyobb gond: <strong className="font-semibold">{problem.name}</strong> veszteséges, fedezeti hányada{" "}
+              <strong className="num font-semibold text-negative">{percent(problem.contribution_margin)}</strong>, kedvezményrátája{" "}
+              <span className="num">{percent(problem.discount_rate)}</span>.
+            </span>
+            <ArrowUpRight size={16} aria-hidden className="shrink-0" />
+          </Link>
+        )}
         <p className="mt-4 text-[12px] text-ink-2">
           A teljes {opp.months} hónapos időszak alapján, évesítve. Az alsó érték az óvatos becslés (a felének megvalósulása).
         </p>

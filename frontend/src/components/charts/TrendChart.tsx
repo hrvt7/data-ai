@@ -56,7 +56,8 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
               align="right"
               height={28}
               iconSize={10}
-              wrapperStyle={{ fontSize: 12, color: "var(--color-ink-2)" }}
+              wrapperStyle={{ fontSize: 12 }}
+              formatter={(value: string) => <span style={{ color: "var(--color-ink-2)" }}>{value}</span>}
             />
             <Area
               type="monotone"

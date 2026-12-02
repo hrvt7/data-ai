@@ -109,7 +109,7 @@ function BottomNav() {
           return (
             <li key={href} className="flex-1">
               <Link href={href} aria-current={active ? "page" : undefined}
-                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] ${active ? "font-semibold text-ink" : "text-ink-2"}`}>
+                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[12px] ${active ? "font-semibold text-ink" : "text-ink-2"}`}>
                 <Icon aria-hidden size={19} strokeWidth={active ? 2 : 1.7} />
                 {label}
               </Link>

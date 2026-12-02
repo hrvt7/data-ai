@@ -10,7 +10,8 @@ import { EmptyState } from "@/components/ui/States";
 import { t } from "@/lib/i18n";
 import type { QualityCategory, QualityFinding, Severity } from "@/types/cri";
 
-export const severityTone: Record<Severity, Tone> = { high: "negative", medium: "warning", low: "neutral" };
+// Data quality is not a money loss: red stays for losses; high severity uses the warning colour.
+export const severityTone: Record<Severity, Tone> = { high: "warning", medium: "neutral", low: "neutral" };
 const severityOrder: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
 
 export function FindingsTable({ findings, categories }: { findings: QualityFinding[]; categories: QualityCategory[] }) {

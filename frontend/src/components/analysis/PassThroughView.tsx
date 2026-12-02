@@ -30,10 +30,12 @@ export function PassThroughView({ data, names, productNames }: {
     { key: "first", header: "Első új árú számla", hideBelow: "sm", render: (r) => <span className="num">{r.first_new_price_date ?? "–"}</span> },
     { key: "d", header: "Késés", align: "right", render: (r) => (r.delay_days === null ? "–" : `${r.delay_days} nap`), sortValue: (r) => r.delay_days },
     { key: "sku", header: "Késő termék", align: "right", hideBelow: "lg", render: (r) => `${integer(r.late_sku_count)} / ${integer(r.sku_count)}`, sortValue: (r) => r.late_sku_count },
-    { key: "open", header: "Nem átvezetve", align: "right", hideBelow: "lg",
-      render: (r) => (r.not_passed_through_count ? <Badge tone="warning">{r.not_passed_through_count} termék</Badge> : "–") },
+    ...(summary.some((r) => r.not_passed_through_count > 0)
+      ? [{ key: "open", header: "Nem átvezetve", align: "right" as const, hideBelow: "lg" as const,
+          render: (r: PassThroughCustomer) => (r.not_passed_through_count ? <Badge tone="warning">{r.not_passed_through_count} termék</Badge> : "–") }]
+      : []),
     { key: "l", header: "Bevételkiesés", align: "right", sortValue: (r) => r.leakage_eur,
-      render: (r) => <span className={r.leakage_eur > 0 ? "text-negative" : "text-faint"}>{r.leakage_eur > 0 ? `−${eur(r.leakage_eur)}` : "0 €"}</span> },
+      render: (r) => <span className={r.leakage_eur > 0 ? "text-ink" : "text-ink-2"}>{r.leakage_eur > 0 ? `−${eur(r.leakage_eur)}` : "0 €"}</span> },
   ];
   const findingCols: Column<PassThroughFinding & { key: string }>[] = [
     { key: "c", header: "Vevő · termék", render: (f) => `${names[f.customer_id] ?? f.customer_id} · ${productNames[f.sku_id] ?? f.sku_id}`,
@@ -42,7 +44,7 @@ export function PassThroughView({ data, names, productNames }: {
     { key: "n", header: "Késő sor / db", align: "right", hideBelow: "sm", render: (f) => `${integer(f.late_lines)} / ${integer(f.late_units)}`, sortValue: (f) => f.late_units },
     { key: "d", header: "Késés", align: "right", render: (f) => (f.delay_days === null ? "–" : `${f.delay_days} nap`), sortValue: (f) => f.delay_days },
     { key: "l", header: "Kiesés", align: "right", sortValue: (f) => f.leakage_eur,
-      render: (f) => (f.status === "not_passed_through" ? <Badge tone="warning">Nem átvezetve</Badge> : <span className="text-negative">−{eur(f.leakage_eur)}</span>) },
+      render: (f) => (f.status === "not_passed_through" ? <Badge tone="warning">Nem átvezetve</Badge> : <span>−{eur(f.leakage_eur)}</span>) },
   ];
   return (
     <>
