@@ -30,7 +30,7 @@ export function WaterfallChart({ measures }: { measures: WaterfallMeasures; heig
     <figure aria-label="Árlépcső: a listaáras árbevételtől a fedezetig" className="w-full">
       <ol className="flex flex-col">
         {steps.map((s, i) => (
-          <li key={s.key} className={`grid grid-cols-[7.75rem_1fr_4.75rem] items-center gap-3 py-[5px] sm:grid-cols-[9.5rem_1fr_6.5rem] ${s.kind === "total" && i > 0 ? "border-t border-line" : ""}`}>
+          <li key={s.key} className={`grid grid-cols-[8.25rem_1fr_4.5rem] items-center gap-3 py-[5px] sm:grid-cols-[9.5rem_1fr_6.5rem] ${s.kind === "total" && i > 0 ? "border-t border-line" : ""}`}>
             <span title={s.label} className={`truncate text-[12.5px] ${s.kind === "total" ? "font-medium text-ink" : "pl-3 text-ink-2"}`}>{SHORT[s.key] ?? s.label}</span>
             <span className="relative h-6" aria-hidden>
               {lo < 0 && <span className="absolute inset-y-0 w-px bg-ink/30" style={{ left: `${pos(0)}%` }} />}

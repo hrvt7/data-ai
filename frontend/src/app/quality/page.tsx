@@ -76,7 +76,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
               detail: `${percent(report.total_rows ? report.invalid_rows / report.total_rows : 0)} az összesből` },
             { label: "Hibaok", value: integer(causes.length), tone: causes.length ? "default" : "positive",
               detail: `${integer(report.finding_count)} megállapítás mögött` },
-            { label: "Állapot", value: <span className="text-[22px] font-normal tracking-[-0.02em]">{t.status[report.status]}</span>,
+            { label: "Állapot", value: <span className="text-[18px] font-normal tracking-[-0.02em] sm:text-[22px]">{t.status[report.status]}</span>,
               detail: report.status === "quality_failed" ? "nem került elemzésre" : undefined },
           ]}
         />
@@ -106,7 +106,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
                 <li key={c.id} className="grid grid-cols-[1fr_6rem_2.5rem] items-center gap-3 border-b border-line py-2.5">
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-[13px] text-ink">{c.label} <StatusText tone={severityTone[c.severity]}>{t.severity[c.severity]}</StatusText></p>
-                    <p className="break-all text-[11.5px] text-ink-2">{c.rules.join(", ")}</p>
+                    <p className="hidden break-all text-[11.5px] text-ink-2 sm:block">{c.rules.join(", ")}</p>
                   </div>
                   <ShareBar value={c.count} max={maxCount} />
                   <span className={`num text-right text-[13px] ${c.count ? "text-ink" : "text-faint"}`}>{c.count}</span>

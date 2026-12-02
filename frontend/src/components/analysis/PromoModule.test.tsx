@@ -15,7 +15,7 @@ describe("PromoModule", () => {
     const count = (text: RegExp) => screen.getByText(text).textContent;
     // Display only: 4-digit counts are grouped ("1 000"); the value is unchanged.
     expect(count(/\/ 1\s?000 akció/)).toMatch(/1\s?000 \/ 1\s?000/);
-    const verdict = screen.getAllByRole("combobox").at(-1)!;
+    const verdict = screen.getByLabelText("Ítélet");
     await userEvent.selectOptions(verdict, "yes");
     const paid = data.promotions.filter((p) => p.paid_off).length;
     expect(count(/\/ 1\s?000 akció/)).toContain(`${paid}`);

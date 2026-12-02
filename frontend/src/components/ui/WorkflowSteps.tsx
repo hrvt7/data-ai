@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const STEPS = [
-  { href: "/import", label: "Adatimport" },
-  { href: "/quality", label: "Adatminőség" },
-  { href: "/reports", label: "Riport" },
+  { href: "/import", label: "Adatimport", short: "Import" },
+  { href: "/quality", label: "Adatminőség", short: "Minőség" },
+  { href: "/reports", label: "Riport", short: "Riport" },
 ] as const;
 
 /** Where the user is in the import → quality → report chain, with the next step one tap away. */
@@ -20,7 +20,7 @@ export function WorkflowSteps({ current }: { current: (typeof STEPS)[number]["hr
               <span aria-hidden className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${i === at ? "bg-lime text-ink" : "bg-[#dfe0dc] text-ink-2"}`}>
                 {i + 1}
               </span>
-              {s.label}
+              <span className="hidden sm:inline">{s.label}</span><span className="sm:hidden">{s.short}</span>
             </Link>
           </li>
         ))}

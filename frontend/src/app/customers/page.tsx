@@ -25,7 +25,7 @@ export default async function CustomersPage() {
   return (
     <>
       <PageHeader eyebrow="Kereskedelem" title={t.nav.customers}
-        description="Vevőnkénti árlépcső és profitabilitás a teljes időszakra. A számlán kívüli feltételeket a motor számlasor-szinten osztja fel." />
+        description="Melyik vevő hoz valóban pénzt, a teljes időszakban." />
       <PageBody>
         {rows.length === 0 ? <NoData /> : <>
         <MetricStrip

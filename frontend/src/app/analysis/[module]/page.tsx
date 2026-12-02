@@ -172,15 +172,19 @@ function NotConnectedNote({ text }: { text: string }) {
 
 function Method({ module }: { module: AnalysisModule }) {
   return (
-    <Section title="Hogyan számolunk">
-      <div className="grid grid-cols-1 gap-6 text-[13px] md:grid-cols-[1.6fr_1fr]">
+    <details className="card group p-5 sm:p-6">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold text-ink">
+        Hogyan számolunk
+        <span className="pill h-9 shrink-0 border border-line-strong text-[13px] font-normal text-ink-2 group-open:hidden">Megnyitás</span>
+      </summary>
+      <div className="mt-4 grid grid-cols-1 gap-6 text-[13.5px] md:grid-cols-[1.6fr_1fr]">
         <ul className="flex list-disc flex-col gap-1.5 pl-4 text-ink-2 marker:text-faint">{module.method.map((m) => <li key={m}>{m}</li>)}</ul>
         <div>
           <p className="eyebrow mb-1.5">Felhasznált táblák</p>
           <ul className="flex flex-col gap-1">{module.requires.map((r) => <li key={r}><code className="text-ink-2">{r}</code></li>)}</ul>
         </div>
       </div>
-    </Section>
+    </details>
   );
 }
 
