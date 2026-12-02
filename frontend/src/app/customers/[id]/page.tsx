@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
+import { Insight } from "@/components/analysis/Insight";
 import { BarList } from "@/components/charts/BarList";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { WaterfallChart } from "@/components/charts/WaterfallChart";
@@ -29,10 +30,19 @@ export async function generateMetadata({ params }: PageProps<"/customers/[id]">)
 
 export default async function CustomerPage({ params }: PageProps<"/customers/[id]">) {
   const { id } = await params;
-  const detail = await getDataSource().customerDetail(id);
+  const source = getDataSource();
+  const [detail, overview, promo] = await Promise.all([source.customerDetail(id), source.overview(), source.promotions()]);
   if (!detail) notFound();
   const { customer, totals, months, categories, rank, leakage } = detail;
   const negative = totals.contribution_eur < 0;
+  const promoHere = promo.by_customer.find((p) => p.customer_id === customer.customer_id);
+  const findings = [
+    <>Fedezeti hányad <strong className={`num font-semibold ${negative ? "text-negative" : "text-ink"}`}>{percent(totals.contribution_margin)}</strong>, a teljes portfólióé <span className="num">{percent(overview.totals.contribution_margin)}</span>.</>,
+    <>Kedvezményráta <span className="num">{percent(totals.discount_rate)}</span> (portfólió: <span className="num">{percent(overview.totals.discount_rate)}</span>), ebből számlán kívüli feltétel <span className="num">{eur(totals.off_invoice_eur)}</span>.</>,
+    promoHere && promoHere.evaluable_count > 0 && (
+      <><Link href="/analysis/promotion-evaluation" className="font-medium text-ink underline underline-offset-2">Akciók</Link>: {promoHere.paid_off_count} / {promoHere.evaluable_count} térült meg, többletfedezet <span className={`num ${promoHere.incremental_contribution_eur < 0 ? "text-negative" : ""}`}>{eur(promoHere.incremental_contribution_eur)}</span>.</>
+    ),
+  ].filter(Boolean);
   return (
     <>
       <PageHeader
@@ -52,6 +62,7 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
         }
       />
       <PageBody>
+        <Insight items={findings} />
         <MetricStrip
           metrics={[
             { label: t.measures.net_invoice_eur, value: eurCompact(totals.net_invoice_eur), detail: `${t.measures.net_price_per_unit_eur}: ${eurPrecise(totals.net_price_per_unit_eur)}` },
@@ -72,12 +83,12 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
             </p>
           </div>
         )}
-        <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-2">
           <Section title="Árlépcső" description="Teljes időszak, EUR.">
             <WaterfallChart measures={totals} />
             <div className="mt-6"><WaterfallTable measures={totals} /></div>
           </Section>
-          <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-4 lg:gap-5">
             <Section title="Havi alakulás"><TrendChart data={months} height={220} /></Section>
             <Section title="Kategóriák" description="Fedezet kategóriánként ennél a vevőnél.">
               <BarList items={[...categories].sort((a, b) => b.contribution_eur - a.contribution_eur).map((c) => ({

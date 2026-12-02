@@ -18,6 +18,7 @@ import pandas as pd
 
 from cri.load import raw_columns
 from cri.metrics.leakage import late_pass_through, leakage_by_customer
+from cri.metrics.opportunity import opportunity_sizing
 from cri.metrics.promo import promo_evaluation, promo_summary
 from cri.metrics.pvm import COMPONENTS, PvmResult, pvm
 from cri.metrics.waterfall import MEASURES, customer_profitability, price_waterfall
@@ -276,6 +277,64 @@ def pass_through_view(con: duckdb.DuckDBPyConnection) -> dict:
     }
 
 
+def headlines_view(con: duckdb.DuckDBPyConnection) -> dict:
+    """Headline totals for the web app's findings layer (UI audit, step 2).
+
+    The UI shows one headline figure and one finding per screen; every total in them
+    comes from here, so the frontend only selects and quotes, it never adds up.
+    """
+    evaluation = promo_evaluation(con)
+    evaluable = evaluation[evaluation["evaluable"]] if not evaluation.empty else evaluation
+    paid = evaluable[evaluable["paid_off"] == True] if not evaluable.empty else evaluable  # noqa: E712
+    losing = evaluable[evaluable["paid_off"] == False] if not evaluable.empty else evaluable  # noqa: E712
+
+    def total(frame: pd.DataFrame) -> float:
+        if frame.empty:
+            return 0.0
+        return _num(sum(frame["incremental_contribution_eur"], Decimal(0)))
+
+    findings = late_pass_through(con)
+    summary = leakage_by_customer(findings) if not findings.empty else None
+    try:
+        opp = opportunity_sizing(con)
+    except ValueError:
+        opp = None
+    return {
+        "promo": {
+            "promo_count": len(evaluation),
+            "evaluable_count": len(evaluable),
+            "paid_off_count": len(paid),
+            "loss_count": len(losing),
+            "incremental_contribution_eur": total(evaluable),
+            "loss_eur": total(losing),
+        },
+        "pass_through": {
+            "leakage_eur": _num(sum(summary["leakage_eur"], Decimal(0)))
+            if summary is not None
+            else 0.0,
+            "customer_count": int((summary["leakage_eur"] > 0).sum()) if summary is not None else 0,
+            "not_passed_through_count": (
+                int(summary["not_passed_through_count"].sum()) if summary is not None else 0
+            ),
+        },
+        "opportunity": (
+            {
+                "months": opp.months,
+                "total_annual_eur": _num(opp.total_annual_eur),
+                "low_annual_eur": _num(opp.low_annual_eur),
+                "by_lever": {k: _num(v) for k, v in opp.by_lever.items()},
+                "share_of_contribution": (
+                    _num(opp.share_of_contribution, 4)
+                    if opp.share_of_contribution is not None
+                    else None
+                ),
+            }
+            if opp is not None
+            else None
+        ),
+    }
+
+
 def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
     """Analysis views of a processed (``ready``) database.
 
@@ -320,4 +379,5 @@ def dataset_view(con: duckdb.DuckDBPyConnection) -> dict:
         "pvm": bridges,
         "promo": promotions_view(con),
         "pass_through": pass_through_view(con),
+        "headlines": headlines_view(con),
     }

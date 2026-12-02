@@ -1,0 +1,26 @@
+{
+ "opportunity": {
+  "by_lever": {
+   "late_pass_through": 31437.15,
+   "loss_making_promotions": 161578.22,
+   "off_invoice_excess": 505897.11
+  },
+  "low_annual_eur": 349456.24,
+  "months": 24,
+  "share_of_contribution": 0.1349,
+  "total_annual_eur": 698912.48
+ },
+ "pass_through": {
+  "customer_count": 5,
+  "leakage_eur": 62874.3,
+  "not_passed_through_count": 0
+ },
+ "promo": {
+  "evaluable_count": 1000,
+  "incremental_contribution_eur": -309974.38,
+  "loss_count": 777,
+  "loss_eur": -339797.69,
+  "paid_off_count": 223,
+  "promo_count": 1000
+ }
+}

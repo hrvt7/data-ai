@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
+import { Insight } from "@/components/analysis/Insight";
 import { WaterfallChart } from "@/components/charts/WaterfallChart";
 import { Badge } from "@/components/ui/Badge";
 import { MetricStrip } from "@/components/ui/Metrics";
@@ -11,7 +12,7 @@ import { Section } from "@/components/ui/Section";
 import { WaterfallTable } from "@/components/ui/WaterfallTable";
 import { getDataSource } from "@/lib/api";
 import { demoIds } from "@/lib/api/demo";
-import { eurCompact, eurPrecise, integer, percent } from "@/lib/format";
+import { eur, eurCompact, eurPrecise, integer, percent } from "@/lib/format";
 import { categoryLabel, t } from "@/lib/i18n";
 
 // Prerender the demo ids; other ids (API mode) render on request.
@@ -28,10 +29,25 @@ export async function generateMetadata({ params }: PageProps<"/products/[sku]">)
 export default async function ProductPage({ params }: PageProps<"/products/[sku]">) {
   const { sku } = await params;
   const source = getDataSource();
-  const [detail, all] = await Promise.all([source.productDetail(sku), source.skuTotals()]);
+  const [detail, all, overview, promo, customers] = await Promise.all([
+    source.productDetail(sku), source.skuTotals(), source.overview(), source.promotions(), source.customers(),
+  ]);
   if (!detail) notFound();
   const { product, totals, rank } = detail;
   const negative = totals.contribution_eur < 0;
+  const name = new Map(customers.map((c) => [c.customer_id, c.name]));
+  const promos = promo.promotions.filter((p) => p.sku_id === product.sku_id && p.evaluable);
+  const worstPromo = promos.reduce<(typeof promos)[number] | null>(
+    (w, p) => (w === null || (p.incremental_contribution_eur ?? 0) < (w.incremental_contribution_eur ?? 0) ? p : w), null);
+  const findings = [
+    <>Fedezeti hányad <strong className={`num font-semibold ${negative ? "text-negative" : "text-ink"}`}>{percent(totals.contribution_margin)}</strong>, a teljes portfólióé <span className="num">{percent(overview.totals.contribution_margin)}</span>.</>,
+    promos.length > 0 && (
+      <><Link href="/analysis/promotion-evaluation" className="font-medium text-ink underline underline-offset-2">Akciók</Link>: {promos.filter((p) => p.paid_off).length} / {promos.length} térült meg.</>
+    ),
+    worstPromo && (worstPromo.incremental_contribution_eur ?? 0) < 0 && (
+      <>A legnagyobb akciós veszteség: <Link href={`/customers/${worstPromo.customer_id}`} className="font-medium text-ink underline underline-offset-2">{name.get(worstPromo.customer_id) ?? worstPromo.customer_id}</Link>, {worstPromo.start_date}, <span className="num text-negative">{eur(worstPromo.incremental_contribution_eur)}</span>.</>
+    ),
+  ].filter(Boolean);
   const facts: [string, string][] = [
     ["SKU", product.sku_id],
     ["Kategória", categoryLabel(product.category)],
@@ -46,6 +62,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[sku]
           {negative && <Badge tone="negative">Negatív fedezet</Badge>}</span>}
         actions={<Link href="/products" className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"><ArrowLeft size={14} /> {t.nav.products}</Link>} />
       <PageBody>
+        <Insight items={findings} />
         <MetricStrip
           metrics={[
             { label: t.measures.units, value: integer(totals.units) },
@@ -54,7 +71,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[sku]
             { label: t.measures.contribution_margin, value: percent(totals.contribution_margin), tone: negative ? "negative" : "default", detail: "a nettó árbevétel %-ában" },
           ]}
         />
-        <div className="grid grid-cols-1 gap-10 xl:grid-cols-[1.4fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-[1.4fr_1fr]">
           <Section title="Árlépcső" description="Teljes időszak, minden vevő, EUR."><WaterfallChart measures={totals} /></Section>
           <Section title="Termékadatok">
             <dl className="grid grid-cols-[8rem_1fr] text-[13px]">

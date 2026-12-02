@@ -209,6 +209,26 @@ export interface PassThrough {
   by_customer: PassThroughCustomer[];
 }
 
+/** Headline totals for the findings layer (Python: `cri.views.headlines_view`). */
+export interface Headlines {
+  promo: {
+    promo_count: number;
+    evaluable_count: number;
+    paid_off_count: number;
+    loss_count: number;
+    incremental_contribution_eur: number;
+    loss_eur: number;
+  };
+  pass_through: { leakage_eur: number; customer_count: number; not_passed_through_count: number };
+  opportunity: {
+    months: number;
+    total_annual_eur: number;
+    low_annual_eur: number;
+    by_lever: Record<"off_invoice_excess" | "loss_making_promotions" | "late_pass_through", number>;
+    share_of_contribution: number | null;
+  } | null;
+}
+
 /** Analysis views of one processed upload (Python: `cri.views.dataset_view`). */
 export interface Dataset {
   period: Period | null;
@@ -221,6 +241,7 @@ export interface Dataset {
   pvm: PvmBridge[];
   promo?: PromoEvaluation;
   pass_through?: PassThrough;
+  headlines?: Headlines;
 }
 
 /** Client format → template mapping (Python: `cri.workspace.mapping`, ADR 0013). */

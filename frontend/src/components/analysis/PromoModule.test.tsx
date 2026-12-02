@@ -13,11 +13,12 @@ describe("PromoModule", () => {
   it("shows engine results and filters promotions by verdict", async () => {
     render(<PromoModule data={data} customerNames={{ C01: "Retailer A" }} productNames={{}} />);
     const count = (text: RegExp) => screen.getByText(text).textContent;
-    expect(count(/\/ 1000 akció/)).toMatch(/1000 \/ 1000/);
+    // Display only: 4-digit counts are grouped ("1 000"); the value is unchanged.
+    expect(count(/\/ 1\s?000 akció/)).toMatch(/1\s?000 \/ 1\s?000/);
     const verdict = screen.getAllByRole("combobox").at(-1)!;
     await userEvent.selectOptions(verdict, "yes");
     const paid = data.promotions.filter((p) => p.paid_off).length;
-    expect(count(/\/ 1000 akció/)).toContain(`${paid}`);
+    expect(count(/\/ 1\s?000 akció/)).toContain(`${paid}`);
     const table = screen.getAllByRole("table").at(-1)!;
     expect(within(table).queryByText("Veszteséges")).toBeNull();
   });

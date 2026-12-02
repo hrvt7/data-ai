@@ -1,29 +1,33 @@
 /** Display formatting only (Hungarian locale). No business logic here. */
 const LOCALE = "hu-HU";
 
-const eurFull = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
-const eurCents = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const intFmt = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+// Group every number of four or more digits (hu-HU leaves 4-digit numbers ungrouped),
+// and print a true minus sign, so columns of figures read the same.
+const G = { useGrouping: "always" } as const;
+const eurFull = new Intl.NumberFormat(LOCALE, { ...G, maximumFractionDigits: 0 });
+const eurCents = new Intl.NumberFormat(LOCALE, { ...G, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const intFmt = new Intl.NumberFormat(LOCALE, { ...G, maximumFractionDigits: 0 });
 const pctFmt = new Intl.NumberFormat(LOCALE, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const minus = (s: string) => s.replace(/^-/, "\u2212");
 
 /** 42 056 369 € */
 export function eur(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
-  return `${eurFull.format(value)} €`;
+  return `${minus(eurFull.format(value))} €`;
 }
 
 /** 2,48 € */
 export function eurPrecise(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
-  return `${eurCents.format(value)} €`;
+  return `${minus(eurCents.format(value))} €`;
 }
 
-/** 42,1 M € / 856 E € / 6624 € (small amounts stay exact to the euro) */
+/** 42,1 M € / 856 E € / 6 624 € (small amounts stay exact to the euro) */
 export function eurCompact(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
   const abs = Math.abs(value);
   const fmt = (v: number, digits: number) =>
-    new Intl.NumberFormat(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
+    minus(new Intl.NumberFormat(LOCALE, { ...G, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v));
   if (abs >= 1_000_000) return `${fmt(value / 1_000_000, abs >= 10_000_000 ? 1 : 2)} M €`;
   if (abs >= 100_000) return `${fmt(value / 1_000, 0)} E €`;
   return `${fmt(value, 0)} €`;
@@ -31,13 +35,13 @@ export function eurCompact(value: number | null | undefined): string {
 
 export function integer(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
-  return intFmt.format(value);
+  return minus(intFmt.format(value));
 }
 
 /** 0.2463 → 24,6% */
 export function percent(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
-  return pctFmt.format(value);
+  return minus(pctFmt.format(value));
 }
 
 /** 2026-03 → 2026. márc. */

@@ -85,14 +85,25 @@ async function SkuProfitability() {
 
 async function RevenueLeakage() {
   const source = getDataSource();
-  const [customers, products, totals, passThrough] = await Promise.all([
-    source.customers(), source.products(), source.customerTotals(), source.passThrough(),
+  const [customers, products, totals, passThrough, heads] = await Promise.all([
+    source.customers(), source.products(), source.customerTotals(), source.passThrough(), source.headlines(),
   ]);
   const name = new Map(customers.map((c) => [c.customer_id, c.name]));
   const rows = [...totals].sort((a, b) => (b.discount_rate ?? 0) - (a.discount_rate ?? 0));
   if (!rows.length) return <NoData />;
+  const worstLate = [...passThrough.by_customer].sort((a, b) => b.leakage_eur - a.leakage_eur)[0];
+  const topOff = [...totals].sort((a, b) => b.off_invoice_eur - a.off_invoice_eur)[0];
   return (
     <>
+      <Insight items={[
+        heads && heads.pass_through.leakage_eur > 0 && (
+          <>Késve átvezetett áremelés miatt <strong className="num font-semibold text-negative">−{eur(heads.pass_through.leakage_eur)}</strong> árbevétel esett ki, {heads.pass_through.customer_count} vevőnél.</>
+        ),
+        worstLate && worstLate.leakage_eur > 0 && (
+          <>A legnagyobb kiesés: <Link href={`/customers/${worstLate.customer_id}`} className="font-medium text-ink underline underline-offset-2">{name.get(worstLate.customer_id)}</Link>, {worstLate.delay_days} nap késés, <span className="num">−{eur(worstLate.leakage_eur)}</span>.</>
+        ),
+        topOff && <>A legtöbb számlán kívüli feltétel: {name.get(topOff.customer_id)}, <span className="num">{eur(topOff.off_invoice_eur)}</span>.</>,
+      ].filter(Boolean)} />
       <Section title="Levonások vevőnként" description="A listaártól a nettó-nettó árbevételig tartó levonások, EUR, teljes időszak."
         actions={<ExportButton fileName="levonasok.csv" headers={["customer_id", "vevo", "aremeltres_eur", "szamlan_szereplo_kedvezmeny_eur", "szamlan_kivuli_eur", "kedvezmenyrata"]}
           rows={rows.map((r) => [r.customer_id, name.get(r.customer_id) ?? r.customer_id, r.price_deviation_eur, r.on_invoice_discount_eur, r.off_invoice_eur, r.discount_rate])} />}>

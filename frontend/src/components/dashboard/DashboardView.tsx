@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { BarList } from "@/components/charts/BarList";
 import { TrendChart } from "@/components/charts/TrendChart";
@@ -24,7 +24,10 @@ export function DashboardView({
   categories,
   countries,
   leakage,
+  lead,
 }: {
+  /** Rendered first, above the filters (the headline finding). */
+  lead?: ReactNode;
   months: string[];
   customers: Customer[];
   categories: string[];
@@ -72,6 +75,7 @@ export function DashboardView({
 
   return (
     <div className="flex flex-col gap-4 px-4 py-6 sm:px-6 lg:gap-5 lg:px-10 lg:py-7">
+      {lead}
       <OverviewFilters value={filters} onChange={setFilters} months={months} customers={customers}
         categories={categories} countries={countries} />
 
