@@ -77,3 +77,20 @@ A vevő *saját* új árához mérünk, így a vevői kedvezmény nem számít s
 **Tesztek** (`tests/metrics/test_leakage.py`): a szimulátor minden EUR-vevőjénél az első új árú számla dátuma és a kiesés összege pontosan egyezik a beültetett igazsággal (amit a motor nem lát, csak az adatot); minimális adaton a négy eset (időben, késve, nem átvezetve, CHF-sor árfolyammal); árcsökkenés nem emelés; az aranyadat S01-emelése (C01, C02 időben; C03 CHF-en nem átvezetve) a CSV-ből indokolva.
 
 **Ismert korlát:** egyedi vevői árváltozás (nem listaár-emelés) nem jelenik meg; a szerződéses árak és megállapodások összevetése későbbi lépés.
+
+## Lehetőség-becslés: mennyi nyerhető vissza (W16, `cri.metrics.opportunity`, ADR 0015)
+
+A Net Revenue Check fő száma: mennyi fedezet nyerhető vissza évente. A motor három, már kiszámolt eredményből becsül; külső adatot és feltételezett piaci árat nem használ.
+
+| Beavatkozási pont | Szabály | Hatókör |
+| --- | --- | --- |
+| Számlán kívüli többlet | (vevő számlán kívüli feltételei) − (csatornatársak aránya × vevő nettó árbevétele), ha pozitív és az eltérés legalább 1 százalékpont (`MATERIALITY_RATE`) | vevő |
+| Veszteséges akciótípusok | ha egy mechanika × mélység csoport értékelhető akcióinak többletfedezete összesen negatív, a veszteség összege | mechanika × mélység |
+| Késve átvezetett áremelés | a W13 szerinti elmaradt árbevétel | vevő |
+
+- **Csatornatárs:** ugyanabban a csatornában lévő többi vevő együtt (Σ számlán kívüli / Σ nettó árbevétel). Ha a vevőnek nincs csatornatársa, **nincs becslés** (`not_estimated`), kitalált viszonyítási alap helyett.
+- **Éves szint:** minden érték a teljes adatidőszakra számolva, majd `12 / hónapok száma` szorzóval évesítve. Óvatos becslés: 50%-os megvalósulás (`REALIZATION_LOW`).
+- **Arány:** az éves összeg az éves fedezet arányában (`share_of_contribution`).
+- **Korlát:** a beavatkozási pontok átfedhetnek (egy vevő akciói és számlán kívüli feltételei), ezért az összeg felső becslés, nem előrejelzés. Két vevős csatornában a viszonyítás egyetlen társhoz történik; ezt a riport kimondja.
+
+Ellenőrzés (`tests/metrics/test_opportunity.py`): kézzel számolt esetek (csatornatárs-arány, küszöb, csak a veszteséges csoportok, társ nélkül nincs becslés); a szimulátorban Retailer D többlete messze a legnagyobb (a beoltott „gazdag feltételcsomag” igazság); az áremelés-tétel egyezik a beoltott szivárgással; a tételek összege = összesen, óvatos = fele.
