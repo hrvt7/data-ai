@@ -41,7 +41,7 @@ API (csak `ready` állapotú feltöltésből, ADR 0011):
 GET /api/uploads/{upload_id}/report?lang=de|hu[&approved_by=Név]   → application/pdf
 ```
 
-Webes felület: **Riportok** oldal. Motorral a kész feltöltések közül lehet választani; demó módban a szintetikus Alpenkorn-riport tölthető le (`frontend/public/demo/`, a `cri frontend-demo` készíti, teszt őrzi a bájtazonosságot).
+Webes felület: **Riportok** oldal. Motorral a kész feltöltések közül lehet választani; demó módban a szintetikus Alpenkorn-riport tölthető le (`frontend/public/demo/`, a `cri frontend-demo` készíti; teszt ellenőrzi, hogy a kicsomagolt tartalma azonos egy friss riportéval, mert a tömörített bájtok gépenként eltérhetnek).
 
 ## Ellenőrzés
 

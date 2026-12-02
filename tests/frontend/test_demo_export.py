@@ -8,7 +8,10 @@ would no longer produce.
 
 from __future__ import annotations
 
+import base64
 import json
+import re
+import zlib
 from pathlib import Path
 
 import pytest
@@ -35,10 +38,30 @@ def test_committed_demo_matches_engine(exported: Path, name: str) -> None:
     )
 
 
+def pdf_streams(pdf: bytes) -> list[bytes]:
+    """The PDF's content and font streams, decompressed.
+
+    Compressed bytes depend on the zlib build and even the CPU (zlib-ng picks SIMD
+    paths at run time), so the committed demo PDF is compared by what it draws, not by
+    its compressed bytes. On one machine the bytes are identical (tests/report).
+    """
+    streams = []
+    pattern = rb"/Filter \[ ([^\]]*)\] /Length (\d+)[^>]*>>\s*stream\r?\n"
+    for m in re.finditer(pattern, pdf):
+        data = pdf[m.end() : m.end() + int(m.group(2))]
+        if b"/ASCII85Decode" in m.group(1):
+            data = base64.a85decode(data.strip().removesuffix(b"~>"))
+        streams.append(zlib.decompress(data))
+    return streams
+
+
 @pytest.mark.parametrize("name", DEMO_PDFS)
 def test_committed_demo_reports_match_engine(exported: Path, name: str) -> None:
-    """The demo PDFs the frontend serves are byte-identical to a fresh report."""
-    assert (COMMITTED_PDFS / name).read_bytes() == (exported / "pdf" / name).read_bytes(), (
+    """The demo PDFs the frontend serves draw exactly what a fresh report draws."""
+    committed = pdf_streams((COMMITTED_PDFS / name).read_bytes())
+    fresh = pdf_streams((exported / "pdf" / name).read_bytes())
+    assert len(committed) > 10
+    assert committed == fresh, (
         f"{name} elavult: futtasd: uv run cri frontend-demo --out frontend/src/data/demo"
     )
 
