@@ -11,8 +11,8 @@ import { Section } from "@/components/ui/Section";
 export const metadata: Metadata = { title: "Riportok" };
 
 const REPORTS = [
-  { name: "Power BI adatcsomag", desc: "Az elemzési táblák SharePointon, a Power BI forrásaként.",
-    status: "planned" as const, needs: "A Power BI-bekötés tesztje után" },
+  { name: "Power BI", desc: "A kiszámolt táblák Power BI-ban is megnyithatók: a meglévő riportok mellé, saját vizualizációval, ugyanazokkal a számokkal.",
+    status: "planned" as const, needs: "Fejlesztés alatt" },
   { name: "Adatminőségi hibalista", desc: "Feltöltésenként, forrásfájllal és sorszámmal, az ügyfél IT-csapatának.",
     status: "available" as const, needs: "Az Adatminőség oldalon", href: "/quality" },
   { name: "Táblázatos exportok", desc: "Minden elemzés táblája CSV-ben.",
@@ -39,7 +39,7 @@ export default function ReportsPage() {
                   <p className="mt-1 text-[12.5px] text-ink-2">{r.needs}</p>
                 </div>
                 <div className="justify-self-start sm:justify-self-end">
-                  {r.status === "available" ? <StatusText tone="positive">Elérhető</StatusText> : <StatusText>Tervezett</StatusText>}
+                  {r.status === "available" ? <StatusText tone="positive">Elérhető</StatusText> : <StatusText tone="warning">Fejlesztés alatt</StatusText>}
                 </div>
               </li>
             ))}
