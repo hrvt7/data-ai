@@ -13,6 +13,8 @@ export const metadata: Metadata = { title: "Riportok" };
 const REPORTS = [
   { name: "Power BI", desc: "A kiszámolt táblák Power BI-ban is megnyithatók: a meglévő riportok mellé, saját vizualizációval, ugyanazokkal a számokkal.",
     status: "planned" as const, needs: "Fejlesztés alatt" },
+  { name: "Önkiszolgáló elemzés (Metabase)", desc: "Saját kérdések és diagramok a kiszámolt táblákon, böngészőben, Macen is. Minden hibátlan feltöltés után frissül.",
+    status: "available" as const, needs: "Helyi gépen: localhost:3001, indítás: tools/metabase/start.sh" },
   { name: "Adatminőségi hibalista", desc: "Feltöltésenként, forrásfájllal és sorszámmal, az ügyfél IT-csapatának.",
     status: "available" as const, needs: "Az Adatminőség oldalon", href: "/quality" },
   { name: "Táblázatos exportok", desc: "Minden elemzés táblája CSV-ben.",

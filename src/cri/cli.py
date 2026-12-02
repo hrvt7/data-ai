@@ -159,6 +159,31 @@ def _powerbi_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _bi_export(args: argparse.Namespace) -> int:
+    from cri import db
+    from cri.bi import CURRENT_DIR, export_bi, publish
+    from cri.workspace.catalog import Workspace
+    from cri.workspace.pipeline import DATABASE_NAME
+
+    ws = Workspace(args.workspace)
+    ready = [u for u in ws.list_uploads() if u["status"] == "ready"]
+    if args.upload:
+        ready = [u for u in ready if u["upload_id"] == args.upload]
+    if not ready:
+        print("Nincs hibátlanul feldolgozott feltöltés; előbb importálj adatot.")
+        return 1
+    upload = ready[0]  # newest first
+    folder = ws.upload_dir(upload["client_id"], upload["upload_id"])
+    con = db.connect(folder / DATABASE_NAME, read_only=True)
+    try:
+        export_bi(con, folder / "bi")
+    finally:
+        con.close()
+    publish(folder / "bi", ws.root / CURRENT_DIR)
+    print(f"BI-táblák: {(ws.root / CURRENT_DIR).resolve()} ({upload['upload_id']})")
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     try:
         import uvicorn
@@ -276,6 +301,13 @@ def _parser() -> argparse.ArgumentParser:
         help="a demó Net Revenue Check PDF-ek mappája (üres = nem készül PDF)",
     )
     demo.set_defaults(func=_frontend_demo)
+
+    bi = commands.add_parser(
+        "bi-export", help="BI-táblák (Parquet) a legutóbbi hibátlan feltöltésből, a Metabase-hez"
+    )
+    bi.add_argument("--workspace", default="workspace", help="munkaterület mappája")
+    bi.add_argument("--upload", help="feltöltés azonosítója (alapértelmezés: a legutóbbi hibátlan)")
+    bi.set_defaults(func=_bi_export)
 
     serve = commands.add_parser("serve", help="a motor HTTP-API-ja a webes felülethez (helyi)")
     serve.add_argument("--host", default="127.0.0.1", help="cím (alapértelmezés: csak helyi)")
