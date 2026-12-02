@@ -25,6 +25,9 @@ jobs:
       - name: Sync dependencies (locked)
         run: uv sync --locked --group api
 
+      - name: Chromium for the premium PDF (ADR 0016)
+        run: uv run playwright install --with-deps chromium
+
       - name: Ruff lint
         run: uv run ruff check .
 

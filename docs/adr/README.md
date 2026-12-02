@@ -19,3 +19,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0013](0013-client-format-mapping.md) | Ügyfélformátum hozzárendelése a CRI-sablonhoz | Javasolt |
 | [0014](0014-pdf-report-reportlab.md) | PDF-riport ReportLabbal, beágyazott IBM Plex betűkkel | Elfogadva |
 | [0015](0015-opportunity-sizing.md) | Lehetőség-becslés a motorban | Elfogadva |
+| [0016](0016-premium-report-html-chromium.md) | Prémium fekvő riport HTML-ből, Chromiummal | Elfogadva |

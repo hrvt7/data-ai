@@ -10,6 +10,7 @@ dependencies = [
     "openpyxl>=3.1.5",
     "pandas>=3.1.2",
     "pandera>=0.36.0",
+    "playwright>=1.63.0",
     "plotly>=7.2.0",
     "pyyaml>=6.0.4",
     "reportlab>=5.1.3",
@@ -62,6 +63,10 @@ select = [
     "NPY", # numpy-specific rules
     "RUF", # ruff-specific rules
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# HTML/SVG markup in f-strings: one element per line reads better than wrapped markup.
+"src/cri/report/premium/html.py" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"
