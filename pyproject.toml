@@ -68,6 +68,8 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # HTML/SVG markup in f-strings: one element per line reads better than wrapped markup.
 "src/cri/report/premium/html.py" = ["E501"]
+"src/cri/report/pulse/html.py" = ["E501"]
+"src/cri/report/pulse/texts.py" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"
