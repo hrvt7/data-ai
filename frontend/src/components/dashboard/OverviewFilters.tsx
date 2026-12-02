@@ -26,7 +26,7 @@ export function OverviewFilters({
   const monthOptions = months.map((m) => ({ value: m, label: monthLabel(m) }));
   const active = Object.values(value).some(Boolean);
   return (
-    <div className="flex flex-wrap items-end gap-3" role="group" aria-label="Szűrők">
+    <div className="card rise flex flex-wrap items-end gap-3 p-4" role="group" aria-label="Szűrők">
       <Select label={t.filters.from} value={value.fromMonth ?? ""} options={monthOptions} allLabel={t.filters.all}
         onChange={(v) => set({ fromMonth: v || undefined })} />
       <Select label={t.filters.to} value={value.toMonth ?? ""} options={monthOptions} allLabel={t.filters.all}
@@ -42,7 +42,7 @@ export function OverviewFilters({
         onChange={(v) => set({ country: v || undefined })} />
       {active && (
         <button type="button" onClick={() => onChange({})}
-          className="inline-flex h-8 items-center gap-1.5 px-2 text-[12.5px] text-muted hover:text-ink">
+          className="pill h-9 bg-paper text-[12.5px] text-ink-2 hover:bg-ink hover:text-white">
           <RotateCcw size={13} /> {t.filters.reset}
         </button>
       )}

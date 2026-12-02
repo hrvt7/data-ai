@@ -30,7 +30,7 @@ export function WaterfallChart({ measures, height = 300 }: { measures: Waterfall
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={steps} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap="18%">
-            <CartesianGrid vertical={false} stroke="var(--color-line)" />
+            <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="2 4" />
             <XAxis
               dataKey="short"
               tickLine={false}
@@ -54,15 +54,15 @@ export function WaterfallChart({ measures, height = 300 }: { measures: Waterfall
                 if (!active || !payload?.length) return null;
                 const s = payload[0].payload as (typeof steps)[number];
                 return (
-                  <div className="rounded-sm border border-line-strong bg-panel px-3 py-2 text-[12px] shadow-sm">
-                    <p className="font-medium text-ink">{s.label}</p>
-                    <p className="num text-ink-2">{eur(s.value)}</p>
+                  <div className="rounded-2xl bg-ink px-3.5 py-2.5 text-[12px] text-white shadow-lg">
+                    <p className="font-medium text-lime">{s.label}</p>
+                    <p className="num text-white/80">{eur(s.value)}</p>
                   </div>
                 );
               }}
             />
             <Bar dataKey="base" stackId="w" fill="transparent" isAnimationActive={false} />
-            <Bar dataKey="span" stackId="w" isAnimationActive={false}>
+            <Bar dataKey="span" stackId="w" isAnimationActive={false} radius={[6, 6, 6, 6]} maxBarSize={44}>
               {steps.map((s) => (
                 <Cell
                   key={s.key}
@@ -71,13 +71,13 @@ export function WaterfallChart({ measures, height = 300 }: { measures: Waterfall
                       ? s.key === "contribution_eur"
                         ? s.value < 0
                           ? "var(--color-negative)"
-                          : "var(--color-accent)"
-                        : "var(--color-ink-2)"
+                          : "var(--color-accent-2)"
+                        : "var(--color-ink)"
                       : s.value > 0
-                        ? "var(--color-positive)"
-                        : "var(--color-negative)"
+                        ? "var(--color-accent-2)"
+                        : "var(--color-rust)"
                   }
-                  fillOpacity={s.kind === "total" ? (s.key === "contribution_eur" ? 1 : 0.82) : 0.55}
+                  fillOpacity={s.kind === "total" ? (s.key === "contribution_eur" ? 1 : 0.9) : 0.75}
                 />
               ))}
             </Bar>

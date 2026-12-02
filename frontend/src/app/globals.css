@@ -1,52 +1,66 @@
-@import "@fontsource-variable/instrument-sans/wght.css";
-@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
 @import "tailwindcss";
 
 /*
- * CRI design tokens. Warm paper surfaces, graphite ink, one petrol accent.
- * Red, green and amber only carry meaning (loss, gain, warning).
+ * CRI design tokens – "frosted instrument": a cool grey ground, a floating light
+ * sheet, white cards with soft depth, oversized light numerals, black pills for the
+ * current place, and two signal materials (lime = margin kept, rust = money leaking).
+ * Red, olive and amber still carry meaning only (loss, gain, warning).
  */
 @theme {
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  --color-canvas: #f4f1ea;
-  --color-paper: #faf8f3;
-  --color-panel: #fffefb;
-  --color-ink: #1d2023;
-  --color-ink-2: #43484e;
-  --color-muted: #767b80;
-  --color-faint: #a3a6a8;
-  --color-line: #e3ded3;
-  --color-line-strong: #cfc8ba;
+  --color-canvas: #e6e7e9;
+  --color-paper: #f3f3f1;
+  --color-panel: #ffffff;
+  --color-ink: #111314;
+  --color-ink-2: #4a4e53;
+  --color-muted: #868b90;
+  --color-faint: #b4b8bb;
+  --color-line: #ecece8;
+  --color-line-strong: #dddcd6;
 
-  --color-accent: #1d5a61;
-  --color-accent-2: #2f7a82;
-  --color-accent-soft: #e2ebe9;
-  --color-accent-ink: #123d42;
+  --color-accent: #3f5b12;
+  --color-accent-2: #7da12a;
+  --color-accent-soft: #eef4dc;
+  --color-accent-ink: #26370a;
+  --color-lime: #d6f15c;
+  --color-rust: #c4693f;
 
-  --color-positive: #2c6a4d;
-  --color-negative: #a43a2a;
-  --color-negative-soft: #f6e5e0;
-  --color-warning: #95660f;
-  --color-warning-soft: #f5ecd8;
+  --color-positive: #4b7a17;
+  --color-negative: #c0432b;
+  --color-negative-soft: #fbe8e1;
+  --color-warning: #a8740f;
+  --color-warning-soft: #f7eed8;
 
-  --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 5px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
+
+  --shadow-card: 0 1px 2px rgb(17 19 20 / 0.04), 0 14px 34px -14px rgb(17 19 20 / 0.14);
+  --shadow-sheet: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 30px 80px -30px rgb(17 19 20 / 0.25);
 }
 
 @layer base {
   html {
-    background: var(--color-canvas);
+    background:
+      radial-gradient(1200px 700px at 85% -10%, #f6f6f3 0%, transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, #dfe2d8 0%, transparent 55%),
+      var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01" 1;
   }
 
   body {
@@ -54,12 +68,12 @@
   }
 
   ::selection {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-ink);
+    background: var(--color-lime);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 }
@@ -74,14 +88,125 @@
   .eyebrow {
     font-size: var(--text-2xs);
     line-height: 1rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-muted);
-    font-weight: 560;
+    font-weight: 550;
   }
 
   .hairline {
     border-color: var(--color-line);
+  }
+
+  /* The floating application sheet. */
+  .sheet {
+    background: var(--color-paper);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sheet);
+  }
+
+  /* A white card with soft depth. */
+  .card {
+    background: var(--color-panel);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Display numerals: large, light, tight. */
+  .display-num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+
+  /*
+   * Signal materials: soft gradients with a dot-matrix layer and film grain.
+   * lime = what is kept (margin), rust = what leaks, ink = neutral emphasis.
+   */
+  .tile {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgb(255 255 255 / 0.55) 0.9px, transparent 1.1px);
+    background-size: 7px 7px;
+    mask-image: linear-gradient(180deg, transparent 35%, #000 100%);
+    opacity: 0.55;
+  }
+  .tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+    opacity: 0.5;
+  }
+  .tile-lime {
+    background:
+      radial-gradient(120% 90% at 100% 100%, #e3f77a 0%, transparent 55%),
+      radial-gradient(90% 80% at 0% 0%, #5f7d21 0%, transparent 70%),
+      linear-gradient(140deg, #6d8c25 0%, #a6c43f 55%, #d8ee6a 100%);
+    color: #fbfdf2;
+  }
+  .tile-rust {
+    background:
+      radial-gradient(110% 90% at 100% 100%, #f2b48a 0%, transparent 55%),
+      radial-gradient(90% 80% at 0% 0%, #7d3f27 0%, transparent 70%),
+      linear-gradient(140deg, #8e4a2d 0%, #c4693f 55%, #eaa77c 100%);
+    color: #fff8f3;
+  }
+  .tile-ink {
+    background:
+      radial-gradient(100% 80% at 100% 0%, #3a4237 0%, transparent 60%),
+      linear-gradient(160deg, #1a1d1c 0%, #111314 100%);
+    color: #f3f3f1;
+  }
+
+  /* Pills: navigation, filters, buttons. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.25rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+
+  /* Entrance: cards rise in, staggered by --i. */
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  .lift {
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 2px rgb(17 19 20 / 0.05), 0 22px 44px -16px rgb(17 19 20 / 0.2);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

@@ -20,7 +20,7 @@ export function BridgeChart({ bridge, height = 300 }: { bridge: PvmBridge; heigh
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap="20%">
-            <CartesianGrid vertical={false} stroke="var(--color-line)" />
+            <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="2 4" />
             <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--color-line-strong)" }}
               tick={{ fontSize: 10.5, fill: "var(--color-muted)" }} interval={0} angle={-30} textAnchor="end" height={64} />
             <YAxis domain={[floor, "auto"]} tickFormatter={(v: number) => eurCompact(v)} tickLine={false} axisLine={false}
@@ -31,19 +31,19 @@ export function BridgeChart({ bridge, height = 300 }: { bridge: PvmBridge; heigh
                 if (!active || !payload?.length) return null;
                 const s = payload[0].payload as (typeof data)[number];
                 return (
-                  <div className="rounded-sm border border-line-strong bg-panel px-3 py-2 text-[12px] shadow-sm">
-                    <p className="font-medium text-ink">{s.label}</p>
-                    <p className="num text-ink-2">{s.kind === "delta" && s.value > 0 ? "+" : ""}{eur(s.value)}</p>
+                  <div className="rounded-2xl bg-ink px-3.5 py-2.5 text-[12px] text-white shadow-lg">
+                    <p className="font-medium text-lime">{s.label}</p>
+                    <p className="num text-white/80">{s.kind === "delta" && s.value > 0 ? "+" : ""}{eur(s.value)}</p>
                   </div>
                 );
               }}
             />
             <Bar dataKey="base" stackId="b" fill="transparent" isAnimationActive={false} />
-            <Bar dataKey="span" stackId="b" isAnimationActive={false}>
+            <Bar dataKey="span" stackId="b" isAnimationActive={false} radius={[6, 6, 6, 6]} maxBarSize={44}>
               {data.map((s) => (
                 <Cell key={s.key}
-                  fill={s.kind === "total" ? (s.key === "current" ? "var(--color-accent)" : "var(--color-ink-2)") : s.value > 0 ? "var(--color-positive)" : "var(--color-negative)"}
-                  fillOpacity={s.kind === "total" ? 0.85 : 0.6} />
+                  fill={s.kind === "total" ? (s.key === "current" ? "var(--color-accent-2)" : "var(--color-ink)") : s.value > 0 ? "var(--color-accent-2)" : "var(--color-rust)"}
+                  fillOpacity={s.kind === "total" ? 0.9 : 0.75} />
               ))}
             </Bar>
           </BarChart>

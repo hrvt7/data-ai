@@ -7,26 +7,23 @@ export interface Metric {
   tone?: "default" | "negative" | "positive";
 }
 
-/** A strip of key figures, separated by hairlines rather than boxed in cards. */
+/** Key figures as quiet tiles with large light numerals. */
 export function MetricStrip({ metrics }: { metrics: Metric[] }) {
   return (
-    <dl className="grid grid-cols-2 border-y border-line md:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">
       {metrics.map((m, i) => (
-        <div
-          key={m.label}
-          className={`flex flex-col gap-1.5 px-1 py-5 md:px-5 ${i % 2 === 1 ? "border-l border-line pl-4" : ""} ${
-            i >= 2 ? "border-t border-line md:border-t-0" : ""
-          } ${i > 0 ? "md:border-l md:border-line" : ""} ${i === 0 ? "md:pl-0" : ""}`}
-        >
-          <dt className="eyebrow">{m.label}</dt>
-          <dd
-            className={`num text-[26px] font-medium leading-none tracking-[-0.02em] ${
-              m.tone === "negative" ? "text-negative" : m.tone === "positive" ? "text-positive" : "text-ink"
-            }`}
-          >
-            {m.value}
-          </dd>
-          {m.detail && <dd className="text-[12.5px] text-muted">{m.detail}</dd>}
+        <div key={m.label} className="card rise lift flex min-h-[132px] flex-col justify-between gap-4 p-5" style={{ ["--i" as string]: i }}>
+          <dt className="text-[12.5px] font-medium text-ink-2">{m.label}</dt>
+          <div className="flex flex-col gap-1.5">
+            <dd
+              className={`display-num text-[34px] sm:text-[40px] ${
+                m.tone === "negative" ? "text-negative" : m.tone === "positive" ? "text-positive" : "text-ink"
+              }`}
+            >
+              {m.value}
+            </dd>
+            {m.detail && <dd className="text-[12px] text-muted">{m.detail}</dd>}
+          </div>
         </div>
       ))}
     </dl>

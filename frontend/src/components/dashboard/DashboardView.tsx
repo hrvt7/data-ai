@@ -8,13 +8,13 @@ import { BarList } from "@/components/charts/BarList";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { WaterfallChart } from "@/components/charts/WaterfallChart";
 import { OverviewFilters } from "@/components/dashboard/OverviewFilters";
+import { OverviewHero } from "@/components/dashboard/OverviewHero";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable, type Column } from "@/components/ui/DataTable";
-import { MetricStrip } from "@/components/ui/Metrics";
 import { Section } from "@/components/ui/Section";
 import { EmptyState, LoadingState } from "@/components/ui/States";
 import { getDataSource } from "@/lib/api";
-import { eur, eurCompact, monthLabel, percent } from "@/lib/format";
+import { eur, monthLabel, percent } from "@/lib/format";
 import { categoryLabel, t } from "@/lib/i18n";
 import type { Customer, CustomerTotals, Overview, PassThroughCustomer, OverviewFilters as Filters } from "@/types/cri";
 
@@ -71,7 +71,7 @@ export function DashboardView({
       : "";
 
   return (
-    <div className="flex flex-col gap-10 px-5 py-8 sm:px-8 lg:px-10">
+    <div className="flex flex-col gap-4 px-4 py-6 sm:px-6 lg:gap-5 lg:px-10 lg:py-7">
       <OverviewFilters value={filters} onChange={setFilters} months={months} customers={customers}
         categories={categories} countries={countries} />
 
@@ -87,42 +87,28 @@ export function DashboardView({
         )
       ) : (
         <>
-          <div>
-            <p className="eyebrow mb-3">{period} · EUR</p>
-            <MetricStrip
-              metrics={[
-                { label: t.measures.net_invoice_eur, value: eurCompact(overview.totals.net_invoice_eur),
-                  detail: `${t.measures.list_revenue_eur}: ${eurCompact(overview.totals.list_revenue_eur)}` },
-                { label: t.measures.contribution_eur, value: eurCompact(overview.totals.contribution_eur),
-                  tone: overview.totals.contribution_eur < 0 ? "negative" : "default",
-                  detail: `${t.measures.cogs_eur}: ${eurCompact(overview.totals.cogs_eur)}` },
-                { label: t.measures.contribution_margin, value: percent(overview.totals.contribution_margin),
-                  detail: "fedezet / nettó árbevétel" },
-                { label: t.measures.discount_rate, value: percent(overview.totals.discount_rate),
-                  detail: `számlán kívül további ${eurCompact(overview.totals.off_invoice_eur)}` },
-              ]}
-            />
-          </div>
+          <div className="-mb-1 flex items-center gap-2 text-[12px] text-muted"><span className="num">{period}</span> · EUR · {t.measures.discount_rate}: <span className="num text-ink">{percent(overview.totals.discount_rate)}</span></div>
+          <OverviewHero totals={overview.totals} months={overview.months} customers={overview.customers} names={nameOf} />
 
-          <div className="grid grid-cols-1 gap-10 xl:grid-cols-[1.35fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-[1.35fr_1fr]">
             <Section title="Árbevétel és fedezet alakulása" description="Havi nettó árbevétel és fedezet a kiválasztott szűrőkkel.">
               <TrendChart data={overview.months} />
             </Section>
             <Section title="Árlépcső" description="Listaártól a fedezetig: hol marad el a pénz."
-              actions={<Link href="/analysis/price-waterfall" className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline">Részletek <ArrowUpRight size={13} /></Link>}>
+              actions={<Link href="/analysis/price-waterfall" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Részletek <ArrowUpRight size={13} /></Link>}>
               <WaterfallChart measures={overview.totals} height={260} />
             </Section>
           </div>
 
           <Section id="customers" title="Vevői profitabilitás" description="Kattints egy oszlopfejre a rendezéshez; a vevő nevére a részletekért."
-            actions={<Link href="/customers" className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline">Összes vevő <ArrowUpRight size={13} /></Link>}>
+            actions={<Link href="/customers" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Összes vevő <ArrowUpRight size={13} /></Link>}>
             <DataTable rows={overview.customers} columns={columns} rowKey={(r) => r.customer_id}
               rowHref={(r) => `/customers/${r.customer_id}`} initialSort={{ key: "contrib", dir: "desc" }} caption="Vevői profitabilitás" />
           </Section>
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
             <Section title="Kategóriák teljesítménye" description="Fedezet termékkategóriánként."
-              actions={<Link href="/products" className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline">Termékek <ArrowUpRight size={13} /></Link>}>
+              actions={<Link href="/products" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Termékek <ArrowUpRight size={13} /></Link>}>
               <BarList
                 items={[...overview.categories]
                   .sort((a, b) => b.contribution_eur - a.contribution_eur)
@@ -136,7 +122,7 @@ export function DashboardView({
               />
             </Section>
             <Section title="Szivárgási jelek" description="Késve vagy nem átvezetett listaár-emelés, a motor felderítése a számlákból (teljes időszak)."
-              actions={<Link href="/analysis/revenue-leakage" className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline">Részletek <ArrowUpRight size={13} /></Link>}>
+              actions={<Link href="/analysis/revenue-leakage" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Részletek <ArrowUpRight size={13} /></Link>}>
               {filteredLeakage.length === 0 ? (
                 <EmptyState title="Ennél a szűrésnél nincs árszivárgás." />
               ) : (

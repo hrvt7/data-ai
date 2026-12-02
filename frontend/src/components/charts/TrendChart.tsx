@@ -12,7 +12,13 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--color-line)" />
+            <defs>
+              <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#c9e85a" stopOpacity={0.55} />
+                <stop offset="100%" stopColor="#c9e85a" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="2 4" />
             <XAxis
               dataKey="month"
               tickFormatter={(m: string) => monthLabel(m)}
@@ -33,12 +39,12 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
                 if (!active || !payload?.length) return null;
                 const p = payload[0].payload as MonthPoint;
                 return (
-                  <div className="rounded-sm border border-line-strong bg-panel px-3 py-2 text-[12px] shadow-sm">
-                    <p className="font-medium text-ink">{monthLabel(String(label), false)}</p>
-                    <p className="num text-ink-2">
+                  <div className="rounded-2xl bg-ink px-3.5 py-2.5 text-[12px] text-white shadow-lg">
+                    <p className="font-medium text-lime">{monthLabel(String(label), false)}</p>
+                    <p className="num text-white/80">
                       {t.measures.net_invoice_eur}: {eur(p.net_invoice_eur)}
                     </p>
-                    <p className="num text-ink-2">
+                    <p className="num text-white/80">
                       {t.measures.contribution_eur}: {eur(p.contribution_eur)}
                     </p>
                   </div>
@@ -56,10 +62,10 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
               type="monotone"
               dataKey="net_invoice_eur"
               name={t.measures.net_invoice_eur}
-              stroke="var(--color-accent)"
-              strokeWidth={1.6}
-              fill="var(--color-accent-soft)"
-              fillOpacity={0.7}
+              stroke="var(--color-accent-2)"
+              strokeWidth={2}
+              fill="url(#trendFill)"
+              fillOpacity={1}
               isAnimationActive={false}
             />
             <Line
@@ -67,7 +73,8 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
               dataKey="contribution_eur"
               name={t.measures.contribution_eur}
               stroke="var(--color-ink)"
-              strokeWidth={1.6}
+              strokeWidth={1.8}
+              strokeDasharray="1 0"
               dot={false}
               isAnimationActive={false}
             />
