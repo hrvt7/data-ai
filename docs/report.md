@@ -1,5 +1,10 @@
 # Net Revenue Check – PDF-riport
 
+Két riport készül, mindkettő németül és magyarul:
+
+- **Prémium fekvő riport** (ADR 0016, `cri.report.premium`): a vezetőségnek szóló fő anyag, 16:9-es oldalakkal. Tartalma: borító; vezetői összefoglaló a visszanyerhető összeggel (W16) és a beavatkozási pontokkal; árlépcső; vevői mátrix; árszóródás a legnagyobb árbevételű terméknél; akciógörbe; áremelés-átvezetés; árbevétel-híd; akcióterv javasolt felelőssel és határidővel; vevői adatlap a legalacsonyabb fedezetű vevőről; módszertan. Minden oldal címe akciócím: rögzített szabály a motor számaiból. HTML-ből készül, Chromiummal (Chrome vagy Edge is jó) nyomtatva.
+- **Részletes melléklet** (ADR 0014, az alábbi fejezetek): álló riport a teljes táblákkal.
+
 A 3 hetes *Net Revenue Check* diagnózis zárójelentése. A riport a Python-motor számait formázza, saját számítása nincs (ADR 0004, ADR 0014). Németül megy az ügyfélnek, magyarul Fruzsina ellenőrzi; a két változat tartalma azonos.
 
 ## Tartalom
@@ -27,7 +32,7 @@ Jóváhagyó neve nélkül a riport **tervezet**: a fedőlapon és minden oldal 
 
 ## Használat
 
-Parancssor (futási mappa vagy `.duckdb` fájl betöltött core réteggel):
+Parancssor (futási mappa vagy `.duckdb` fájl betöltött core réteggel; `--kind premium|detail|all`, alapból mindkettő):
 
 ```bash
 uv run cri report data/generated/seed-42/clean --client "Alpenkorn Foods" --out riport
@@ -38,7 +43,7 @@ uv run cri report workspace/clients/cl-00001/uploads/up-00002/cri.duckdb \
 API (csak `ready` állapotú feltöltésből, ADR 0011):
 
 ```
-GET /api/uploads/{upload_id}/report?lang=de|hu[&approved_by=Név]   → application/pdf
+GET /api/uploads/{upload_id}/report?lang=de|hu&kind=premium|detail[&approved_by=Név]   → application/pdf
 ```
 
 Webes felület: **Riportok** oldal. Motorral a kész feltöltések közül lehet választani; demó módban a szintetikus Alpenkorn-riport tölthető le (`frontend/public/demo/`, a `cri frontend-demo` készíti; teszt ellenőrzi, hogy a kicsomagolt tartalma azonos egy friss riportéval, mert a tömörített bájtok gépenként eltérhetnek).

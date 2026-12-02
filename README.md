@@ -24,7 +24,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/metrics.md](docs/metrics.md) | A Metric Library módszertana: árlépcső, PVM, akcióértékelés, bevételszivárgás |
 | [docs/report.md](docs/report.md) | Net Revenue Check PDF-riport: tartalom, parancsok, jóváhagyás |
 | [docs/frontend-architecture.md](docs/frontend-architecture.md) | Webes felület: oldalak, adatforrás-adapter, Vercel, API-integráció terve |
-| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0015) |
+| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0016) |
 
 ---
 
@@ -89,7 +89,8 @@ uv run cri learn hint L01 --level 1                # tipp
 uv run cri learn build                             # notebookok: learning/notebooks/
 uv run cri powerbi-export data/generated/seed-42/clean   # Power BI-próba fájljai (T13)
 uv run cri report data/generated/seed-42/clean --client "Alpenkorn Foods" --out riport
-                                                   # Net Revenue Check PDF, német + magyar (tervezet)
+                                                   # Net Revenue Check: prémium fekvő riport + részletes
+                                                   # melléklet, német + magyar (tervezet); Chrome kell hozzá
 ```
 
 ---
@@ -113,7 +114,7 @@ Vercel: Root Directory = `frontend`. Részletek: [docs/frontend-architecture.md]
 
 | Csoport | Csomagok | Kinek kell |
 | --- | --- | --- |
-| `core` (fő függőségek) | duckdb, pandas, pandera, sqlglot, plotly, openpyxl, numpy (ADR 0008), pyyaml (ADR 0009), reportlab (ADR 0014) | mindenkinek |
+| `core` (fő függőségek) | duckdb, pandas, pandera, sqlglot, plotly, openpyxl, numpy (ADR 0008), pyyaml (ADR 0009), reportlab (ADR 0014), playwright (ADR 0016) | mindenkinek |
 | `learn` | jupyterlab | a leckékhez (Fruzsina) |
 | `dev` | pytest, hypothesis, ruff, httpx (API-tesztek) | fejlesztéshez és a CI-hoz |
 | `api` | fastapi, uvicorn, python-multipart (ADR 0010) | a motor HTTP-API-jához (`cri serve`) |
