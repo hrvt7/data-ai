@@ -27,12 +27,12 @@ export function FindingsTable({ findings, categories }: { findings: QualityFindi
   const columns: Column<(typeof rows)[number]>[] = [
     { key: "sev", header: "Súlyosság", render: (f) => <Badge tone={severityTone[f.severity]}>{t.severity[f.severity]}</Badge>,
       sortValue: (f) => severityOrder[f.severity] },
-    { key: "cat", header: "Kategória", render: (f) => f.category_label, sortValue: (f) => f.category_label },
+    { key: "cat", header: "Kategória", hideBelow: "sm", render: (f) => f.category_label, sortValue: (f) => f.category_label },
     { key: "loc", header: "Hely", render: (f) => <span className="num text-ink-2">{f.source_file}:{f.source_row}</span>,
       sortValue: (f) => `${f.source_file}-${String(f.source_row).padStart(8, "0")}` },
     { key: "col", header: "Mező / érték", hideBelow: "md",
       render: (f) => <span className="text-ink-2">{f.column ?? "–"}{f.value !== null && <> = <code className="text-ink">{f.value}</code></>}</span> },
-    { key: "reason", header: "Indoklás", render: (f) => <span className="text-ink-2">{f.reason}</span>, className: "min-w-[16rem]" },
+    { key: "reason", header: "Indoklás", render: (f) => <span className="text-ink-2">{f.reason}</span>, className: "sm:min-w-[16rem]" },
     { key: "rule", header: "Szabály", hideBelow: "lg", render: (f) => <code className="text-[12px] text-muted">{f.rule_id}</code> },
   ];
   return (

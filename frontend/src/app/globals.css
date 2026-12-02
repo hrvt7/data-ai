@@ -3,10 +3,10 @@
 @import "tailwindcss";
 
 /*
- * CRI design tokens – "frosted instrument": a cool grey ground, a floating light
- * sheet, white cards with soft depth, oversized light numerals, black pills for the
- * current place, and two signal materials (lime = margin kept, rust = money leaking).
- * Red, olive and amber still carry meaning only (loss, gain, warning).
+ * CRI design tokens: a cool grey ground, a floating light sheet, white cards with
+ * soft depth, oversized light numerals, black pills for the current place. Colour
+ * is rationed: lime = kept / current (a flat surface with ink text), ink = neutral
+ * emphasis, rust = leakage as a small mark only, red = loss only, amber = warning.
  */
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -121,53 +121,20 @@
   }
 
   /*
-   * Signal materials: soft gradients with a dot-matrix layer and film grain.
-   * lime = what is kept (margin), rust = what leaks, ink = neutral emphasis.
+   * Signal surfaces: flat fills, no gradients or textures.
+   * lime = kept / current (ink text on it), ink = neutral emphasis (white text).
+   * Rust marks leakage only as a small mark (bars, dots), never as a surface.
    */
   .tile {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
   }
-  .tile::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(rgb(255 255 255 / 0.55) 0.9px, transparent 1.1px);
-    background-size: 7px 7px;
-    mask-image: linear-gradient(180deg, transparent 35%, #000 100%);
-    opacity: 0.55;
-  }
-  .tile::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    mix-blend-mode: overlay;
-    opacity: 0.5;
-  }
   .tile-lime {
-    background:
-      radial-gradient(120% 90% at 100% 100%, #e3f77a 0%, transparent 55%),
-      radial-gradient(90% 80% at 0% 0%, #5f7d21 0%, transparent 70%),
-      linear-gradient(140deg, #6d8c25 0%, #a6c43f 55%, #d8ee6a 100%);
-    color: #fbfdf2;
-  }
-  .tile-rust {
-    background:
-      radial-gradient(110% 90% at 100% 100%, #f2b48a 0%, transparent 55%),
-      radial-gradient(90% 80% at 0% 0%, #7d3f27 0%, transparent 70%),
-      linear-gradient(140deg, #8e4a2d 0%, #c4693f 55%, #eaa77c 100%);
-    color: #fff8f3;
+    background: var(--color-lime);
+    color: var(--color-ink);
   }
   .tile-ink {
-    background:
-      radial-gradient(100% 80% at 100% 0%, #3a4237 0%, transparent 60%),
-      linear-gradient(160deg, #1a1d1c 0%, #111314 100%);
+    background: var(--color-ink);
     color: #f3f3f1;
   }
 

@@ -13,7 +13,7 @@ const REPORTS = [
   { name: "Commercial Pulse – havi riport", desc: "Havi követés: a hónap az előző év azonos hónapjához, árbevétel-híd, vevők, akciók, figyelendő pontok.",
     status: "available" as const, needs: "Fent, a letöltések között; hónap választható" },
   { name: "Power BI adatcsomag", desc: "Parquet-export a gold táblákból SharePointra; a Power BI csak megjelenít.",
-    status: "planned" as const, needs: "T13 spike lefuttatása Windowson" },
+    status: "planned" as const, needs: "Tervezett, a Power BI-bekötés tesztje után" },
   { name: "Adatminőségi hibalista", desc: "Markdown hibalista feltöltésenként (quality.md), forrásfájllal és sorszámmal.",
     status: "available" as const, needs: "Az Adatminőség oldalon, „Hibalista letöltése” linkkel (a helyi motorral)", href: "/quality" },
   { name: "Táblázatos exportok", desc: "Az elemzési modulok táblái CSV-ben, a motor számaival.",
@@ -24,7 +24,7 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader eyebrow="Elemzés" title="Riportok"
-        description="Ügyfélnek csak Fruzsina jóváhagyásával megy ki riport. A Net Revenue Check PDF a Python-motorból készül; a többi riport állapotát a lista mutatja." />
+        description="Ügyfélnek csak Fruzsina jóváhagyásával megy ki riport." />
       <PageBody>
         <Section title="Net Revenue Check – diagnózis"
           description="A 3 hetes diagnózis zárójelentése németül és magyarul. A fekvő riport a vezetőségnek szól: visszanyerhető összeg, akciócímek, RGM-ábrák, akcióterv, vevői adatlap. A részletes melléklet a teljes táblákat tartalmazza. A Commercial Pulse a havi követés.">

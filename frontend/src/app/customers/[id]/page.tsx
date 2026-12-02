@@ -40,7 +40,7 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
         title={customer.name}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span>{rank}. a vevők fedezeti rangsorában · számlázási pénznem: {customer.invoice_currency}</span>
+            <span>{rank}. a vevők között a fedezet (€) szerint · számlázási pénznem: {customer.invoice_currency}</span>
             {negative && <Badge tone="negative">Veszteséges vevő</Badge>}
             {leakage && <Badge tone="warning">Árszivárgás</Badge>}
           </span>
@@ -57,7 +57,7 @@ export default async function CustomerPage({ params }: PageProps<"/customers/[id
             { label: t.measures.net_invoice_eur, value: eurCompact(totals.net_invoice_eur), detail: `${t.measures.net_price_per_unit_eur}: ${eurPrecise(totals.net_price_per_unit_eur)}` },
             { label: t.measures.discount_rate, value: percent(totals.discount_rate), detail: `számlán kívül ${eurCompact(totals.off_invoice_eur)}` },
             { label: t.measures.contribution_eur, value: eurCompact(totals.contribution_eur), tone: negative ? "negative" : "default" },
-            { label: t.measures.contribution_margin, value: percent(totals.contribution_margin), tone: negative ? "negative" : "default" },
+            { label: t.measures.contribution_margin, value: percent(totals.contribution_margin), tone: negative ? "negative" : "default", detail: "a nettó árbevétel %-ában" },
           ]}
         />
         {leakage && (

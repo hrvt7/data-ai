@@ -10,7 +10,7 @@ export function WaterfallTable({ measures }: { measures: WaterfallMeasures }) {
     <table className="w-full text-[13px]">
       <caption className="sr-only">Árlépcső táblázatosan</caption>
       <thead>
-        <tr className="border-b border-line-strong text-[11.5px] text-muted">
+        <tr className="border-b border-line-strong text-[11.5px] text-ink-2">
           <th scope="col" className="py-2 text-left font-medium">Lépcső</th>
           <th scope="col" className="py-2 text-right font-medium">EUR</th>
           <th scope="col" className="py-2 text-right font-medium">a listaár %-ában</th>
@@ -20,8 +20,8 @@ export function WaterfallTable({ measures }: { measures: WaterfallMeasures }) {
         {steps.map((s) => (
           <tr key={s.key} className={`border-b border-line ${s.kind === "total" ? "font-medium text-ink" : "text-ink-2"}`}>
             <th scope="row" className={`py-2 text-left font-[inherit] ${s.kind === "deduction" ? "pl-4" : ""}`}>{s.label}</th>
-            <td className={`num py-2 text-right ${s.value < 0 ? "text-negative" : ""}`}>{eur(s.value)}</td>
-            <td className="num py-2 text-right text-muted">{base ? percent(s.value / base) : "–"}</td>
+            <td className={`num whitespace-nowrap py-2 text-right ${s.value < 0 ? "text-negative" : ""}`}>{eur(s.value)}</td>
+            <td className="num whitespace-nowrap py-2 pl-3 text-right text-ink-2">{base ? percent(s.value / base) : "–"}</td>
           </tr>
         ))}
       </tbody>

@@ -1,19 +1,15 @@
-import { ActivityList } from "@/components/dashboard/ActivityList";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Section } from "@/components/ui/Section";
-import { EmptyState } from "@/components/ui/States";
 import { getDataSource } from "@/lib/api";
 
 export default async function DashboardPage() {
   const source = getDataSource();
-  const [meta, months, customers, products, leakage, activity] = await Promise.all([
+  const [meta, months, customers, products, leakage] = await Promise.all([
     source.meta(),
     source.months(),
     source.customers(),
     source.products(),
     source.passThrough(),
-    source.activity(),
   ]);
   const categories = [...new Set(products.map((p) => p.category))];
   const countries = [...new Set(customers.map((c) => c.country))].sort();
@@ -22,14 +18,9 @@ export default async function DashboardPage() {
       <PageHeader
         eyebrow={`${meta.company} · ${meta.currency}`}
         title="Kereskedelmi áttekintés"
-        description="Nézzük, hol marad el az árrés a listaártól a fedezetig. Minden szám a Python-motor kimenete."
+        description="Hol marad el az árrés a listaártól a fedezetig, vevőnként és termékenként."
       />
       <DashboardView months={months} customers={customers} categories={categories} countries={countries} leakage={leakage.by_customer} />
-      <div className="px-4 pb-10 sm:px-6 lg:px-10">
-        <Section title="Legutóbbi feldolgozások" description={`A Python-pipeline eseménynaplója${source.kind === "demo" ? " (demó-feltöltések)" : ""}.`}>
-          {activity.length ? <ActivityList events={activity} limit={8} /> : <EmptyState title="Még nincs feldolgozás." />}
-        </Section>
-      </div>
     </>
   );
 }

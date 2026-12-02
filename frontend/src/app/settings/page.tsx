@@ -28,9 +28,9 @@ export default async function SettingsPage() {
   const engineStatus = source.kind === "api" ? "Összekötve" : engine.configured ? "Beállítva" : "Nincs összekötve";
   const integrations: [string, string, Tone, string][] = [
     ["Python-motor (CRI API)", engineStatus, source.kind === "api" ? "positive" : "neutral",
-      source.kind === "api" ? `${engine.url} · motor v${meta.code_version}` : "A felület a demóadat-adaptert használja. Helyi bekötés: docs/frontend-architecture.md."],
+      source.kind === "api" ? `${engine.url} · motor v${meta.code_version}` : "Demóadatok: a motor szintetikus Alpenkorn-adatai, előre kiszámolva."],
     ["SharePoint (Parquet-export)", "Nincs összekötve", "neutral", "Tervezett: gold táblák Parquetben, Power BI forrásként."],
-    ["Power BI", "Nincs összekötve", "neutral", "A Power BI csak megjelenít; T13 spike Windowson."],
+    ["Power BI", "Nincs összekötve", "neutral", "Tervezett: a Power BI csak megjeleníti a motor számait."],
     ["Ügyfél-ERP közvetlen kapcsolat", "Nincs tervben", "neutral", "Az adat CRI-sablonban érkezik (CSV/XLSX)."],
   ];
   return (
@@ -42,7 +42,7 @@ export default async function SettingsPage() {
             ["Ügyfél", <>{meta.company} {meta.synthetic && <Badge tone="warning">szintetikus</Badge>}</>],
             ["Adatforrás", <code key="s">{meta.source}</code>],
             ["Időszak", meta.period ? `${monthLabel(meta.period.first_month, false)} – ${monthLabel(meta.period.last_month, false)}` : "–"],
-            ["Riportpénznem", `${meta.currency} (minden összeg a dim_fx_rate rögzített havi árfolyamával)`],
+            ["Riportpénznem", `${meta.currency} (minden összeg rögzített havi árfolyamon átváltva)`],
             ["Szimulátor seed", meta.seed === null ? "– (valódi feltöltés)" : <span key="seed" className="num">{meta.seed}</span>],
             [meta.synthetic ? "Generálva" : "Feldolgozva", meta.generated_at ? dateTime(meta.generated_at) : "–"],
             ["Motorverzió", <code key="v">cri {meta.code_version}</code>],
@@ -50,9 +50,9 @@ export default async function SettingsPage() {
         </Section>
         <Section title="Felület">
           <Rows rows={[
-            ["Nyelv", <>Magyar <span className="text-muted">· német előkészítve (src/lib/i18n)</span></>],
+            ["Nyelv", <>Magyar <span className="text-muted">· a riportok németül is</span></>],
             ["Szám- és dátumformátum", "hu-HU"],
-            ["Felhasználó", <span key="u" className="text-muted">Belső eszköz; felhasználókezelés még nincs (Ádám, Fruzsina).</span>],
+            ["Hozzáférés", <span key="u" className="text-muted">Belső munkaállomás, ügyfél nem lép be.</span>],
           ]} />
         </Section>
         <Section title="Integrációk">

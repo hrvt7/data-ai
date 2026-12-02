@@ -42,7 +42,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[sku]
   return (
     <>
       <PageHeader eyebrow={`${categoryLabel(product.category)} · ${product.sku_id}`} title={product.sku_name}
-        description={<span className="flex flex-wrap items-center gap-2"><span>{rank}. a {all.length} termék fedezeti rangsorában</span>
+        description={<span className="flex flex-wrap items-center gap-2"><span>{rank}. a {all.length} termék között a fedezet (€) szerint</span>
           {negative && <Badge tone="negative">Negatív fedezet</Badge>}</span>}
         actions={<Link href="/products" className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink"><ArrowLeft size={14} /> {t.nav.products}</Link>} />
       <PageBody>
@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[sku]
             { label: t.measures.units, value: integer(totals.units) },
             { label: t.measures.net_invoice_eur, value: eurCompact(totals.net_invoice_eur), detail: `${eurPrecise(totals.net_price_per_unit_eur)} / db` },
             { label: t.measures.contribution_eur, value: eurCompact(totals.contribution_eur), tone: negative ? "negative" : "default" },
-            { label: t.measures.contribution_margin, value: percent(totals.contribution_margin), tone: negative ? "negative" : "default" },
+            { label: t.measures.contribution_margin, value: percent(totals.contribution_margin), tone: negative ? "negative" : "default", detail: "a nettó árbevétel %-ában" },
           ]}
         />
         <div className="grid grid-cols-1 gap-10 xl:grid-cols-[1.4fr_1fr]">

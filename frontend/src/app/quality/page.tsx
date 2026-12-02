@@ -25,7 +25,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
   if (!report) {
     return (
       <>
-        <PageHeader eyebrow="Adat" title="Adatminőség" description="A Python-motor 31 szabályos minőségellenőrzésének eredménye." />
+        <PageHeader eyebrow="Adat" title="Adatminőség" description="31 szabály szerinti minőségellenőrzés." />
         <PageBody>
           <EmptyState title="Még nincs feldolgozott feltöltés.">
             Tölts fel adatot az <Link href="/import" className="text-accent hover:underline">Adatimport</Link> oldalon; a feldolgozás után itt jelenik meg az eredmény.
@@ -43,14 +43,14 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
   return (
     <>
       <PageHeader eyebrow="Adat" title="Adatminőség"
-        description={<>A Python-motor 31 szabályos minőségellenőrzésének eredménye. Megjelenített feltöltés: <strong className="font-medium text-ink">{upload?.label ?? report.upload_id}</strong> ({report.upload_id}).
+        description={<>31 szabály szerinti minőségellenőrzés. Feltöltés: <strong className="font-medium text-ink">{upload?.label ?? report.upload_id}</strong> ({report.upload_id}).
           {engineUrl && <> <a href={`${engineUrl.replace(/\/+$/, "")}/api/uploads/${encodeURIComponent(report.upload_id)}/quality.md`} download className="text-accent hover:underline">Hibalista letöltése (Markdown)</a></>}</>} />
       <PageBody>
         {report.status === "quality_failed" && (
           <div className="flex items-start gap-3 border-l-2 border-warning bg-warning-soft/50 px-4 py-3 text-[13px]">
             <ShieldAlert size={17} className="mt-0.5 shrink-0 text-warning" aria-hidden />
             <p className="text-ink-2"><strong className="font-medium text-ink">Ez a feltöltés nem került az elemzési rétegbe.</strong>{" "}
-              Az ADR 0011 szabálya szerint csak hibamentes adat töltődik a <code>core</code> sémába; a hibákat a forrásban kell javítani, majd újra feltölteni.</p>
+              Csak hibamentes feltöltés kerül elemzésre. A hibákat a forrásfájlban kell javítani, majd a fájlt újra feltölteni.</p>
           </div>
         )}
         <MetricStrip

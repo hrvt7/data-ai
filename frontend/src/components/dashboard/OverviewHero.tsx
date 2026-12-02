@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-import { eur, eurCompact, percent } from "@/lib/format";
+import { eur, eurCompact, monthLabel, percent } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { Customer, CustomerTotals, MonthPoint, Totals } from "@/types/cri";
 
 /**
- * The first screen of the overview: how much margin is kept (lime) and how much
- * leaks between list price and net-net (rust), with every customer placed on the
- * margin scale. Figures are the engine's; this only lays them out.
+ * The first screen of the overview. One hero figure (the contribution margin, with
+ * every customer placed on its scale), then two flat tiles: the margin kept in the
+ * selected period (lime) and what leaks between list price and net-net (ink, with
+ * rust marks). Figures are the engine's; this only lays them out.
  */
 export function OverviewHero({
   totals,
@@ -31,6 +32,7 @@ export function OverviewHero({
     null,
   );
   const last = months.slice(-12);
+  const period = months.length ? `${monthLabel(months[0].month)} – ${monthLabel(months.at(-1)!.month)}` : "";
   const peak = Math.max(...last.map((m) => Math.abs(m.contribution_eur)), 1);
   const leaks = [
     { label: t.measures.price_deviation_eur, value: totals.price_deviation_eur },
@@ -41,24 +43,23 @@ export function OverviewHero({
   const leakPeak = Math.max(...leaks.map((l) => l.value), 1);
 
   return (
-    <div className="grid grid-cols-1 gap-3 lg:gap-4 xl:grid-cols-12">
-      {/* Margin on the scale of customers */}
-      <section aria-label={t.measures.contribution_margin} className="card rise lift flex flex-col justify-between gap-8 p-6 xl:col-span-5" style={{ ["--i" as string]: 0 }}>
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4 xl:grid-cols-12">
+      {/* Hero: margin on the scale of customers */}
+      <section aria-label={t.measures.contribution_margin} className="card rise flex flex-col justify-between gap-7 p-6 md:col-span-2 xl:col-span-6" style={{ ["--i" as string]: 0 }}>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[13px] font-medium text-ink-2">{t.measures.contribution_margin}</p>
-            <p className="mt-1 text-[12px] text-muted">fedezet / nettó árbevétel, a kiválasztott időszakban</p>
+            <p className="text-[14px] font-medium text-ink">{t.measures.contribution_margin}</p>
+            <p className="mt-1 text-[12.5px] text-ink-2">fedezet a nettó árbevétel %-ában · <span className="num">{period}</span></p>
           </div>
-          <Link href="/customers" className="grid h-9 w-9 place-items-center rounded-full bg-paper text-ink-2 hover:bg-ink hover:text-white" aria-label="Vevők">
-            <ArrowUpRight size={16} />
+          <Link href="/analysis/customer-profitability" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper text-ink hover:bg-ink hover:text-white" aria-label="Vevői profitabilitás">
+            <ArrowUpRight size={17} />
           </Link>
         </div>
-        <div className="flex items-end gap-4">
-          <p className="display-num text-[76px] text-ink sm:text-[92px]">{percent(totals.contribution_margin)}</p>
-          <div className="mb-3 text-[12.5px] leading-snug text-muted">
-            <p><span className="num text-ink">{eurCompact(totals.contribution_eur)}</span> fedezet</p>
-            <p><span className="num text-ink">{eurCompact(totals.net_invoice_eur)}</span> nettó árbevétel</p>
-          </div>
+        <div>
+          <p className="display-num text-[80px] text-ink sm:text-[104px]">{percent(totals.contribution_margin)}</p>
+          <p className="mt-3 text-[13px] text-ink-2">
+            <span className="num text-ink">{eurCompact(totals.net_invoice_eur)}</span> nettó árbevételből
+          </p>
         </div>
         <div>
           <div className="relative h-12">
@@ -77,61 +78,68 @@ export function OverviewHero({
             })}
             {totals.contribution_margin !== null && (
               <span className="absolute top-0 -translate-x-1/2" style={{ left: at(totals.contribution_margin) }}>
-                <span className="block h-12 w-[3px] rounded-full bg-lime shadow-[0_0_0_3px_rgb(214_241_92/0.35)]" />
+                <span className="block h-12 w-[3px] rounded-full bg-ink" />
               </span>
             )}
           </div>
-          <div className="mt-2 flex justify-between text-[11.5px] text-muted">
+          <div className="mt-2 flex justify-between text-[12px] text-ink-2">
             <span className="num">{percent(Math.min(...values))}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-lime" /> összesen · <span className="h-2 w-2 rounded-full bg-ink" /> vevők</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-3 w-[3px] rounded-full bg-ink" /> összesen · <span className="h-2 w-2 rounded-full bg-ink" /> egy pont = egy vevő</span>
             <span className="num">{percent(Math.max(...values))}</span>
           </div>
           {worst && (worst.contribution_margin ?? 0) < 0 && (
-            <p className="mt-4 rounded-2xl bg-negative-soft px-4 py-2.5 text-[12.5px] text-ink-2">
-              <Link href={`/customers/${worst.customer_id}`} className="font-medium text-negative hover:underline">
-                {names.get(worst.customer_id)?.name ?? worst.customer_id}
-              </Link>{" "}
-              veszteséges: fedezeti hányada <span className="num font-medium text-negative">{percent(worst.contribution_margin)}</span>.
-            </p>
+            <Link href={`/customers/${worst.customer_id}`} className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-negative-soft px-4 py-3 text-[13px] text-ink hover:bg-[#f7dccf]">
+              <span>
+                <span className="font-semibold">{names.get(worst.customer_id)?.name ?? worst.customer_id}</span> veszteséges: fedezeti hányada{" "}
+                <span className="num font-semibold text-negative">{percent(worst.contribution_margin)}</span>
+              </span>
+              <ArrowUpRight size={16} className="shrink-0" />
+            </Link>
           )}
         </div>
       </section>
 
-      {/* Kept: contribution, monthly bars */}
-      <section aria-label={t.measures.contribution_eur} className="tile tile-lime rise lift flex min-h-[300px] flex-col justify-between p-6 xl:col-span-4" style={{ ["--i" as string]: 1 }}>
-        <div className="flex items-start justify-between">
-          <p className="text-[13px] font-medium text-white/85">Megtartott fedezet</p>
-          <span className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium backdrop-blur-sm">utolsó {last.length} hó</span>
+      {/* Kept: flat lime, ink text */}
+      <section aria-label="Megtartott fedezet" className="tile tile-lime rise flex min-h-[300px] flex-col justify-between gap-6 p-6 xl:col-span-3" style={{ ["--i" as string]: 1 }}>
+        <div>
+          <p className="text-[14px] font-medium">Megtartott fedezet</p>
+          <p className="mt-1 text-[12.5px] text-ink/70 num">{period}</p>
         </div>
         <div>
-          <p className="display-num text-[58px] text-white">{eurCompact(totals.contribution_eur)}</p>
-          <p className="mt-2 text-[12.5px] text-white/75">{t.measures.cogs_eur}: <span className="num">{eurCompact(totals.cogs_eur)}</span></p>
+          <p className="display-num text-[48px]">{eurCompact(totals.contribution_eur)}</p>
+          <p className="mt-2 text-[12.5px] text-ink/75">{t.measures.cogs_eur}: <span className="num text-ink">{eurCompact(totals.cogs_eur)}</span></p>
         </div>
-        <div aria-hidden className="flex h-16 items-end gap-2">
-          {last.map((m) => (
-            <span
-              key={m.month}
-              className={`flex-1 rounded-[5px] ${m.contribution_eur < 0 ? "bg-[#7d2a18]/60" : "bg-white/60"}`}
-              style={{ height: `${Math.max(6, (Math.abs(m.contribution_eur) / peak) * 100)}%` }}
-            />
-          ))}
+        <div>
+          <div aria-hidden className="flex h-14 items-end gap-1.5">
+            {last.map((m, i) => (
+              <span
+                key={m.month}
+                className={`flex-1 rounded-[4px] ${m.contribution_eur < 0 ? "bg-negative" : i === last.length - 1 ? "bg-ink" : "bg-ink/20"}`}
+                style={{ height: `${Math.max(6, (Math.abs(m.contribution_eur) / peak) * 100)}%` }}
+              />
+            ))}
+          </div>
+          <p className="mt-2 text-[11.5px] text-ink/70">havi fedezet, utolsó {last.length} hónap</p>
         </div>
       </section>
 
-      {/* Leaked: list price to net-net */}
-      <section aria-label="Bevételcsökkenés" className="tile tile-rust rise lift flex min-h-[300px] flex-col justify-between p-6 xl:col-span-3" style={{ ["--i" as string]: 2 }}>
-        <div className="flex items-start justify-between">
-          <p className="text-[13px] font-medium text-white/85">Elfolyik a nettó-nettóig</p>
-          <Link href="/analysis/price-waterfall" aria-label="Árlépcső" className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/35">
-            <ArrowUpRight size={15} />
+      {/* Leaked: list price to net-net, flat ink with rust marks */}
+      <section aria-label="Listaártól a nettó-nettóig" className="tile tile-ink rise flex min-h-[300px] flex-col justify-between gap-6 p-6 xl:col-span-3" style={{ ["--i" as string]: 2 }}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[14px] font-medium text-white">Listaártól a nettó-nettóig</p>
+            <p className="mt-1 text-[12.5px] text-white/65">ennyi marad el a listaáras árbevételből</p>
+          </div>
+          <Link href="/analysis/price-waterfall" aria-label="Árlépcső" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white hover:text-ink">
+            <ArrowUpRight size={17} />
           </Link>
         </div>
-        <p className="display-num text-[52px] text-white">{eurCompact(leakTotal)}</p>
-        <ul className="flex flex-col gap-2.5">
+        <p className="display-num text-[48px] text-white">{eurCompact(leakTotal)}</p>
+        <ul className="flex flex-col gap-3">
           {leaks.map((l) => (
-            <li key={l.label} className="text-[11.5px] text-white/85">
-              <div className="mb-1 flex justify-between gap-2"><span className="truncate">{l.label}</span><span className="num">{eur(l.value)}</span></div>
-              <div className="h-1.5 rounded-full bg-white/20"><div className="h-full rounded-full bg-white/80" style={{ width: `${(l.value / leakPeak) * 100}%` }} /></div>
+            <li key={l.label} className="text-[12px] text-white/80">
+              <div className="mb-1 flex justify-between gap-2"><span className="truncate">{l.label}</span><span className="num text-white">{eur(l.value)}</span></div>
+              <div className="h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-rust" style={{ width: `${(l.value / leakPeak) * 100}%` }} /></div>
             </li>
           ))}
         </ul>
