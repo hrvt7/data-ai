@@ -9,7 +9,7 @@ import type { MonthPoint } from "@/types/cri";
 export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?: number }) {
   return (
     <figure className="w-full" aria-label="Nettó árbevétel és fedezet havonta">
-      <div style={{ height }} className="w-full">
+      <div style={{ ["--h" as string]: `${height}px` }} className="h-[200px] w-full sm:h-[var(--h)]">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
             <defs>

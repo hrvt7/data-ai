@@ -45,7 +45,7 @@ export function OverviewHero({
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4 xl:grid-cols-12">
       {/* Hero: margin on the scale of customers */}
-      <section aria-label={t.measures.contribution_margin} className="card rise flex flex-col justify-between gap-7 p-6 md:col-span-2 xl:col-span-6" style={{ ["--i" as string]: 0 }}>
+      <section aria-label={t.measures.contribution_margin} className="card rise flex flex-col justify-between gap-6 p-5 sm:gap-7 sm:p-6 md:col-span-2 xl:col-span-6" style={{ ["--i" as string]: 0 }}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[14px] font-medium text-ink">{t.measures.contribution_margin}</p>
@@ -56,7 +56,7 @@ export function OverviewHero({
           </Link>
         </div>
         <div>
-          <p className="display-num text-[80px] text-ink sm:text-[104px]">{percent(totals.contribution_margin)}</p>
+          <p className="display-num text-[72px] text-ink sm:text-[104px]">{percent(totals.contribution_margin)}</p>
           <p className="mt-3 text-[13px] text-ink-2">
             <span className="num text-ink">{eurCompact(totals.net_invoice_eur)}</span> nettó árbevételből
           </p>
@@ -100,13 +100,13 @@ export function OverviewHero({
       </section>
 
       {/* Kept: flat lime, ink text */}
-      <section aria-label="Megtartott fedezet" className="tile tile-lime rise flex min-h-[300px] flex-col justify-between gap-6 p-6 xl:col-span-3" style={{ ["--i" as string]: 1 }}>
+      <section aria-label="Megtartott fedezet" className="tile tile-lime rise flex flex-col justify-between gap-6 p-5 sm:min-h-[300px] sm:p-6 xl:col-span-3" style={{ ["--i" as string]: 1 }}>
         <div>
           <p className="text-[14px] font-medium">Megtartott fedezet</p>
           <p className="mt-1 text-[12.5px] text-ink/70 num">{period}</p>
         </div>
         <div>
-          <p className="display-num text-[48px]">{eurCompact(totals.contribution_eur)}</p>
+          <p className="display-num text-[44px] sm:text-[48px]">{eurCompact(totals.contribution_eur)}</p>
           <p className="mt-2 text-[12.5px] text-ink/75">{t.measures.cogs_eur}: <span className="num text-ink">{eurCompact(totals.cogs_eur)}</span></p>
         </div>
         <div>
@@ -124,7 +124,7 @@ export function OverviewHero({
       </section>
 
       {/* Leaked: list price to net-net, flat ink with rust marks */}
-      <section aria-label="Listaártól a nettó-nettóig" className="tile tile-ink rise flex min-h-[300px] flex-col justify-between gap-6 p-6 xl:col-span-3" style={{ ["--i" as string]: 2 }}>
+      <section aria-label="Listaártól a nettó-nettóig" className="tile tile-ink rise flex flex-col justify-between gap-6 p-5 sm:min-h-[300px] sm:p-6 xl:col-span-3" style={{ ["--i" as string]: 2 }}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[14px] font-medium text-white">Listaártól a nettó-nettóig</p>
@@ -134,7 +134,7 @@ export function OverviewHero({
             <ArrowUpRight size={17} />
           </Link>
         </div>
-        <p className="display-num text-[48px] text-white">{eurCompact(leakTotal)}</p>
+        <p className="display-num text-[44px] text-white sm:text-[48px]">{eurCompact(leakTotal)}</p>
         <ul className="flex flex-col gap-3">
           {leaks.map((l) => (
             <li key={l.label} className="text-[12px] text-white/80">

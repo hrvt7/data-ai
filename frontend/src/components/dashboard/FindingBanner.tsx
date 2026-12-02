@@ -29,19 +29,19 @@ export function FindingBanner({ headlines, problem }: { headlines: Headlines | n
   const opp = headlines?.opportunity;
   if (!opp || opp.total_annual_eur <= 0) return null;
   return (
-    <section aria-label="Fő megállapítás" className="card rise grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_auto] lg:items-end lg:p-8">
+    <section aria-label="Fő megállapítás" className="card rise grid grid-cols-1 gap-5 p-5 sm:gap-6 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end lg:p-8">
       <div>
         <p className="text-[13px] font-medium text-ink-2">Fő megállapítás · becslés</p>
-        <h2 className="mt-2 max-w-3xl text-[26px] leading-[1.15] font-medium tracking-[-0.025em] text-ink sm:text-[32px]">
+        <h2 className="mt-2 max-w-3xl text-[23px] leading-[1.15] font-medium tracking-[-0.025em] text-ink sm:text-[32px]">
           Évente <span className="num">{millions(opp.low_annual_eur)}–{millions(opp.total_annual_eur)} M €</span> fedezet nyerhető vissza
           {opp.share_of_contribution !== null && (
             <span className="text-ink-2">, a mostani fedezet <span className="num">{percent(opp.share_of_contribution)}</span>-a</span>
           )}
           .
         </h2>
-        <ul className="mt-5 flex flex-wrap gap-2">
+        <ul className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0">
           {LEVERS.filter((l) => opp.by_lever[l.key] > 0).map((l) => (
-            <li key={l.key}>
+            <li key={l.key} className="shrink-0">
               <Link href={l.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-[13px] text-ink hover:border-ink">
                 {l.label} <span className="num font-semibold">{millions(opp.by_lever[l.key])} M €/év</span>
                 <ArrowUpRight size={14} aria-hidden />
