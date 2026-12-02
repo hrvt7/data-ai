@@ -81,13 +81,13 @@ export function ProcessPanel({
         <div className="flex items-start gap-3">
           <PlugZap size={18} className="mt-0.5 shrink-0 text-warning" aria-hidden />
           <div className="text-[13px]">
-            <p className="font-medium text-ink">Feldolgozás a Python-motorral: nincs összekötve</p>
+            <p className="font-medium text-ink">A feldolgozás most nem érhető el</p>
             <p className="text-muted">
-              Demó mód: a böngésző csak a fájlok formáját ellenőrzi, feldolgozás nem történik, és a fájlok nem hagyják el a gépet. Valódi feldolgozáshoz a motornak futnia kell.
+              A fájlok formáját ellenőrizzük; a feldolgozás a motor csatlakoztatása után indítható.
             </p>
           </div>
         </div>
-        <button type="button" disabled title="A Python-motor API-ja nincs összekötve"
+        <button type="button" disabled title="Az elemzőmotor nincs csatlakoztatva"
           className="shrink-0 cursor-not-allowed rounded-full border border-line-strong bg-canvas px-3 py-1.5 text-[13px] text-faint">
           Feldolgozás indítása
         </button>
@@ -115,7 +115,7 @@ export function ProcessPanel({
       }
       setStep({ kind: "busy", message: `${files.length} fájl feltöltése…` });
       const upload = await api.upload(target, files, label.trim() || undefined, mappingMode ? spec : null);
-      setStep({ kind: "busy", message: "Feldolgozás a Python-motorban (beolvasás, minőség, validált réteg)…" });
+      setStep({ kind: "busy", message: "Feldolgozás: beolvasás, minőségellenőrzés, elemzés…" });
       const processed = await api.process(upload.upload_id);
       setStep({ kind: "done", upload: processed });
       router.refresh();
@@ -151,7 +151,7 @@ export function ProcessPanel({
         </button>
       </div>
       {inspectError && <p role="alert" className="text-[12.5px] text-negative">{inspectError}</p>}
-      {!result && !inspectError && files.length > 0 && <p className="text-[12.5px] text-muted">A fájlok beolvasása a motorban…</p>}
+      {!result && !inspectError && files.length > 0 && <p className="text-[12.5px] text-muted">A fájlok beolvasása…</p>}
       {mappingMode && result && spec && (
         <div className="flex flex-col gap-3">
           <div className="text-[13px]">

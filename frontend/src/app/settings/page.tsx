@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { StatusText } from "@/components/ui/StatusText";
-import { Badge, type Tone } from "@/components/ui/Badge";
+import type { Tone } from "@/components/ui/Badge";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { engineConnection, getDataSource } from "@/lib/api";
@@ -26,12 +26,12 @@ export default async function SettingsPage() {
   const source = getDataSource();
   const meta = await source.meta();
   const engine = engineConnection();
-  const engineStatus = source.kind === "api" ? "Összekötve" : engine.configured ? "Beállítva" : "Nincs összekötve";
+  const engineStatus = source.kind === "api" ? "Csatlakoztatva" : engine.configured ? "Beállítva" : "Nincs csatlakoztatva";
   const integrations: [string, string, Tone, string][] = [
-    ["Python-motor (CRI API)", engineStatus, source.kind === "api" ? "positive" : "neutral",
-      source.kind === "api" ? `${engine.url} · motor v${meta.code_version}` : "Demóadatok: a motor szintetikus Alpenkorn-adatai, előre kiszámolva."],
-    ["SharePoint (Parquet-export)", "Nincs összekötve", "neutral", "Tervezett: gold táblák Parquetben, Power BI forrásként."],
-    ["Power BI", "Nincs összekötve", "neutral", "Tervezett: a Power BI csak megjeleníti a motor számait."],
+    ["Elemzőmotor", engineStatus, source.kind === "api" ? "positive" : "neutral",
+      source.kind === "api" ? `${engine.url} · motor v${meta.code_version}` : "Beépített mintaadat, előre kiszámolva."],
+    ["SharePoint (Parquet-export)", "Tervezett", "neutral", "Elemzési táblák Parquetben, a Power BI forrásaként."],
+    ["Power BI", "Tervezett", "neutral", "A Power BI csak megjeleníti a kiszámolt eredményeket."],
     ["Ügyfél-ERP közvetlen kapcsolat", "Nincs tervben", "neutral", "Az adat CRI-sablonban érkezik (CSV/XLSX)."],
   ];
   return (
@@ -40,11 +40,10 @@ export default async function SettingsPage() {
       <PageBody>
         <Section title="Ügyfél és adat">
           <Rows rows={[
-            ["Ügyfél", <>{meta.company} {meta.synthetic && <Badge tone="warning">szintetikus</Badge>}</>],
+            ["Ügyfél", meta.company],
             ["Adatforrás", <code key="s">{meta.source}</code>],
             ["Időszak", meta.period ? `${monthLabel(meta.period.first_month, false)} – ${monthLabel(meta.period.last_month, false)}` : "–"],
             ["Riportpénznem", `${meta.currency} (minden összeg rögzített havi árfolyamon átváltva)`],
-            ["Szimulátor seed", meta.seed === null ? "– (valódi feltöltés)" : <span key="seed" className="num">{meta.seed}</span>],
             [meta.synthetic ? "Generálva" : "Feldolgozva", meta.generated_at ? dateTime(meta.generated_at) : "–"],
             ["Motorverzió", <code key="v">cri {meta.code_version}</code>],
           ]} />

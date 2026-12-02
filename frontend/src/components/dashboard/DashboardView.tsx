@@ -94,10 +94,10 @@ export function DashboardView({
           <OverviewHero totals={overview.totals} months={overview.months} customers={overview.customers} names={nameOf} />
 
           <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-2">
-            <Section title="Árbevétel és fedezet alakulása" description="Havi nettó árbevétel és fedezet a kiválasztott szűrőkkel.">
+            <Section title="Árbevétel és fedezet alakulása" description="Havonta, a kiválasztott szűrőkkel.">
               <TrendChart data={overview.months} />
             </Section>
-            <Section title="Árlépcső" description="Listaártól a fedezetig: hol marad el a pénz."
+            <Section title="Árlépcső" description="Hol marad el a pénz a listaártól a fedezetig."
               actions={<Link href="/analysis/price-waterfall" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Részletek <ArrowUpRight size={13} /></Link>}>
               <WaterfallChart measures={overview.totals} />
             </Section>
@@ -125,7 +125,7 @@ export function DashboardView({
                   }))}
               />
             </Section>
-            <Section title="Szivárgási jelek" description="Késve vagy nem átvezetett listaár-emelés vevőnként, a teljes időszakban."
+            <Section title="Késve átvezetett áremelés" description="Vevőnként, a teljes időszakban."
               actions={<Link href="/analysis/revenue-leakage" className="pill h-8 bg-paper px-3 text-[12px] text-ink-2 hover:bg-ink hover:text-white">Részletek <ArrowUpRight size={13} /></Link>}>
               {filteredLeakage.length === 0 ? (
                 <EmptyState title="Ennél a szűrésnél nincs árszivárgás." />

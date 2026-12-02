@@ -47,11 +47,11 @@ async function inspect(file: File, template: UploadTemplate, engine: boolean): P
   if (file.size > MAX_FILE_BYTES) return { id, file, kind, check: { ...base, status: "error", messages: ["A fájl nagyobb 200 MB-nál."] } };
   if (kind === "xlsx") {
     return { id, file, kind, check: { ...base, table: null, status: "unchecked",
-      messages: ["Excel-munkafüzet: a munkalapokat (táblánként egy) a Python-motor olvassa be; a böngésző nem ellenőrzi."] } };
+      messages: ["Excel-munkafüzet: a munkalapokat a feldolgozáskor olvassuk be."] } };
   }
   const check = precheckCsv(file.name, await firstLine(file), template);
   if (engine && check.table && !template.columns[check.table]) {
-    return { id, file, kind, check: { ...check, status: "unchecked", messages: ["Nem a CRI-sablon fájlneve: ügyfélformátumként, hozzárendeléssel dolgozzuk fel (lásd lent)."] } };
+    return { id, file, kind, check: { ...check, status: "unchecked", messages: ["Saját ügyfélformátum: lent rendeljük hozzá a sablonhoz."] } };
   }
   return { id, file, kind, check };
 }
@@ -85,7 +85,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
 
   return (
     <div className="flex flex-col gap-10">
-      <Section title="Fájlok kiválasztása" description="CRI-sablon: táblánként egy CSV (a fájlnév a tábla neve), vagy egy Excel-munkafüzet táblánként egy munkalappal.">
+      <Section title="Fájlok kiválasztása" description="Táblánként egy CSV (a fájlnév a tábla neve), vagy egy munkafüzet táblánként egy munkalappal.">
         <div
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}
@@ -103,13 +103,13 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
             onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
           <p className="text-[12.5px] text-ink-2">.csv vagy .xlsx · legfeljebb 200 MB fájlonként</p>
           {!engineConfigured && (
-            <p className="mt-1 rounded-full bg-warning-soft px-3 py-1 text-[12.5px] text-ink-2">Demó mód: csak a fájlok formáját ellenőrizzük, feldolgozás nem történik.</p>
+            <p className="mt-1 rounded-full bg-warning-soft px-3 py-1 text-[12.5px] text-ink-2">Az elemzőmotor nincs csatlakoztatva: most csak a fájlok formáját ellenőrizzük.</p>
           )}
         </div>
       </Section>
 
       {files.length > 0 && (
-        <Section title="Kiválasztott fájlok" description="Formai előellenőrzés: fájltípus, méret, CSV-fejléc. A tartalmat a motor ellenőrzi a feldolgozáskor."
+        <Section title="Kiválasztott fájlok" description="Típus, méret és fejléc ellenőrizve; a tartalmat feldolgozáskor ellenőrizzük."
           actions={<button type="button" onClick={() => setFiles([])} className="inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-ink"><Trash2 size={13} /> Lista törlése</button>}>
           <ul className="flex flex-col">
             {files.map((f) => (
@@ -131,7 +131,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
         </Section>
       )}
 
-      <Section title="CRI-sablon" description="Üres, helyes fejlécű CSV letöltése táblánként.">
+      <Section title="CRI-sablon" description="Üres, kitöltésre kész CSV táblánként.">
         <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
           {[...template.required.map((t) => [t, true] as const), ...template.optional.map((t) => [t, false] as const)].map(([table, required]) => (
             <div key={table} className="flex items-start justify-between gap-3 border-b border-line py-2.5">

@@ -45,7 +45,7 @@ export const MODULES: AnalysisModule[] = [
     id: "sku-profitability",
     title: "SKU-profitabilitás",
     question: "Mely termékek viszik a fedezetet, és melyek élnek csak a volumenből?",
-    description: "Ugyanaz a motorszámítás termék (SKU) szinten.",
+    description: "Árlépcső és fedezeti hányad termékenként.",
     status: "available",
     engine: "cri.metrics.waterfall.customer_profitability(by=sku_id)",
     method: ["Az árlépcső mértékeinek összege termékenként, ugyanazokkal a hányados-definíciókkal."],
@@ -86,8 +86,8 @@ export const MODULES: AnalysisModule[] = [
   {
     id: "revenue-leakage",
     title: "Bevételszivárgás",
-    question: "Hol vész el bevétel szabálytalanul: késve vagy egyáltalán nem átvezetett áremelés, és mennyi a levonás vevőnként?",
-    description: "Késve átvezetett áremelés felderítése a számlákból, és a listaártól a nettó-nettóig tartó levonások vevőnként.",
+    question: "Hol vész el bevétel a késve átvezetett áremelés miatt, és mennyi a levonás vevőnként?",
+    description: "A késve átvezetett áremelések a számlákból, és a listaártól a nettó-nettóig tartó levonások vevőnként.",
     status: "available",
     engine: "cri.metrics.leakage.late_pass_through",
     method: [

@@ -27,7 +27,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
     return (
       <>
         <div className="pt-6 lg:pt-8"><WorkflowSteps current="/quality" /></div>
-        <PageHeader title="Adatminőség" description="31 szabály szerinti minőségellenőrzés." />
+        <PageHeader title="Adatminőség" description="Mi akadályozza, hogy az adat elemzésre kerüljön." />
         <PageBody>
           <EmptyState title="Még nincs feldolgozott feltöltés.">
             Tölts fel adatot az <Link href="/import" className="text-accent hover:underline">Adatimport</Link> oldalon; a feldolgozás után itt jelenik meg az eredmény.
@@ -56,7 +56,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
     <>
       <div className="pt-6 lg:pt-8"><WorkflowSteps current="/quality" /></div>
       <PageHeader title="Adatminőség"
-        description={<>31 szabály szerinti minőségellenőrzés. Feltöltés: <strong className="font-medium text-ink">{upload?.label ?? report.upload_id}</strong> ({report.upload_id}).
+        description={<>31 szabály alapján ellenőrizve. Feltöltés: <strong className="font-medium text-ink">{upload?.label ?? report.upload_id}</strong> ({report.upload_id}).
           {engineUrl && <> <a href={`${engineUrl.replace(/\/+$/, "")}/api/uploads/${encodeURIComponent(report.upload_id)}/quality.md`} download className="text-accent hover:underline">Hibalista letöltése (Markdown)</a></>}</>} />
       <PageBody>
         {report.status === "quality_failed" && (
@@ -81,7 +81,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
           ]}
         />
         {causes.length > 0 && (
-          <Section title="Hibaokok" description="Az azonos szabály és azonos érték miatti sorok egy okba vonva, a leggyakoribb elöl. Egy ok javítása a forrásban az összes sorát megoldja.">
+          <Section title="Hibaokok" description="A leggyakoribb elöl. Egy ok javítása a forrásfájlban az összes érintett sort rendbe teszi.">
             <ol className="flex flex-col">
               {causes.slice(0, 8).map((c) => (
                 <li key={c.key} className="grid grid-cols-[1fr_auto] items-start gap-4 border-b border-line py-3">
@@ -100,7 +100,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
           </Section>
         )}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
-          <Section title="Hibakategóriák" description="A szabályok kategóriákba sorolva, súlyossággal.">
+          <Section title="Hibakategóriák" description="Súlyosság szerint.">
             <ul className="flex flex-col">
               {report.categories.filter((c) => c.count > 0).map((c) => (
                 <li key={c.id} className="grid grid-cols-[1fr_6rem_2.5rem] items-center gap-3 border-b border-line py-2.5">
@@ -119,7 +119,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
               </p>
             )}
           </Section>
-          <Section title="Táblák" description="Beolvasott sorok és megállapítások táblánként.">
+          <Section title="Táblák" description="Sorok és hibák táblánként.">
             <table className="w-full text-[13px]">
               <thead><tr className="border-b border-line-strong text-[11.5px] text-muted">
                 <th scope="col" className="py-2 text-left font-medium">Tábla</th>

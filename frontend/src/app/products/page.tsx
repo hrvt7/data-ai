@@ -39,7 +39,7 @@ export default async function ProductsPage() {
             <BarList items={byMargin.slice(-6).reverse().map(toItem)} />
           </Section>
         </div>
-        <Section title="Összes termék" description="Rendezhető táblázat; kattints a termék nevére a részletekért.">
+        <Section title="Összes termék" description="Fedezet szerint rendezve.">
           <ProductTable rows={rows} />
         </Section>
         </>}

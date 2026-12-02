@@ -60,7 +60,7 @@ export function FindingBanner({ headlines, problem }: { headlines: Headlines | n
           </Link>
         )}
         <p className="mt-4 text-[12px] text-ink-2">
-          A teljes {opp.months} hónapos időszak alapján, évesítve. Az alsó érték az óvatos becslés (a felének megvalósulása).
+          {opp.months} hónap adatából, évesítve. Az alsó érték óvatos becslés: a lehetőség fele valósul meg.
         </p>
       </div>
       <Link href="/reports" className="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-ink px-6 text-[14px] font-medium text-white hover:bg-accent lg:self-end">
