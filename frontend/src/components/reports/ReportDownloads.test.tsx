@@ -12,8 +12,12 @@ afterEach(() => {
 describe("ReportDownloads", () => {
   it("offers the synthetic demo PDFs without the engine", () => {
     render(<ReportDownloads engineConfigured={false} />);
-    expect(screen.getByRole("link", { name: /Deutsch/ })).toHaveAttribute("href", "/demo/net-revenue-check-demo_de.pdf");
-    expect(screen.getByRole("link", { name: /Magyar/ })).toHaveAttribute("href", "/demo/net-revenue-check-demo_hu.pdf");
+    const de = screen.getAllByRole("link", { name: /Deutsch/ });
+    expect(de.map((a) => a.getAttribute("href"))).toEqual([
+      "/demo/net-revenue-check-demo_de.pdf",
+      "/demo/net-revenue-check-demo-detail_de.pdf",
+    ]);
+    expect(screen.getAllByRole("link", { name: /Magyar/ })[0]).toHaveAttribute("href", "/demo/net-revenue-check-demo_hu.pdf");
     expect(screen.getByText("Szintetikus demó")).toBeInTheDocument();
   });
 
@@ -29,13 +33,14 @@ describe("ReportDownloads", () => {
       ),
     );
     render(<ReportDownloads engineConfigured />);
-    const de = await screen.findByRole("link", { name: /Deutsch/ });
-    expect(de).toHaveAttribute("href", "http://engine/api/uploads/up-00002/report?lang=de");
+    const de = await screen.findAllByRole("link", { name: /Deutsch/ });
+    expect(de[0]).toHaveAttribute("href", "http://engine/api/uploads/up-00002/report?lang=de&kind=premium");
+    expect(de[1]).toHaveAttribute("href", "http://engine/api/uploads/up-00002/report?lang=de&kind=detail");
     expect(screen.getByText("Tervezet")).toBeInTheDocument();
     await userEvent.type(screen.getByPlaceholderText("üresen: tervezet"), "Fruzsina");
-    expect(screen.getByRole("link", { name: /Magyar/ })).toHaveAttribute(
+    expect(screen.getAllByRole("link", { name: /Magyar/ })[0]).toHaveAttribute(
       "href",
-      "http://engine/api/uploads/up-00002/report?lang=hu&approved_by=Fruzsina",
+      "http://engine/api/uploads/up-00002/report?lang=hu&kind=premium&approved_by=Fruzsina",
     );
     expect(screen.getByText("Jóváhagyott: Fruzsina")).toBeInTheDocument();
   });

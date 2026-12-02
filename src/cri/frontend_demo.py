@@ -10,6 +10,7 @@ files are exactly what this code produces, so the demo can never drift from Pyth
 
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 from datetime import datetime, timedelta
@@ -33,7 +34,7 @@ from cri.views import (
 from cri.workspace.catalog import Workspace
 from cri.workspace.pipeline import DATABASE_NAME, process_upload
 
-__all__ = ["DEMO_FILES", "DEMO_PDFS", "export_demo"]
+__all__ = ["DEMO_FILES", "DEMO_PDFS", "DEMO_PREMIUM", "export_demo"]
 
 DEMO_FILES: tuple[str, ...] = (
     "meta.json",
@@ -55,6 +56,11 @@ DEMO_FILES: tuple[str, ...] = (
 
 #: Demo Net Revenue Check reports (ADR 0014), served as static files by the frontend.
 DEMO_PDFS: dict[str, str] = {
+    "net-revenue-check-demo-detail_de.pdf": "de",
+    "net-revenue-check-demo-detail_hu.pdf": "hu",
+}
+#: Premium demo reports (ADR 0016); each with the SHA-256 of the HTML it was printed from.
+DEMO_PREMIUM: dict[str, str] = {
     "net-revenue-check-demo_de.pdf": "de",
     "net-revenue-check-demo_hu.pdf": "hu",
 }
@@ -174,17 +180,30 @@ def _write_pdfs(
     pdf_dir: Path, con: duckdb.DuckDBPyConnection, config: SimulatorConfig, upload: dict
 ) -> list[Path]:
     from cri.report import ReportMeta, net_revenue_check
+    from cri.report.premium import build_premium, premium_html
+    from cri.report.premium.render import html_to_pdf
 
     pdf_dir.mkdir(parents=True, exist_ok=True)
-    paths = []
-    for name, lang in DEMO_PDFS.items():
-        meta = ReportMeta(
+
+    def meta(lang: str) -> ReportMeta:
+        return ReportMeta(
             client_name=_DEMO_CLIENT[lang].format(company=config.company),
             report_date=config.generated_at.date().isoformat(),
             dataset_label=upload["label"],
             run_id=upload["run_id"],
             code_version=cri.__version__,
+            synthetic=True,
         )
-        (pdf_dir / name).write_bytes(net_revenue_check(con, meta, lang))
+
+    paths = []
+    for name, lang in DEMO_PDFS.items():
+        (pdf_dir / name).write_bytes(net_revenue_check(con, meta(lang), lang))
         paths.append(pdf_dir / name)
+    data = build_premium(con)
+    for name, lang in DEMO_PREMIUM.items():
+        html = premium_html(data, meta(lang), lang)
+        (pdf_dir / name).write_bytes(html_to_pdf(html))
+        digest = pdf_dir / f"{name}.html.sha256"
+        digest.write_text(hashlib.sha256(html.encode("utf-8")).hexdigest() + "\n", "utf-8")
+        paths += [pdf_dir / name, digest]
     return paths

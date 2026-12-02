@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from cri.frontend_demo import DEMO_FILES, DEMO_PDFS, export_demo
+from cri.frontend_demo import DEMO_FILES, DEMO_PDFS, DEMO_PREMIUM, export_demo
 
 COMMITTED = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "demo"
 COMMITTED_PDFS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo"
@@ -64,6 +64,20 @@ def test_committed_demo_reports_match_engine(exported: Path, name: str) -> None:
     assert committed == fresh, (
         f"{name} elavult: futtasd: uv run cri frontend-demo --out frontend/src/data/demo"
     )
+
+
+@pytest.mark.parametrize("name", DEMO_PREMIUM)
+def test_committed_premium_demo_matches_engine(exported: Path, name: str) -> None:
+    """The premium demo PDF was printed from exactly the HTML the engine gives today.
+
+    Chrome's PDF bytes depend on the browser build, so the check is on the HTML it
+    was printed from (its SHA-256 is committed next to the PDF).
+    """
+    digest = f"{name}.html.sha256"
+    assert (COMMITTED_PDFS / digest).read_text() == (exported / "pdf" / digest).read_text(), (
+        f"{name} elavult: futtasd: uv run cri frontend-demo --out frontend/src/data/demo"
+    )
+    assert (COMMITTED_PDFS / name).read_bytes().startswith(b"%PDF-")
 
 
 def test_demo_is_labelled_synthetic(exported: Path) -> None:

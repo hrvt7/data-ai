@@ -27,7 +27,7 @@ export default function ReportsPage() {
         description="Ügyfélnek csak Fruzsina jóváhagyásával megy ki riport. A Net Revenue Check PDF a Python-motorból készül; a többi riport állapotát a lista mutatja." />
       <PageBody>
         <Section title="Net Revenue Check – diagnózis"
-          description="A 3 hetes diagnózis zárójelentése PDF-ben, németül és magyarul: összefoglaló, árlépcső, vevői profitabilitás, árbevétel-híd (PVM), akcióértékelés, listaár-emelések átvezetése, módszertan.">
+          description="A 3 hetes diagnózis zárójelentése németül és magyarul. A fekvő riport a vezetőségnek szól: visszanyerhető összeg, akciócímek, RGM-ábrák, akcióterv, vevői adatlap. A részletes melléklet a teljes táblákat tartalmazza.">
           <ReportDownloads engineConfigured={engineConnection().configured} />
         </Section>
         <Section title="Riportkönyvtár">

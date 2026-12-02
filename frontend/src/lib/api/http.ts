@@ -82,8 +82,8 @@ export function engineClient(baseUrl: string) {
       request<Dataset & { upload: UploadDetail; code_version: string }>(`/api/uploads/${encodeURIComponent(uploadId)}/dataset`),
     current: () => request<{ upload: UploadDetail | null }>("/api/current"),
     /** Download URL of the Net Revenue Check PDF; a draft unless an approver is named. */
-    reportUrl: (uploadId: string, lang: "de" | "hu", approvedBy?: string) => {
-      const params = new URLSearchParams({ lang });
+    reportUrl: (uploadId: string, lang: "de" | "hu", approvedBy?: string, kind: "premium" | "detail" = "premium") => {
+      const params = new URLSearchParams({ lang, kind });
       if (approvedBy?.trim()) params.set("approved_by", approvedBy.trim());
       return `${base}/api/uploads/${encodeURIComponent(uploadId)}/report?${params}`;
     },

@@ -13,7 +13,24 @@ const LANGS = [
   { lang: "hu", label: "Magyar (ellenőrzéshez)" },
 ] as const;
 
-const DEMO_FILES = { de: "/demo/net-revenue-check-demo_de.pdf", hu: "/demo/net-revenue-check-demo_hu.pdf" };
+const KINDS = [
+  { kind: "premium", label: "Riport (fekvő)" },
+  { kind: "detail", label: "Részletes melléklet" },
+] as const;
+
+const DEMO_FILES = {
+  premium: { de: "/demo/net-revenue-check-demo_de.pdf", hu: "/demo/net-revenue-check-demo_hu.pdf" },
+  detail: { de: "/demo/net-revenue-check-demo-detail_de.pdf", hu: "/demo/net-revenue-check-demo-detail_hu.pdf" },
+};
+
+function DownloadRow({ label, links }: { label: string; links: { href: string; label: string }[] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="w-40 text-[13px] font-medium text-ink">{label}</span>
+      {links.map((l) => <DownloadLink key={l.href} href={l.href} label={l.label} />)}
+    </div>
+  );
+}
 
 function DownloadLink({ href, label }: { href: string; label: string }) {
   return (
@@ -55,10 +72,10 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
   if (!engineConfigured) {
     return (
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {LANGS.map((l) => <DownloadLink key={l.lang} href={DEMO_FILES[l.lang]} label={l.label} />)}
-          <Badge tone="warning">Szintetikus demó</Badge>
-        </div>
+        {KINDS.map((k) => (
+          <DownloadRow key={k.kind} label={k.label} links={LANGS.map((l) => ({ href: DEMO_FILES[k.kind][l.lang], label: l.label }))} />
+        ))}
+        <div><Badge tone="warning">Szintetikus demó</Badge></div>
         <p className="text-[12px] text-muted">
           Az Alpenkorn Foods szimulátor kitalált adataiból, a Python-motorral készült tervezet. Valódi ügyfél riportjához a helyi motor kell.
         </p>
@@ -92,10 +109,10 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
           />
         </label>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {LANGS.map((l) => <DownloadLink key={l.lang} href={api.reportUrl(uploadId, l.lang, approved)} label={l.label} />)}
-        {approved ? <Badge tone="positive">Jóváhagyott: {approved}</Badge> : <Badge tone="negative">Tervezet</Badge>}
-      </div>
+      {KINDS.map((k) => (
+        <DownloadRow key={k.kind} label={k.label} links={LANGS.map((l) => ({ href: api.reportUrl(uploadId, l.lang, approved, k.kind), label: l.label }))} />
+      ))}
+      <div>{approved ? <Badge tone="positive">Jóváhagyott: {approved}</Badge> : <Badge tone="negative">Tervezet</Badge>}</div>
       <p className="text-[12px] text-muted">
         Ügyfélnek csak Fruzsina jóváhagyásával mehet ki. A riport minden száma a motorból jön; a letöltést a feltöltés naplója rögzíti.
       </p>
