@@ -51,3 +51,14 @@ Webes felület: **Riportok** oldal. Motorral a kész feltöltések közül lehet
 ## Ellenőrzés
 
 `tests/report/`: a riport végösszegei egyeznek az aranyadatkészlet kézzel ellenőrzött eredményeivel; minden lépcső a motor mértéke; a PVM-híd zárul; a megállapítások a motor értékeit hordozzák; üres core réteg hibát ad; a német és magyar számformátum; a PDF két futásból bájtra azonos; a tervezetjelzés csak jóváhagyóval tűnik el.
+
+## AI-értelmezés (ADR 0017)
+
+A Riportok oldalon, feltöltésenként és nyelvenként:
+
+1. **AI-tervezet készítése:** Claude csak a riport kiszámolt tényeit kapja meg (`cri.ai.facts`). Oldalcímeket, oldalankénti értelmezést és 3–5 megállapítást ír, mindegyikhez javaslattal.
+2. **Számellenőrzés:** a szöveg minden száma a tények egyik száma kell legyen. Ha nem, a modell egyszer kijavíthatja; ami ezután is hibás, az kimarad, és a felület kiírja, mi maradt ki.
+3. **Szerkesztés és jóváhagyás:** Fruzsina átírhatja a szöveget; mentéskor az ellenőrzés újra lefut, kézi szám sem kerülhet be. A jóváhagyáshoz a nevét kell megadni.
+4. **Riport:** a fekvő riport az AI-szöveget a szabályalapú címek helyére teszi, az értelmezéseket a címek alá, a megállapításokat külön „Elemzői értékelés” oldalra. Minden AI-szöveg jelölve van (tervezet vagy jóváhagyott). Nyomtatás előtt újra fut a számellenőrzés.
+
+API: `GET|POST|PUT /api/uploads/{id}/interpretation?lang=de|hu`. A kulcs a `.env` fájlban van (`ANTHROPIC_API_KEY`); nélküle a POST 503-at ad, a riport AI-szöveg nélkül készül.

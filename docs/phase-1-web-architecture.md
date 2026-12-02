@@ -86,7 +86,7 @@ A W01–W10 lényegében kész: motor-munkaterület és pipeline (W02), árlépc
 | W15 | Net Revenue Check PDF-riport (**kész**) | német és magyar PDF a motor számaiból (árlépcső, vevői profitabilitás, PVM, akciók, áremelés-átvezetés, módszertan), tervezet-jelzés jóváhagyásig; `cri report` és API-végpont (ADR 0014) |
 | W16 | Lehetőség-becslés (**kész**) | számlán kívüli többlet csatornatársakhoz, veszteséges akciótípusok, késve átvezetett áremelés, évesítve (ADR 0015) |
 | W17 | Prémium fekvő PDF (**kész**) | HTML-ből Chromiummal, akciócímekkel, RGM-ábrákkal, akciótervvel, vevői adatlappal (ADR 0016) |
-| W18 | AI-értelmezés | Claude-szöveg a motor eredményeiből, számellenőrzéssel, Fruzsina jóváhagyásával (ADR 0017) |
+| W18 | AI-értelmezés (**kész**) | Claude-szöveg a motor eredményeiből, számellenőrzéssel, Fruzsina jóváhagyásával (ADR 0017) |
 | T13 | Power BI-próba (a Phase 0-ból áthozva) | Windowson, `docs/spikes/powerbi-parquet.md` szerint |
 
 ## 4. Design-irány

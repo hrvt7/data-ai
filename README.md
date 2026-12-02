@@ -24,7 +24,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/metrics.md](docs/metrics.md) | A Metric Library módszertana: árlépcső, PVM, akcióértékelés, bevételszivárgás |
 | [docs/report.md](docs/report.md) | Net Revenue Check PDF-riport: tartalom, parancsok, jóváhagyás |
 | [docs/frontend-architecture.md](docs/frontend-architecture.md) | Webes felület: oldalak, adatforrás-adapter, Vercel, API-integráció terve |
-| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0016) |
+| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0017) |
 
 ---
 
@@ -108,13 +108,19 @@ echo "NEXT_PUBLIC_CRI_API_URL=http://127.0.0.1:8000" > frontend/.env.local
 cd frontend && npm run dev
 ```
 
+AI-értelmezéshez (ADR 0017) a repó gyökerében egy `.env` fájl kell (nincs gitben):
+
+```bash
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env   # a cri serve ebből olvassa
+```
+
 Vercel: Root Directory = `frontend`. Részletek: [docs/frontend-architecture.md](docs/frontend-architecture.md).
 
 ## Függőségi csoportok
 
 | Csoport | Csomagok | Kinek kell |
 | --- | --- | --- |
-| `core` (fő függőségek) | duckdb, pandas, pandera, sqlglot, plotly, openpyxl, numpy (ADR 0008), pyyaml (ADR 0009), reportlab (ADR 0014), playwright (ADR 0016) | mindenkinek |
+| `core` (fő függőségek) | duckdb, pandas, pandera, sqlglot, plotly, openpyxl, numpy (ADR 0008), pyyaml (ADR 0009), reportlab (ADR 0014), playwright (ADR 0016), anthropic (ADR 0017) | mindenkinek |
 | `learn` | jupyterlab | a leckékhez (Fruzsina) |
 | `dev` | pytest, hypothesis, ruff, httpx (API-tesztek) | fejlesztéshez és a CI-hoz |
 | `api` | fastapi, uvicorn, python-multipart (ADR 0010) | a motor HTTP-API-jához (`cri serve`) |
