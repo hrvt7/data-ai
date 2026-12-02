@@ -24,7 +24,7 @@ export default async function CustomersPage() {
   const negative = rows.filter((r) => r.contribution_eur < 0);
   return (
     <>
-      <PageHeader eyebrow="Elemzés" title={t.nav.customers}
+      <PageHeader eyebrow="Kereskedelem" title={t.nav.customers}
         description="Vevőnkénti árlépcső és profitabilitás a teljes időszakra. A számlán kívüli feltételeket a motor számlasor-szinten osztja fel." />
       <PageBody>
         {rows.length === 0 ? <NoData /> : <>

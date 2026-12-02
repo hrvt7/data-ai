@@ -18,7 +18,7 @@
   --color-panel: #ffffff;
   --color-ink: #111314;
   --color-ink-2: #4a4e53;
-  --color-muted: #868b90;
+  --color-muted: #6a6f74;
   --color-faint: #b4b8bb;
   --color-line: #ecece8;
   --color-line-strong: #dddcd6;
@@ -85,13 +85,12 @@
     font-feature-settings: "tnum" 1, "lnum" 1;
   }
 
+  /* Small field and group labels: sentence case, 12 px, readable contrast. */
   .eyebrow {
-    font-size: var(--text-2xs);
+    font-size: 12px;
     line-height: 1rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    font-weight: 550;
+    color: var(--color-ink-2);
+    font-weight: 500;
   }
 
   .hairline {
@@ -149,6 +148,13 @@
     font-size: 13px;
     white-space: nowrap;
     transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+
+  /* Touch screens: every pill is a 44 px target. */
+  @media (pointer: coarse) {
+    .pill {
+      min-height: 2.75rem;
+    }
   }
 
   /* Entrance: cards rise in, staggered by --i. */

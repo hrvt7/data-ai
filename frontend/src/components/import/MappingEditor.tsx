@@ -10,7 +10,7 @@ const EMPTY = "";
 const FIXED = "__fixed__";
 
 const select =
-  "h-8 min-w-0 rounded-sm border border-line-strong bg-paper px-2 text-[12.5px] text-ink hover:border-ink-2/40";
+  "h-9 min-w-0 rounded-full border border-line-strong bg-paper px-3 text-[12.5px] text-ink hover:border-ink-2/40";
 
 /** Assign client files and columns to the CRI template; the engine applies it. */
 export function MappingEditor({
@@ -135,7 +135,7 @@ function ColumnRow({ col, source, rule, onChange }: {
         </select>
       </div>
       {rule && "value" in rule && (
-        <input className="ml-46 h-8 rounded-sm border border-line-strong bg-paper px-2 text-[12.5px]" placeholder="minden sorban ez az érték"
+        <input className="ml-46 h-9 rounded-full border border-line-strong bg-paper px-3 text-[12.5px]" placeholder="minden sorban ez az érték"
           value={rule.value} onChange={(e) => onChange({ value: e.target.value })} aria-label={`${col.name} fix értéke`} />
       )}
       {header && values.length > 0 && !col.codes.length && (

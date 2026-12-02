@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ActivityList } from "@/components/dashboard/ActivityList";
 import { ImportWorkbench } from "@/components/import/ImportWorkbench";
 import { UploadHistory } from "@/components/import/UploadHistory";
+import { WorkflowSteps } from "@/components/ui/WorkflowSteps";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { EmptyState } from "@/components/ui/States";
@@ -15,7 +16,8 @@ export default async function ImportPage() {
   const [template, meta, activity] = await Promise.all([source.template(), source.meta(), source.activity()]);
   return (
     <>
-      <PageHeader eyebrow="Adat" title="Adatimport"
+      <div className="pt-6 lg:pt-8"><WorkflowSteps current="/import" /></div>
+      <PageHeader title="Adatimport"
         description="Ügyféladat betöltése a CRI-sablon szerint: táblánként egy CSV, vagy egy Excel-munkafüzet." />
       <PageBody>
         <ImportWorkbench template={template} engineConfigured={engineConnection().configured} />

@@ -88,7 +88,7 @@ export function ProcessPanel({
           </div>
         </div>
         <button type="button" disabled title="A Python-motor API-ja nincs összekötve"
-          className="shrink-0 cursor-not-allowed rounded-sm border border-line-strong bg-canvas px-3 py-1.5 text-[13px] text-faint">
+          className="shrink-0 cursor-not-allowed rounded-full border border-line-strong bg-canvas px-3 py-1.5 text-[13px] text-faint">
           Feldolgozás indítása
         </button>
       </div>
@@ -133,20 +133,20 @@ export function ProcessPanel({
           <>
             <label className="flex flex-col gap-1">
               <span className="eyebrow">Új ügyfél neve</span>
-              <input value={newName} onChange={(e) => setNewName(e.target.value)} className="h-8 w-52 rounded-sm border border-line-strong bg-paper px-2 text-[13px]" />
+              <input value={newName} onChange={(e) => setNewName(e.target.value)} className="h-9 w-52 rounded-full border border-line-strong bg-paper px-3 text-[13px]" />
             </label>
             <label className="flex flex-col gap-1">
               <span className="eyebrow">Ország</span>
-              <input value={newCountry} maxLength={2} onChange={(e) => setNewCountry(e.target.value.toUpperCase())} className="h-8 w-16 rounded-sm border border-line-strong bg-paper px-2 text-[13px] uppercase" />
+              <input value={newCountry} maxLength={2} onChange={(e) => setNewCountry(e.target.value.toUpperCase())} className="h-9 w-16 rounded-full border border-line-strong bg-paper px-3 text-[13px] uppercase" />
             </label>
           </>
         )}
         <label className="flex flex-col gap-1">
           <span className="eyebrow">Megnevezés (opcionális)</span>
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="pl. 2026. november ERP-export" className="h-8 w-64 rounded-sm border border-line-strong bg-paper px-2 text-[13px] placeholder:text-faint" />
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="pl. 2026. november ERP-export" className="h-9 w-64 rounded-full border border-line-strong bg-paper px-3 text-[13px] placeholder:text-faint" />
         </label>
         <button type="button" onClick={run} disabled={blocked}
-          className="ml-auto h-8 rounded-sm border border-ink bg-ink px-3 text-[13px] font-medium text-paper hover:bg-ink-2 disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-canvas disabled:text-faint">
+          className="ml-auto h-9 rounded-full border border-ink bg-ink px-3 text-[13px] font-medium text-paper hover:bg-ink-2 disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-canvas disabled:text-faint">
           Feltöltés és feldolgozás
         </button>
       </div>

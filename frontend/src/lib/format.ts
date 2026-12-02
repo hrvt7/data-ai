@@ -33,6 +33,11 @@ export function eurCompact(value: number | null | undefined): string {
   return `${fmt(value, 0)} €`;
 }
 
+/** Axis ticks on one unit: 0,6 M € / 1,8 M € (never mixes E € and M €). */
+export function eurMillions(value: number): string {
+  return `${minus(new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / 1_000_000))} M €`;
+}
+
 export function integer(value: number | null | undefined): string {
   if (value === null || value === undefined) return "–";
   return minus(intFmt.format(value));

@@ -11,7 +11,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className="mt-1 max-w-lg text-[13px] text-muted">
         Ha a felület a helyi Python-motorhoz kapcsolódik, indítsd el: <code>uv run --group api cri serve</code>
       </p>
-      <button type="button" onClick={reset} className="mt-6 rounded-sm border border-ink bg-ink px-3 py-1.5 text-[13px] text-paper">
+      <button type="button" onClick={reset} className="mt-6 rounded-full border border-ink bg-ink px-3 py-1.5 text-[13px] text-paper">
         Újrapróbálás
       </button>
     </div>

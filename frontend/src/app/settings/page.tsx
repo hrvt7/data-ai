@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { StatusText } from "@/components/ui/StatusText";
 import { Badge, type Tone } from "@/components/ui/Badge";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
@@ -35,7 +36,7 @@ export default async function SettingsPage() {
   ];
   return (
     <>
-      <PageHeader eyebrow="Rendszer" title="Beállítások" description="A munkaterület és a kapcsolatok állapota. A beállítások egyelőre csak megjeleníthetők." />
+      <PageHeader eyebrow="Rendszer" title="Beállítások" description="A munkaterület és a kapcsolatok állapota (csak megtekintés)." />
       <PageBody>
         <Section title="Ügyfél és adat">
           <Rows rows={[
@@ -52,7 +53,7 @@ export default async function SettingsPage() {
           <Rows rows={[
             ["Nyelv", <>Magyar <span className="text-muted">· a riportok németül is</span></>],
             ["Szám- és dátumformátum", "hu-HU"],
-            ["Hozzáférés", <span key="u" className="text-muted">Belső munkaállomás, ügyfél nem lép be.</span>],
+            ["Hozzáférés", <span key="u" className="text-ink-2">Belső munkaállomás, ügyfél nem lép be.</span>],
           ]} />
         </Section>
         <Section title="Integrációk">
@@ -60,8 +61,8 @@ export default async function SettingsPage() {
             {integrations.map(([name, status, tone, note]) => (
               <li key={name} className="grid grid-cols-1 gap-1 border-b border-line py-3 sm:grid-cols-[14rem_1fr_auto] sm:items-center sm:gap-4">
                 <p className="text-[13px] font-medium text-ink">{name}</p>
-                <p className="text-[12.5px] text-muted">{note}</p>
-                <Badge tone={tone}>{status}</Badge>
+                <p className="text-[12.5px] text-ink-2">{note}</p>
+                <StatusText tone={tone === "neutral" ? "neutral" : tone}>{status}</StatusText>
               </li>
             ))}
           </ul>

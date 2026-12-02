@@ -16,14 +16,16 @@ export function UploadHistory({ uploads }: { uploads: UploadSummary[] }) {
             <p className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-ink">
               {u.label ?? u.upload_id} <Badge tone={tone[u.status]}>{t.status[u.status]}</Badge>
             </p>
-            <p className="num text-[12px] text-muted">
+            <p className="num text-[12px] text-ink-2">
               {u.upload_id} · {u.file_count} fájl · {bytes(u.size_bytes)} · {dateTime(u.created_at)}
               {u.run_id && <> · <code>{u.run_id}</code></>}
             </p>
           </div>
           <div className="text-[12.5px] text-ink-2">
             {u.status === "quality_failed" ? (
-              <Link href={`/quality?upload=${u.upload_id}`} className="text-accent hover:underline">{u.finding_count} adatminőségi hiba →</Link>
+              <Link href={`/quality?upload=${u.upload_id}`} className="pill h-9 border border-line-strong font-medium text-ink hover:border-ink">{u.finding_count} hiba megnyitása →</Link>
+            ) : u.status === "ready" ? (
+              <Link href="/" className="pill h-9 border border-line-strong font-medium text-ink hover:border-ink">Elemzés megnyitása →</Link>
             ) : (
               u.message
             )}

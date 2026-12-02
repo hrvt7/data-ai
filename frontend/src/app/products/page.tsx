@@ -27,7 +27,7 @@ export default async function ProductsPage() {
   });
   return (
     <>
-      <PageHeader eyebrow="Elemzés" title={t.nav.products}
+      <PageHeader eyebrow="Kereskedelem" title={t.nav.products}
         description={`${rows.length} termék (SKU) árlépcsője és fedezete a teljes időszakra, a vevői eredményekkel azonos motorszámításból.`} />
       <PageBody>
         {rows.length === 0 ? <NoData /> : <>

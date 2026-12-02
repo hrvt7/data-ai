@@ -41,7 +41,7 @@ export function ProductTable({ rows }: { rows: ProductRow[] }) {
         <label className="flex flex-col gap-1">
           <span className="eyebrow">Keresés</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Név vagy SKU"
-            className="h-8 w-56 rounded-sm border border-line-strong bg-panel px-2 text-[13px] placeholder:text-faint" />
+            className="h-9 w-56 rounded-full border border-line-strong bg-panel px-3 text-[13px] placeholder:text-faint" />
         </label>
         <Select label="Kategória" value={category} onChange={setCategory} allLabel={t.filters.all}
           options={categories.map((c) => ({ value: c, label: categoryLabel(c) }))} />
