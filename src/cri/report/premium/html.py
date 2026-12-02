@@ -32,10 +32,20 @@ def _e(text: object) -> str:
 class _Page:
     """Helpers shared by the page builders of one report."""
 
-    def __init__(self, data: PremiumData, meta: ReportMeta, lang: str) -> None:
+    def __init__(
+        self, data: PremiumData, meta: ReportMeta, lang: str, ai: dict | None = None
+    ) -> None:
         self.d, self.meta, self.t = data, meta, texts(lang)
         self.s = PREMIUM[lang]
         self.r = data.report
+        self.ai = ai
+
+    def ai_label(self) -> str:
+        if not self.ai:
+            return ""
+        if self.ai.get("status") == "approved":
+            return self("ai_approved", name=self.ai["approved_by"])
+        return self("ai_draft")
 
     def __call__(self, key: str, **values: object) -> str:
         return self.s[key].format(**values) if values else self.s[key]
@@ -65,6 +75,10 @@ class _Page:
         return f"{self.t._digits(v, 2)}\u00a0€"
 
 
+def _ai_box(p: _Page, text: str) -> str:
+    return f'<div class="aibox-note"><p class="ai-k">{_e(p.ai_label())}</p><p>{_e(text)}</p></div>'
+
+
 def _page(p: _Page, n: int, total: int, eyebrow: str, title: str, body: str) -> str:
     source = p("source", period=p.t.period(p.r.data.first_month, p.r.data.last_month))
     if p.meta.synthetic:
@@ -75,7 +89,7 @@ def _page(p: _Page, n: int, total: int, eyebrow: str, title: str, body: str) -> 
   <span class="eb">{_e(p.meta.client_name)} · {_e(p("title"))}</span></header>
   <h2>{title}</h2>
   <div class="body">{body}</div>
-  <footer><span>{_e(source)}</span><span>{_status(p)}</span><span>{n} / {total}</span></footer>
+  <footer><span>{_e(source)}</span><span>{_status(p)}{f' <i class="aimark">{_e(p.ai_label())}</i>' if p.ai else ""}</span><span>{n} / {total}</span></footer>
 </section>"""
 
 
@@ -727,6 +741,22 @@ def _focus(p: _Page) -> tuple[str, str]:
     return _e(p("t_focus", name=f.name)), body
 
 
+# ------------------------------------------------------------------ AI evaluation
+
+
+def _evaluation(p: _Page) -> tuple[str, str]:
+    items = "".join(
+        f"""<div class="ev"><h3><span>{n}.</span> {_e(f["title"])}</h3>
+        <p class="ev-k">{_e(p("k_finding"))}</p><p>{_e(f["finding"])}</p>
+        <div class="ev-act"><p class="ev-k">{_e(p("k_action"))}</p><p>{_e(f["action"])}</p></div></div>"""
+        for n, f in enumerate(p.ai["content"]["findings"], start=1)
+    )
+    numbers = p.ai.get("check", {}).get("numbers", 0)
+    body = f"""<p class="ev-intro">{_e(p("ai_intro"))}</p><div class="evs">{items}</div>
+<p class="ev-foot">{_e(p.ai_label())} · {_e(p("ai_check", n=numbers))}</p>"""
+    return _e(p("t_ai")), body
+
+
 # ------------------------------------------------------------------ method
 
 
@@ -739,7 +769,7 @@ def _method(p: _Page) -> tuple[str, str]:
   <div><p class="k">{_e(p("m_opp"))}</p><p>{p("m_opp_off")}</p><p>{p("m_opp_promo")}</p><p>{p("m_opp_pass")}</p>
        <p>{_e(p("m_opp_year", months=p.d.opportunity.months))}</p></div>
   <div><p class="k">{_e(p("m_limits"))}</p><p>{_e(p("m_limits_t"))}</p>
-       <p class="k">{_e(p("m_titles"))}</p><p>{_e(p("m_titles_t"))}</p>
+       <p class="k">{_e(p("m_titles"))}</p><p>{_e(p("m_titles_ai", status=p.ai_label()) if p.ai else p("m_titles_t"))}</p>
        <p class="k">{_e(p("m_trace"))}</p><p>{_e(p("m_trace_t", run_id=m.run_id or "–", code=m.code_version or "–"))}</p></div>
 </div>"""  # fmt: skip
     return _e(p("t_method")), body
@@ -751,10 +781,27 @@ def _font(name: str) -> str:
     return f"data:font/ttf;base64,{data}"
 
 
-def premium_html(data: PremiumData, meta: ReportMeta, lang: str) -> str:
-    """The premium report as one self-contained HTML document (fonts embedded)."""
-    p = _Page(data, meta, lang)
-    builders = [("e_exec", None), ("e_waterfall", _waterfall), ("e_customers", _customers)]
+_KEYS = {
+    "e_exec": "exec", "e_waterfall": "waterfall", "e_customers": "customers", "e_band": "band",
+    "e_promo": "promo", "e_pass": "pass", "e_pvm": "pvm", "e_plan": "plan", "e_focus": "focus",
+}  # fmt: skip
+
+
+def premium_html(
+    data: PremiumData, meta: ReportMeta, lang: str, interpretation: dict | None = None
+) -> str:
+    """The premium report as one self-contained HTML document (fonts embedded).
+
+    ``interpretation`` is a stored AI interpretation (:mod:`cri.ai.store`): its titles
+    replace the rule-based ones, its notes go under the titles, its findings get their
+    own page; every AI text is marked as draft or approved.
+    """
+    p = _Page(data, meta, lang, interpretation)
+    content = interpretation["content"] if interpretation else {}
+    builders = [("e_exec", None)]
+    if content.get("findings"):
+        builders.append(("e_ai", _evaluation))
+    builders += [("e_waterfall", _waterfall), ("e_customers", _customers)]
     if data.band:
         builders.append(("e_band", _band))
     builders += [("e_promo", _promo), ("e_pass", _pass), ("e_pvm", _pvm), ("e_plan", _plan)]
@@ -766,6 +813,11 @@ def premium_html(data: PremiumData, meta: ReportMeta, lang: str) -> str:
     pages = [_cover(p)]
     for n, (eyebrow, build) in enumerate(builders, start=2):
         title, body = _exec(p, method_page) if build is None else build(p)
+        key = _KEYS.get(eyebrow)
+        if key and content.get("titles", {}).get(key):
+            title = _e(content["titles"][key])
+        if key and content.get("notes", {}).get(key):
+            body = _ai_box(p, content["notes"][key]) + body
         pages.append(_page(p, n, total, p(eyebrow), title, body))
     css = (HERE / "style.css").read_text("utf-8")
     css = css.replace("{news}", _font("Newsreader-VF.ttf"))

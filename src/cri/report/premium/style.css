@@ -81,3 +81,19 @@ table.plan{width:100%;border-collapse:collapse;font-size:14px}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:34px;padding-top:20px;border-top:1.5px solid #1d2023}
 .facts b{display:block;font-family:"News",serif;font-weight:420;font-size:34px;line-height:1;margin-bottom:8px}
 .facts span{font-size:12.5px;line-height:1.45;color:#43484e}
+
+/* AI interpretation */
+.aimark{font-style:normal;color:#1d5a61;background:#e2ebe9;padding:2px 7px;border-radius:2px;margin-left:8px}
+.aibox-note{background:#e2ebe9;border-left:3px solid #1d5a61;padding:10px 16px;margin:-8px 0 16px;max-width:1040px}
+.aibox-note p{font-size:13px;line-height:1.5;color:#1d2023}
+.aibox-note .ai-k{font-size:9.5px;letter-spacing:.09em;color:#1d5a61;font-weight:600;margin-bottom:3px}
+.page:has(.aibox-note) .chart{max-height:400px}
+.ev-intro{font-size:12.5px;color:#767b80;margin:-10px 0 14px;max-width:900px}
+.evs{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px}
+.ev h3{font-family:"News",serif;font-weight:450;font-size:17px;line-height:1.25;margin-bottom:4px}
+.ev h3 span{color:#1d5a61}
+.ev p{font-size:12px;line-height:1.45;color:#43484e}
+.ev-k{font-size:9.5px!important;letter-spacing:.08em;text-transform:uppercase;color:#767b80!important;font-weight:600;margin-top:4px}
+.ev-act{background:#e2ebe9;border-left:3px solid #1d5a61;padding:6px 12px;margin-top:6px}
+.ev-act p{color:#1d2023}
+.ev-foot{font-size:10.5px;color:#1d5a61;margin-top:12px}

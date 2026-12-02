@@ -28,6 +28,21 @@ PREMIUM: dict[str, dict[str, str]] = {
         "source": "Quelle: CRI-Engine · Rechnungszeilen {period} · EUR",
         "source_synthetic": " · synthetische Demodaten",
         # eyebrows
+        "e_ai": "Bewertung",
+        "t_ai": "Bewertung und Empfehlungen",
+        "k_finding": "Befund",
+        "k_action": "Empfehlung",
+        "ai_draft": "KI-ENTWURF · FREIGABE AUSSTEHEND",
+        "ai_approved": "KI-INTERPRETATION · FREIGEGEBEN VON {name}",
+        "ai_check": "Zahlenprüfung: {n} Zahlen im Text, alle aus der Berechnung.",
+        "ai_intro": (
+            "Diese Bewertung hat eine KI aus den berechneten Ergebnissen formuliert; sie hat "
+            "nichts selbst gerechnet. Jede Zahl wurde automatisch gegen die Berechnung geprüft."
+        ),
+        "m_titles_ai": (
+            "Seitentitel und Erläuterungen hat eine KI aus den berechneten Ergebnissen "
+            "formuliert; jede Zahl wurde automatisch geprüft. Status: {status}."
+        ),
         "e_exec": "Management Summary",
         "e_waterfall": "Preistreppe",
         "e_customers": "Kundenprofitabilität",
@@ -244,6 +259,21 @@ PREMIUM: dict[str, dict[str, str]] = {
         "synthetic": "SZINTETIKUS DEMÓADAT",
         "source": "Forrás: CRI motor · számlasorok {period} · EUR",
         "source_synthetic": " · szintetikus demóadat",
+        "e_ai": "Elemzői értékelés",
+        "t_ai": "Elemzői értékelés és javaslatok",
+        "k_finding": "Megállapítás",
+        "k_action": "Javaslat",
+        "ai_draft": "AI-TERVEZET · FRUZSINA JÓVÁHAGYÁSÁRA VÁR",
+        "ai_approved": "AI-ÉRTELMEZÉS · JÓVÁHAGYTA: {name}",
+        "ai_check": "Számellenőrzés: {n} szám a szövegben, mind a kiszámolt eredményekből.",
+        "ai_intro": (
+            "Az alábbi értékelést AI fogalmazta a kiszámolt eredményekből; saját számítást "
+            "nem végzett. Minden számát automatikus ellenőrzés vetette össze a motor eredményeivel."
+        ),
+        "m_titles_ai": (
+            "Az oldalcímeket és értelmezéseket AI fogalmazta a kiszámolt eredményekből; minden "
+            "szám automatikus ellenőrzésen ment át. Állapot: {status}."
+        ),
         "e_exec": "Vezetői összefoglaló",
         "e_waterfall": "Árlépcső",
         "e_customers": "Vevői profitabilitás",

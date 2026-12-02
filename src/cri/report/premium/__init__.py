@@ -19,7 +19,24 @@ __all__ = [
 ]
 
 
-def premium_report(con: duckdb.DuckDBPyConnection, meta: ReportMeta, lang: str) -> bytes:
-    """The premium report of a database with a loaded core layer, as PDF bytes."""
+def premium_report(
+    con: duckdb.DuckDBPyConnection,
+    meta: ReportMeta,
+    lang: str,
+    interpretation: dict | None = None,
+) -> bytes:
+    """The premium report of a database with a loaded core layer, as PDF bytes.
+
+    An AI ``interpretation`` is number-checked again against today's figures before it
+    is printed; a text with an unknown number raises ``ValueError``.
+    """
     texts(lang)  # checks the language before any work
-    return html_to_pdf(premium_html(build_premium(con), meta, lang))
+    data = build_premium(con)
+    if interpretation is not None:
+        from cri.ai.check import check_content
+        from cri.ai.facts import report_facts
+
+        check = check_content(interpretation["content"], report_facts(data, lang))
+        if not check.ok:
+            raise ValueError(f"AI text with numbers not in the report: {check.problems}")
+    return html_to_pdf(premium_html(data, meta, lang, interpretation))
