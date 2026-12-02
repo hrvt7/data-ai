@@ -15,6 +15,8 @@ import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import duckdb
+
 import cri
 from cri import db
 from cri.simulator.config import SimulatorConfig
@@ -31,7 +33,7 @@ from cri.views import (
 from cri.workspace.catalog import Workspace
 from cri.workspace.pipeline import DATABASE_NAME, process_upload
 
-__all__ = ["DEMO_FILES", "export_demo"]
+__all__ = ["DEMO_FILES", "DEMO_PDFS", "export_demo"]
 
 DEMO_FILES: tuple[str, ...] = (
     "meta.json",
@@ -51,14 +53,31 @@ DEMO_FILES: tuple[str, ...] = (
 )
 
 
+#: Demo Net Revenue Check reports (ADR 0014), served as static files by the frontend.
+DEMO_PDFS: dict[str, str] = {
+    "net-revenue-check-demo_de.pdf": "de",
+    "net-revenue-check-demo_hu.pdf": "hu",
+}
+_DEMO_CLIENT = {
+    "de": "{company} (synthetische Demodaten)",
+    "hu": "{company} (szintetikus demóadat)",
+}
+
+
 def _write(out: Path, name: str, payload: object) -> None:
     (out / name).write_text(
         json.dumps(payload, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf-8"
     )
 
 
-def export_demo(out_dir: str | Path, config: SimulatorConfig | None = None) -> list[Path]:
-    """Run the simulator through the engine and write the demo JSON files."""
+def export_demo(
+    out_dir: str | Path, config: SimulatorConfig | None = None, pdf_dir: str | Path | None = None
+) -> list[Path]:
+    """Run the simulator through the engine and write the demo JSON files.
+
+    With ``pdf_dir``, the Net Revenue Check report of the clean upload is also written
+    there in German and Hungarian (draft, labelled synthetic).
+    """
     config = config or SimulatorConfig()
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -96,8 +115,11 @@ def export_demo(out_dir: str | Path, config: SimulatorConfig | None = None) -> l
         con = db.connect(
             ws.upload_dir(client["client_id"], clean["upload_id"]) / DATABASE_NAME, read_only=True
         )
+        pdfs: list[Path] = []
         try:
             dataset = dataset_view(con)
+            if pdf_dir is not None:
+                pdfs = _write_pdfs(Path(pdf_dir), con, config, clean)
         finally:
             con.close()
         quality = quality_view(
@@ -145,4 +167,24 @@ def export_demo(out_dir: str | Path, config: SimulatorConfig | None = None) -> l
     }
     for name in DEMO_FILES:
         _write(out, name, payloads[name])
-    return [out / name for name in DEMO_FILES]
+    return [out / name for name in DEMO_FILES] + pdfs
+
+
+def _write_pdfs(
+    pdf_dir: Path, con: duckdb.DuckDBPyConnection, config: SimulatorConfig, upload: dict
+) -> list[Path]:
+    from cri.report import ReportMeta, net_revenue_check
+
+    pdf_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for name, lang in DEMO_PDFS.items():
+        meta = ReportMeta(
+            client_name=_DEMO_CLIENT[lang].format(company=config.company),
+            report_date=config.generated_at.date().isoformat(),
+            dataset_label=upload["label"],
+            run_id=upload["run_id"],
+            code_version=cri.__version__,
+        )
+        (pdf_dir / name).write_bytes(net_revenue_check(con, meta, lang))
+        paths.append(pdf_dir / name)
+    return paths

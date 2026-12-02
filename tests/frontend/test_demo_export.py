@@ -13,16 +13,17 @@ from pathlib import Path
 
 import pytest
 
-from cri.frontend_demo import DEMO_FILES, export_demo
+from cri.frontend_demo import DEMO_FILES, DEMO_PDFS, export_demo
 
 COMMITTED = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "demo"
+COMMITTED_PDFS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo"
 
 
 @pytest.fixture(scope="module")
 def exported(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Export the demo data into a temporary folder."""
     out = tmp_path_factory.mktemp("demo")
-    export_demo(out)
+    export_demo(out, pdf_dir=out / "pdf")
     return out
 
 
@@ -30,6 +31,14 @@ def exported(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def test_committed_demo_matches_engine(exported: Path, name: str) -> None:
     """Each committed JSON file is byte-identical to a fresh export."""
     assert (COMMITTED / name).read_bytes() == (exported / name).read_bytes(), (
+        f"{name} elavult: futtasd: uv run cri frontend-demo --out frontend/src/data/demo"
+    )
+
+
+@pytest.mark.parametrize("name", DEMO_PDFS)
+def test_committed_demo_reports_match_engine(exported: Path, name: str) -> None:
+    """The demo PDFs the frontend serves are byte-identical to a fresh report."""
+    assert (COMMITTED_PDFS / name).read_bytes() == (exported / "pdf" / name).read_bytes(), (
         f"{name} elavult: futtasd: uv run cri frontend-demo --out frontend/src/data/demo"
     )
 

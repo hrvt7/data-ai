@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ReportDownloads } from "@/components/reports/ReportDownloads";
 import { Badge } from "@/components/ui/Badge";
+import { engineConnection } from "@/lib/api";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 
 export const metadata: Metadata = { title: "Riportok" };
 
 const REPORTS = [
-  { name: "Net Revenue Check – diagnózis", desc: "Egyszeri, 3 hetes diagnózis zárójelentése: árlépcső, vevői és SKU-profitabilitás, szivárgás, adatminőség.",
-    status: "planned" as const, needs: "PDF-riport (Phase 1+), Fruzsina jóváhagyása kiküldés előtt" },
   { name: "Commercial Pulse – havi riport", desc: "Havi követés: mit hoztak az árazási és akciós döntések az előző hónapban.",
-    status: "planned" as const, needs: "PVM és akcióértékelés a motorban" },
+    status: "planned" as const, needs: "A PVM és az akcióértékelés már a motorban van; a havi riport formája még hátravan" },
   { name: "Power BI adatcsomag", desc: "Parquet-export a gold táblákból SharePointra; a Power BI csak megjelenít.",
     status: "planned" as const, needs: "T13 spike lefuttatása Windowson" },
   { name: "Adatminőségi hibalista", desc: "Markdown hibalista feltöltésenként (quality.md), forrásfájllal és sorszámmal.",
@@ -24,8 +24,12 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader eyebrow="Elemzés" title="Riportok"
-        description="Ügyfélnek csak Fruzsina jóváhagyásával megy ki riport. A PDF-riportgenerálás még nem létezik; az alábbi lista mutatja, mi érhető el most." />
+        description="Ügyfélnek csak Fruzsina jóváhagyásával megy ki riport. A Net Revenue Check PDF a Python-motorból készül; a többi riport állapotát a lista mutatja." />
       <PageBody>
+        <Section title="Net Revenue Check – diagnózis"
+          description="A 3 hetes diagnózis zárójelentése PDF-ben, németül és magyarul: összefoglaló, árlépcső, vevői profitabilitás, árbevétel-híd (PVM), akcióértékelés, listaár-emelések átvezetése, módszertan.">
+          <ReportDownloads engineConfigured={engineConnection().configured} />
+        </Section>
         <Section title="Riportkönyvtár">
           <ul className="flex flex-col">
             {REPORTS.map((r) => (
