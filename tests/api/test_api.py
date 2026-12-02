@@ -125,6 +125,7 @@ def test_quality_failed_upload_has_no_dataset(api: TestClient) -> None:
     processed = api.post(f"/api/uploads/{upload['upload_id']}/process").json()
     assert processed["status"] == "quality_failed"
     assert api.get(f"/api/uploads/{upload['upload_id']}/dataset").status_code == 409
+    assert api.get(f"/api/uploads/{upload['upload_id']}/report").status_code == 409
     quality = api.get(f"/api/uploads/{upload['upload_id']}/quality").json()
     assert quality["finding_count"] >= 1
     assert api.get("/api/current").json()["upload"] is None
@@ -179,3 +180,24 @@ def test_inspect_and_mapped_upload(api: TestClient, tmp_path: Path) -> None:
     ).json()
     assert again["from_saved"] is True
     assert again["problems"] == []
+
+
+def test_report_pdf_draft_and_approved(api: TestClient, ready: dict) -> None:
+    """The Net Revenue Check PDF (ADR 0014): draft by default, logged, both languages."""
+    uid = ready["upload_id"]
+    draft = api.get(f"/api/uploads/{uid}/report?lang=de")
+    assert draft.status_code == 200
+    assert draft.headers["content-type"] == "application/pdf"
+    assert draft.content.startswith(b"%PDF-")
+    assert draft.headers["content-disposition"] == (
+        f'attachment; filename="net-revenue-check_arany-kft_{uid}_de_draft.pdf"'
+    )
+    approved = api.get(
+        f"/api/uploads/{uid}/report", params={"lang": "hu", "approved_by": "Fruzsina"}
+    )
+    assert approved.status_code == 200
+    assert approved.headers["content-disposition"].endswith(f'_{uid}_hu.pdf"')
+    messages = [e["message"] for e in api.get(f"/api/uploads/{uid}/events").json()]
+    assert "Net Revenue Check PDF (de, tervezet)." in messages
+    assert "Net Revenue Check PDF (hu, jóváhagyta: Fruzsina)." in messages
+    assert api.get(f"/api/uploads/{uid}/report?lang=en").status_code == 422

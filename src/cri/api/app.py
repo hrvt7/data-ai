@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
+import unicodedata
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 import cri
 from cri import db
+from cri.report import LANGUAGES, ReportMeta, net_revenue_check
 from cri.schema.contracts import RAW_TABLES
 from cri.views import (
     activity_view,
@@ -72,6 +75,23 @@ def _upload_full(upload: dict) -> dict:
         "client_id": upload["client_id"],
         "client_name": upload["client_name"],
     }
+
+
+def report_filename(upload: dict, lang: str, approved: bool) -> str:
+    """ASCII file name of a report: client, upload, language and draft marker."""
+    slug = (
+        re.sub(
+            r"[^a-z0-9]+",
+            "-",
+            unicodedata.normalize("NFKD", upload["client_name"])
+            .encode("ascii", "ignore")
+            .decode()
+            .lower(),
+        ).strip("-")
+        or "client"
+    )
+    draft = "" if approved else "_draft"
+    return f"net-revenue-check_{slug}_{upload['upload_id']}_{lang}{draft}.pdf"
 
 
 def create_app(
@@ -262,6 +282,40 @@ def create_app(
             con.close()
         cached.write_text(json.dumps(payload, ensure_ascii=False, default=str), "utf-8")
         return payload
+
+    @app.get("/api/uploads/{upload_id}/report")
+    def report(upload_id: str, lang: str = "de", approved_by: str | None = None) -> Response:
+        """The Net Revenue Check PDF of a ready upload (ADR 0014).
+
+        Without ``approved_by`` the PDF is marked as a draft on every page. Each report
+        is noted in the upload's processing log.
+        """
+        if lang not in LANGUAGES:
+            raise HTTPException(422, f"Ismeretlen riportnyelv: {lang!r}; lehetséges: de, hu.")
+        approver = (approved_by or "").strip() or None
+        upload, folder = ready_folder(upload_id)
+        now = ws.clock()
+        meta = ReportMeta(
+            client_name=upload["client_name"],
+            report_date=(now.astimezone() if now.tzinfo else now).date().isoformat(),
+            dataset_label=upload["label"],
+            run_id=upload["run_id"],
+            code_version=cri.__version__,
+            approved_by=approver,
+        )
+        con = db.connect(folder / DATABASE_NAME, read_only=True)
+        try:
+            pdf = net_revenue_check(con, meta, lang)
+        finally:
+            con.close()
+        status = f"jóváhagyta: {approver}" if approver else "tervezet"
+        ws.log(upload_id, "info", "report", f"Net Revenue Check PDF ({lang}, {status}).")
+        name = report_filename(upload, lang, approver is not None)
+        return Response(
+            pdf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
 
     @app.get("/api/current")
     def current() -> dict:

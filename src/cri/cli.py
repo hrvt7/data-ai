@@ -1,5 +1,5 @@
-"""Command line: ``cri generate``, ``cri validate``, ``cri powerbi-export`` and
-``cri learn check|hint|build``.
+"""Command line: ``cri generate``, ``cri validate``, ``cri report``, ``cri powerbi-export``
+and ``cri learn check|hint|build``.
 
 Built on argparse (CLAUDE.md: no click/typer). Messages are in Hungarian. Exit code
 is 0 on success, 1 when a check fails or the data has findings, 2 on wrong usage.
@@ -56,6 +56,42 @@ def _validate(args: argparse.Namespace) -> int:
     return 1 if report.has_findings else 0
 
 
+def _report(args: argparse.Namespace) -> int:
+    import datetime as dt
+
+    import cri
+    from cri import db
+    from cri.report import LANGUAGES, ReportMeta, net_revenue_check
+
+    path = Path(args.path)
+    database = path / "alpenkorn.duckdb" if path.is_dir() else path
+    if not database.is_file():
+        print(f"Nem találom az adatbázist: {database}", file=sys.stderr)
+        return 2
+    meta = ReportMeta(
+        client_name=args.client,
+        report_date=args.date or dt.date.today().isoformat(),
+        dataset_label=args.label,
+        run_id=args.run_id,
+        code_version=cri.__version__,
+        approved_by=(args.approved_by or "").strip() or None,
+    )
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    langs = LANGUAGES if args.lang == "all" else (args.lang,)
+    con = db.connect(database, read_only=True)
+    try:
+        for lang in langs:
+            target = out / f"net-revenue-check_{lang}{'' if meta.approved_by else '_draft'}.pdf"
+            target.write_bytes(net_revenue_check(con, meta, lang))
+            print(f"Riport: {target}")
+    finally:
+        con.close()
+    if not meta.approved_by:
+        print("Tervezet: ügyfélnek csak Fruzsina jóváhagyása után (--approved-by) mehet ki.")
+    return 0
+
+
 def _powerbi_export(args: argparse.Namespace) -> int:
     from cri.powerbi import export_spike
 
@@ -83,7 +119,8 @@ def _serve(args: argparse.Namespace) -> int:
 def _frontend_demo(args: argparse.Namespace) -> int:
     from cri.frontend_demo import export_demo
 
-    for path in export_demo(Path(args.out)):
+    pdf_dir = Path(args.pdf_out) if args.pdf_out else None
+    for path in export_demo(Path(args.out), pdf_dir=pdf_dir):
         print(f"Demóadat: {path}")
     return 0
 
@@ -129,6 +166,19 @@ def _parser() -> argparse.ArgumentParser:
     validate.add_argument("--report", help="a Markdown-jelentés fájlba írása")
     validate.set_defaults(func=_validate)
 
+    report = commands.add_parser(
+        "report", help="Net Revenue Check PDF-riport (német és magyar, ADR 0014)"
+    )
+    report.add_argument("path", help="futási mappa vagy .duckdb fájl (betöltött core réteggel)")
+    report.add_argument("--client", required=True, help="az ügyfél neve a fedőlapon")
+    report.add_argument("--lang", choices=["de", "hu", "all"], default="all", help="nyelv")
+    report.add_argument("--out", default=".", help="célmappa")
+    report.add_argument("--label", help="az adatállomány megnevezése a fedőlapon")
+    report.add_argument("--run-id", help="futásazonosító a visszakövethetőséghez")
+    report.add_argument("--date", help="a riport dátuma (ÉÉÉÉ-HH-NN, alapérték: ma)")
+    report.add_argument("--approved-by", help="a jóváhagyó neve; nélküle a riport tervezet")
+    report.set_defaults(func=_report)
+
     powerbi = commands.add_parser(
         "powerbi-export", help="Power BI-próba (T13): Parquet, CSV, M-szkriptek, kontrollösszegek"
     )
@@ -140,6 +190,11 @@ def _parser() -> argparse.ArgumentParser:
         "frontend-demo", help="szintetikus demóadat a webes felülethez (JSON, a motorból)"
     )
     demo.add_argument("--out", default="frontend/src/data/demo", help="célmappa")
+    demo.add_argument(
+        "--pdf-out",
+        default="frontend/public/demo",
+        help="a demó Net Revenue Check PDF-ek mappája (üres = nem készül PDF)",
+    )
     demo.set_defaults(func=_frontend_demo)
 
     serve = commands.add_parser("serve", help="a motor HTTP-API-ja a webes felülethez (helyi)")
