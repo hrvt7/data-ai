@@ -17,8 +17,7 @@ export async function SourceNotice() {
             {t.app.demoBadge}
           </span>
           <span className="text-muted">·</span>
-          <span>{meta.company} szimulátor · seed {meta.seed} · motor v{meta.code_version}</span>
-          <span className="hidden text-muted xl:inline">— {t.app.demoNotice}</span>
+          <span title={t.app.demoNotice}>{meta.company}, kitalált adatok, nem valódi ügyfél</span>
         </p>
       </div>
     );

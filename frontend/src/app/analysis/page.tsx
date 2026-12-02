@@ -12,7 +12,7 @@ export default function AnalysisPage() {
   return (
     <>
       <PageHeader eyebrow="Elemzés" title="Elemzési modulok"
-        description="Minden modul egy üzleti kérdésre felel. Ahol a számítás még nem létezik a Python-motorban, a modul ezt jelzi, és nem mutat helyettesítő számot." />
+        description="Minden modul egy üzleti kérdésre felel." />
       <PageBody>
         <ol className="grid border-t border-line md:grid-cols-2">
           {MODULES.map((m, i) => (

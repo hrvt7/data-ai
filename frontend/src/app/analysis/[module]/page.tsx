@@ -85,40 +85,40 @@ async function SkuProfitability() {
 
 async function RevenueLeakage() {
   const source = getDataSource();
-  const [customers, products, totals, leakage, passThrough] = await Promise.all([
-    source.customers(), source.products(), source.customerTotals(), source.leakage(), source.passThrough(),
+  const [customers, products, totals, passThrough] = await Promise.all([
+    source.customers(), source.products(), source.customerTotals(), source.passThrough(),
   ]);
   const name = new Map(customers.map((c) => [c.customer_id, c.name]));
   const rows = [...totals].sort((a, b) => (b.discount_rate ?? 0) - (a.discount_rate ?? 0));
   if (!rows.length) return <NoData />;
   return (
     <>
-      <Section title="Levonások vevőnként (motor)" description="A listaártól a nettó-nettó árbevételig tartó levonások, EUR, teljes időszak."
+      <Section title="Levonások vevőnként" description="A listaártól a nettó-nettó árbevételig tartó levonások, EUR, teljes időszak."
         actions={<ExportButton fileName="levonasok.csv" headers={["customer_id", "vevo", "aremeltres_eur", "szamlan_szereplo_kedvezmeny_eur", "szamlan_kivuli_eur", "kedvezmenyrata"]}
           rows={rows.map((r) => [r.customer_id, name.get(r.customer_id) ?? r.customer_id, r.price_deviation_eur, r.on_invoice_discount_eur, r.off_invoice_eur, r.discount_rate])} />}>
-        <div className="-mx-5 overflow-x-auto sm:mx-0">
-          <table className="w-full min-w-[560px] text-[13px]">
-            <thead><tr className="border-b border-line-strong text-[11.5px] text-muted">
+        <div className="overflow-x-auto">
+          <table className="w-full text-[13px] sm:min-w-[560px]">
+            <thead><tr className="border-b border-line-strong text-[11.5px] text-ink-2">
               <th scope="col" className="py-2 text-left font-medium">Vevő</th>
-              <th scope="col" className="py-2 text-right font-medium">{t.measures.price_deviation_eur}</th>
+              <th scope="col" className="hidden py-2 text-right font-medium sm:table-cell">{t.measures.price_deviation_eur}</th>
               <th scope="col" className="py-2 text-right font-medium">{t.measures.on_invoice_discount_eur}</th>
               <th scope="col" className="py-2 text-right font-medium">{t.measures.off_invoice_eur}</th>
-              <th scope="col" className="py-2 text-right font-medium">{t.measures.discount_rate}</th></tr></thead>
+              <th scope="col" className="hidden py-2 text-right font-medium sm:table-cell">{t.measures.discount_rate}</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.customer_id} className="border-b border-line">
                   <td className="py-2"><Link href={`/customers/${r.customer_id}`} className="font-medium text-ink hover:text-accent">{name.get(r.customer_id)}</Link></td>
-                  <td className="num py-2 text-right">{eur(r.price_deviation_eur)}</td>
-                  <td className="num py-2 text-right">{eur(r.on_invoice_discount_eur)}</td>
-                  <td className="num py-2 text-right">{eur(r.off_invoice_eur)}</td>
-                  <td className="num py-2 text-right">{percent(r.discount_rate)}</td>
+                  <td className="num hidden whitespace-nowrap py-2 text-right sm:table-cell">{eur(r.price_deviation_eur)}</td>
+                  <td className="num whitespace-nowrap py-2 pl-3 text-right">{eur(r.on_invoice_discount_eur)}</td>
+                  <td className="num whitespace-nowrap py-2 pl-3 text-right">{eur(r.off_invoice_eur)}</td>
+                  <td className="num hidden whitespace-nowrap py-2 text-right sm:table-cell">{percent(r.discount_rate)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </Section>
-      <PassThroughView data={passThrough} truths={leakage}
+      <PassThroughView data={passThrough}
         names={Object.fromEntries(customers.map((c) => [c.customer_id, c.name]))}
         productNames={Object.fromEntries(products.map((p) => [p.sku_id, p.sku_name]))} />
     </>
@@ -167,8 +167,6 @@ function Method({ module }: { module: AnalysisModule }) {
         <div>
           <p className="eyebrow mb-1.5">Szükséges adat</p>
           <ul className="flex flex-col gap-1">{module.requires.map((r) => <li key={r}><code className="text-ink-2">{r}</code></li>)}</ul>
-          <p className="eyebrow mb-1 mt-4">Motor</p>
-          <p className="break-words"><code className="text-[12px] text-muted">{module.engine}</code></p>
         </div>
       </div>
     </Section>

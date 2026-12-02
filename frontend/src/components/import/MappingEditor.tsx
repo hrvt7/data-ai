@@ -59,7 +59,7 @@ export function MappingEditor({
                   <span className="eyebrow">Forrás (fájl vagy munkalap)</span>
                   <select className={select} value={entry?.source ?? EMPTY}
                     onChange={(e) => setTable(table, e.target.value ? { source: e.target.value, columns: {}, date_format: entry?.date_format ?? "iso", decimal: entry?.decimal ?? "." } : null)}>
-                    <option value={EMPTY}>— nincs —</option>
+                    <option value={EMPTY}>(nincs)</option>
                     {inspect.sources.map((s) => <option key={s.source_id} value={s.source_id}>{s.source_id} ({s.row_count} sor)</option>)}
                   </select>
                 </label>

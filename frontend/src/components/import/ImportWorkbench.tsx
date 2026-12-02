@@ -106,7 +106,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
       </Section>
 
       {files.length > 0 && (
-        <Section title="Kiválasztott fájlok" description="Böngészőben végzett formai előellenőrzés (fájltípus, méret, CSV-fejléc). A tartalmi validációt csak a Python-motor végzi."
+        <Section title="Kiválasztott fájlok" description="Formai előellenőrzés: fájltípus, méret, CSV-fejléc. A tartalmat a motor ellenőrzi a feldolgozáskor."
           actions={<button type="button" onClick={() => setFiles([])} className="inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-ink"><Trash2 size={13} /> Lista törlése</button>}>
           <ul className="flex flex-col">
             {files.map((f) => (
@@ -128,7 +128,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
         </Section>
       )}
 
-      <Section title="CRI-sablon" description="Üres, helyes fejlécű CSV letöltése táblánként. Az oszloplista a Python-motor sablondefiníciójából jön.">
+      <Section title="CRI-sablon" description="Üres, helyes fejlécű CSV letöltése táblánként.">
         <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
           {[...template.required.map((t) => [t, true] as const), ...template.optional.map((t) => [t, false] as const)].map(([table, required]) => (
             <div key={table} className="flex items-start justify-between gap-3 border-b border-line py-2.5">

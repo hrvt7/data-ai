@@ -56,7 +56,7 @@ export function DataTable<T>({
 
   return (
     <div className="-mx-5 overflow-x-auto sm:mx-0">
-      <table className="w-full min-w-[560px] border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[13px] sm:min-w-[560px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr className="border-b border-line-strong">
@@ -106,7 +106,7 @@ export function DataTable<T>({
                 {columns.map((c, i) => (
                   <td
                     key={c.key}
-                    className={`px-3 py-2.5 align-middle first:pl-5 sm:first:pl-0 ${c.align === "right" ? "num text-right" : ""} ${
+                    className={`px-3 py-2.5 align-middle first:pl-5 sm:first:pl-0 ${c.align === "right" ? "num whitespace-nowrap text-right" : ""} ${
                       c.hideBelow ? hide[c.hideBelow] : ""
                     } ${c.className ?? ""}`}
                   >

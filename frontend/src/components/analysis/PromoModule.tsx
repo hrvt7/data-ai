@@ -55,7 +55,7 @@ export function PromoModule({ data, customerNames, productNames }: {
   const mechColumns: Column<PromoSummary & { key: string }>[] = [
     { key: "m", header: "Mechanika · mélység", render: mechanicLabel, sortValue: mechanicLabel },
     { key: "n", header: "Akció", align: "right", render: (r) => integer(r.promo_count), sortValue: (r) => r.promo_count },
-    { key: "u", header: "Medián uplift", align: "right", render: (r) => times(r.median_uplift), sortValue: (r) => r.median_uplift },
+    { key: "u", header: "Medián uplift", align: "right", hideBelow: "sm", render: (r) => times(r.median_uplift), sortValue: (r) => r.median_uplift },
     { key: "p", header: "Megtérült", align: "right", hideBelow: "sm",
       render: (r) => `${integer(r.paid_off_count)} / ${integer(r.evaluable_count)}`, sortValue: (r) => r.evaluable_count ? r.paid_off_count / r.evaluable_count : null },
     { key: "i", header: "Ráfordítás", align: "right", hideBelow: "md", render: (r) => eur(r.investment_eur + r.fee_eur), sortValue: (r) => r.investment_eur + r.fee_eur },
@@ -65,11 +65,11 @@ export function PromoModule({ data, customerNames, productNames }: {
   ];
 
   const promoColumns: Column<PromoResult>[] = [
-    { key: "week", header: "Hét", render: (p) => <span className="num">{p.start_date}</span>, sortValue: (p) => p.start_date },
+    { key: "week", header: "Hét", hideBelow: "sm", render: (p) => <span className="num">{p.start_date}</span>, sortValue: (p) => p.start_date },
     { key: "who", header: "Vevő · termék", render: (p) => `${customerNames[p.customer_id] ?? p.customer_id} · ${productNames[p.sku_id] ?? p.sku_id}`,
       sortValue: (p) => `${customerNames[p.customer_id]}${productNames[p.sku_id]}` },
     { key: "mech", header: "Mechanika", hideBelow: "lg", render: (p) => <span className="text-ink-2">{mechanicLabel(p)}</span> },
-    { key: "upl", header: "Uplift", align: "right", render: (p) => times(p.uplift), sortValue: (p) => p.uplift },
+    { key: "upl", header: "Uplift", align: "right", hideBelow: "sm", render: (p) => times(p.uplift), sortValue: (p) => p.uplift },
     { key: "inv", header: "Ráfordítás", align: "right", hideBelow: "md",
       render: (p) => (p.investment_eur === null ? "–" : eur(p.investment_eur + p.fee_eur)), sortValue: (p) => (p.investment_eur ?? 0) + p.fee_eur },
     { key: "inc", header: "Többletfedezet", align: "right", sortValue: (p) => p.incremental_contribution_eur,

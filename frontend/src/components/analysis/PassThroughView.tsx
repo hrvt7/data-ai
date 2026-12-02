@@ -8,19 +8,17 @@ import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Section } from "@/components/ui/Section";
 import { EmptyState } from "@/components/ui/States";
 import { eur, eurPrecise, integer } from "@/lib/format";
-import type { LeakageTruth, PassThrough, PassThroughCustomer, PassThroughFinding } from "@/types/cri";
+import type { PassThrough, PassThroughCustomer, PassThroughFinding } from "@/types/cri";
 
 const price = (v: number | null, currency: string) =>
   v === null ? "–" : currency === "EUR" ? eurPrecise(v) : `${v.toLocaleString("hu-HU", { minimumFractionDigits: 2 })} ${currency}`;
 
-/** Engine detection of late price pass-through; in the demo also checked against the planted truths. */
-export function PassThroughView({ data, names, productNames, truths }: {
+/** Engine detection of late price pass-through (the simulator truths are checked in the engine's tests, not shown here). */
+export function PassThroughView({ data, names, productNames }: {
   data: PassThrough;
   names: Record<string, string>;
   productNames: Record<string, string>;
-  truths: LeakageTruth[];
 }) {
-  const truthOf = new Map(truths.map((t) => [t.customer_id, t.value_eur]));
   const summary = data.by_customer;
   if (!summary.length) {
     return <EmptyState title="Az adatban nincs listaár-emelés.">Árszivárgást akkor keres a motor, ha a dim_price_list egy terméknél magasabb új árat tartalmaz.</EmptyState>;
@@ -36,14 +34,6 @@ export function PassThroughView({ data, names, productNames, truths }: {
       render: (r) => (r.not_passed_through_count ? <Badge tone="warning">{r.not_passed_through_count} termék</Badge> : "–") },
     { key: "l", header: "Bevételkiesés", align: "right", sortValue: (r) => r.leakage_eur,
       render: (r) => <span className={r.leakage_eur > 0 ? "text-negative" : "text-faint"}>{r.leakage_eur > 0 ? `−${eur(r.leakage_eur)}` : "0 €"}</span> },
-    ...(truths.length
-      ? [{ key: "t", header: "Szimulátor-igazság", align: "right" as const, hideBelow: "md" as const,
-          render: (r: PassThroughCustomer) => {
-            const truth = truthOf.get(r.customer_id) ?? 0;
-            const ok = Math.abs(truth - r.leakage_eur) < 0.01;
-            return <span className="inline-flex items-center gap-2">{truth ? `−${eur(truth)}` : "0 €"} <Badge tone={ok ? "positive" : "negative"}>{ok ? "egyezik" : "eltér"}</Badge></span>;
-          } }]
-      : []),
   ];
   const findingCols: Column<PassThroughFinding & { key: string }>[] = [
     { key: "c", header: "Vevő · termék", render: (f) => `${names[f.customer_id] ?? f.customer_id} · ${productNames[f.sku_id] ?? f.sku_id}`,

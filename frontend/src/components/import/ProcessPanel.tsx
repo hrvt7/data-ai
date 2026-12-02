@@ -83,7 +83,7 @@ export function ProcessPanel({
           <div className="text-[13px]">
             <p className="font-medium text-ink">Feldolgozás a Python-motorral: nincs összekötve</p>
             <p className="text-muted">
-              Ez a telepítés demóadattal fut; a fájlok nem hagyják el a böngészőt. Valódi feldolgozáshoz futtasd a felületet helyben a motor API-jával (docs/frontend-architecture.md).
+              Demó mód: a böngésző csak a fájlok formáját ellenőrzi, feldolgozás nem történik, és a fájlok nem hagyják el a gépet. Valódi feldolgozáshoz a motornak futnia kell.
             </p>
           </div>
         </div>
@@ -198,7 +198,7 @@ function Result({ step }: { step: Step }) {
     return (
       <p className="flex items-start gap-2 text-[13px] text-ink">
         <ShieldAlert size={15} className="mt-0.5 shrink-0 text-warning" aria-hidden />
-        <span>{u.upload_id}: {u.message}. Az adat nem került elemzésre (ADR 0011). <Link href={`/quality?upload=${u.upload_id}`} className="text-accent hover:underline">Hibalista →</Link></span>
+        <span>{u.upload_id}: {u.message}. Az adat nem került elemzésre. <Link href={`/quality?upload=${u.upload_id}`} className="text-accent hover:underline">Hibalista →</Link></span>
       </p>
     );
   return (
