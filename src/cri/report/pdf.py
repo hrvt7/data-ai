@@ -72,6 +72,7 @@ class ReportMeta:
     run_id: str | None = None
     code_version: str | None = None
     approved_by: str | None = None
+    synthetic: bool = False
 
 
 def _register_fonts() -> None:
