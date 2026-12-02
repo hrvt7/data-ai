@@ -62,3 +62,23 @@ A Riportok oldalon, feltöltésenként és nyelvenként:
 4. **Riport:** a fekvő riport az AI-szöveget a szabályalapú címek helyére teszi, az értelmezéseket a címek alá, a megállapításokat külön „Elemzői értékelés” oldalra. Minden AI-szöveg jelölve van (tervezet vagy jóváhagyott). Nyomtatás előtt újra fut a számellenőrzés.
 
 API: `GET|POST|PUT /api/uploads/{id}/interpretation?lang=de|hu`. A kulcs a `.env` fájlban van (`ANTHROPIC_API_KEY`); nélküle a POST 503-at ad, a riport AI-szöveg nélkül készül.
+
+## Commercial Pulse – havi riport (ADR 0018)
+
+Egy hónap (alapból a legutolsó) az előző év azonos hónapjához mérve; ha ez nincs az adatban, az előző hónaphoz. Hét oldal:
+
+1. borító;
+2. mutatótábla 13 havi trenddel;
+3. árbevétel-híd;
+4. vevők (a figyelendők kiemelve);
+5. a hónapban indult akciók;
+6. figyelendő pontok;
+7. módszertan.
+
+Figyelendő az a vevő, amelynek negatív a fedezeti hányada, vagy legalább 2 százalékponttal romlott. Ide kerülnek a hónap végén még nyitott áremelések és a veszteséges akciók is.
+
+```bash
+uv run cri pulse <adatbázis> --client "Ügyfél" --month 2026-11 --out riport
+```
+
+API: `GET /api/uploads/{id}/pulse?lang=de|hu[&month=ÉÉÉÉ-HH][&approved_by=Név]`.

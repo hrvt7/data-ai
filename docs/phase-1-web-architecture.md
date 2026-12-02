@@ -87,6 +87,7 @@ A W01–W10 lényegében kész: motor-munkaterület és pipeline (W02), árlépc
 | W16 | Lehetőség-becslés (**kész**) | számlán kívüli többlet csatornatársakhoz, veszteséges akciótípusok, késve átvezetett áremelés, évesítve (ADR 0015) |
 | W17 | Prémium fekvő PDF (**kész**) | HTML-ből Chromiummal, akciócímekkel, RGM-ábrákkal, akciótervvel, vevői adatlappal (ADR 0016) |
 | W18 | AI-értelmezés (**kész**) | Claude-szöveg a motor eredményeiből, számellenőrzéssel, Fruzsina jóváhagyásával (ADR 0017) |
+| W19 | Commercial Pulse (**kész**) | havi riport: a hónap az előző év azonos hónapjához, árbevétel-híd, vevők, akciók, figyelendő pontok (ADR 0018) |
 | T13 | Power BI-próba (a Phase 0-ból áthozva) | Windowson, `docs/spikes/powerbi-parquet.md` szerint |
 
 ## 4. Design-irány

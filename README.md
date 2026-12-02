@@ -24,7 +24,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/metrics.md](docs/metrics.md) | A Metric Library módszertana: árlépcső, PVM, akcióértékelés, bevételszivárgás |
 | [docs/report.md](docs/report.md) | Net Revenue Check PDF-riport: tartalom, parancsok, jóváhagyás |
 | [docs/frontend-architecture.md](docs/frontend-architecture.md) | Webes felület: oldalak, adatforrás-adapter, Vercel, API-integráció terve |
-| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0017) |
+| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0018) |
 
 ---
 
@@ -91,6 +91,8 @@ uv run cri powerbi-export data/generated/seed-42/clean   # Power BI-próba fájl
 uv run cri report data/generated/seed-42/clean --client "Alpenkorn Foods" --out riport
                                                    # Net Revenue Check: prémium fekvő riport + részletes
                                                    # melléklet, német + magyar (tervezet); Chrome kell hozzá
+uv run cri pulse data/generated/seed-42/clean --client "Alpenkorn Foods" --month 2026-11 --out riport
+                                                   # Commercial Pulse havi riport
 ```
 
 ---

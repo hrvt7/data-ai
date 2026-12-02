@@ -21,3 +21,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0015](0015-opportunity-sizing.md) | Lehetőség-becslés a motorban | Elfogadva |
 | [0016](0016-premium-report-html-chromium.md) | Prémium fekvő riport HTML-ből, Chromiummal | Elfogadva |
 | [0017](0017-ai-interpretation.md) | AI-értelmezés Claude-dal, számellenőrzéssel és jóváhagyással | Elfogadva |
+| [0018](0018-commercial-pulse.md) | Commercial Pulse havi követő riport | Elfogadva |
