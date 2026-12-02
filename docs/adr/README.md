@@ -17,3 +17,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0011](0011-workspace-and-processing-rules.md) | Munkaterület ügyfelenként és ideiglenes feldolgozási szabály | Elfogadva |
 | [0012](0012-frontend-vercel-demo-adapter.md) | Webes felület a `frontend/` mappában, Vercel, adatforrás-adapter | Elfogadva |
 | [0013](0013-client-format-mapping.md) | Ügyfélformátum hozzárendelése a CRI-sablonhoz | Javasolt |
+| [0014](0014-pdf-report-reportlab.md) | PDF-riport ReportLabbal, beágyazott IBM Plex betűkkel | Elfogadva |
