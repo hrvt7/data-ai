@@ -17,6 +17,7 @@ Egy elemző (Fruzsina) egy ügyfél ERP-exportjából determinisztikusan, vissza
 | Core | DuckDB `core` séma | Validált csillagséma kulcsokkal, `list_price_eur` és `*_eur` értékekkel | T03 (séma); a szimulátor saját adatát betölti (T06–T08); ügyféladat: Phase 1 (P1-02) |
 | Metric Library | `src/cri/metrics/` (később) | Tesztelt számítások → `gold_*` táblák, `run_id`-val; első elem az árlépcső | Phase 1 (P1-03–P1-05) |
 | Export | Parquet / CSV + `control_totals.csv` | Átadás a Power BI-nak (ADR 0003) | T13 próba előkészítve (`cri powerbi-export`); Phase 1 (P1-06) |
+| BI (Metabase) | Parquet + `catalog.sql`, `workspace/bi/current/` | Önkiszolgáló elemzés böngészőben, Macen is (ADR 0019) | Kész: automatikus frissítés hibátlan feltöltés után, `cri bi-export`, `tools/metabase/` |
 | Riport | PDF | Vezetői riport ugyanazokból a gold táblákból | Phase 1 |
 | Learning Mode | `src/cri/learning/`, `learning/lessons/` | Leckék, determinisztikus ellenőrző, notebookok | T10–T12 (L01–L03) |
 | Szimulátor | `src/cri/simulator/` | Alpenkorn Foods tesztadat beépített igazságokkal és szándékos hibákkal | T06–T09 |

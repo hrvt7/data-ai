@@ -40,3 +40,17 @@ Ha a fájlok nem a CRI-sablon szerint érkeznek, a feltöltéshez egy **hozzáre
 - A pipeline, ha talál `mapping.json`-t, azzal olvassa be a fájlokat; a naplóban ott a tábla ← forrás párosítás.
 - Nyers sor: `source_file` = `fájl` vagy `fájl#munkalap`, `source_row` = az eredeti adatsor sorszáma (az üres sorokat átugorva is az eredeti).
 - Minta: `data/samples/ugyfelformatum/`.
+
+## BI-táblák a Metabase-hez (ADR 0019)
+
+Minden hibátlan feltöltés után a motor Parquet-táblákat ír a feltöltés `bi/` mappájába, és átmásolja őket a munkaterület `bi/current/` mappájába, amelyet a Metabase olvas. Ha ez nem sikerül, a feltöltés akkor is kész, a naplóban figyelmeztetés jelenik meg.
+
+```bash
+uv run cri bi-export                     # a legutóbbi hibátlan feltöltésből
+uv run cri bi-export --upload up-00003   # egy megadott feltöltésből
+tools/metabase/setup.sh                  # első alkalommal: Java, Metabase, driver, katalógus
+tools/metabase/start.sh                  # indítás: http://localhost:3001
+uv run --no-project python tools/metabase/configure.py   # első indítás után: admin, adatbázis, dashboard
+```
+
+A belépési adatok a `tools/metabase/.local/admin.txt` fájlban vannak (nincs gitben). A Metabase csak megjelenít: a kérdések a motor kiszámolt mezőit összegzik, új képletet nem tartalmaznak.

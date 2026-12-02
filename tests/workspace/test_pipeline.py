@@ -186,3 +186,14 @@ def test_every_rule_has_a_category() -> None:
     assert {category_of(rule) for rule in RULES} <= set(CATEGORIES)
     with pytest.raises(KeyError):
         category_of("NO_SUCH_RULE")
+
+
+def test_a_ready_upload_refreshes_the_bi_tables(ws: Workspace, golden_files) -> None:
+    """After a clean upload the stable BI folder (Metabase, ADR 0019) is up to date."""
+    client = ws.create_client("Golden Test")
+    upload = process_upload(ws, ws.create_upload(client["client_id"], golden_files)["upload_id"])
+    assert upload["status"] == "ready", upload["message"]
+    assert not [e for e in ws.events(upload["upload_id"]) if e["step"] == "bi"]
+    current = ws.root / "bi" / "current"
+    assert (current / "catalog.sql").is_file()
+    assert (current / "gold_price_waterfall.parquet").stat().st_size > 0

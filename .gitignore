@@ -42,3 +42,6 @@ powerbi/**/.pbi/cache.abf
 
 # Phase 1: helyi munkaterület (ügyféladatok) – soha nem kerül gitbe
 /workspace/
+
+# Metabase (ADR 0019): letöltött Java, Metabase, driver, saját adatbázis, admin jelszó
+tools/metabase/.local/

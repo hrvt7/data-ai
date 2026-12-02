@@ -23,6 +23,7 @@ from pathlib import Path
 
 import cri
 from cri import db
+from cri.bi import CURRENT_DIR, export_bi, publish
 from cri.load import insert_raw, load_core
 from cri.quality.categories import CATEGORIES, category_of
 from cri.quality.rules import RULES
@@ -191,6 +192,11 @@ def process_upload(ws: Workspace, upload_id: str) -> dict:
                 upload_id, "info", "core", f"Validált réteg betöltve ({first}–{last} naptárral)."
             )
             status, message = "ready", "Feldolgozva, elemezhető"
+            try:  # BI tables for Metabase (ADR 0019); never blocks the upload itself
+                export_bi(con, folder / "bi")
+                publish(folder / "bi", ws.root / CURRENT_DIR)
+            except Exception as error:  # reported, not fatal
+                ws.log(upload_id, "warning", "bi", f"A BI-táblák írása nem sikerült: {error}")
 
         (folder / "manifest.json").write_text(
             json.dumps(
