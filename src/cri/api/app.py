@@ -17,8 +17,10 @@ from pydantic import BaseModel
 
 import cri
 from cri import db
+from cri.ai import AIUnavailableError, draft_interpretation, report_facts
+from cri.ai import store as ai_store
 from cri.report import LANGUAGES, ReportMeta, net_revenue_check
-from cri.report.premium import BrowserMissingError, premium_report
+from cri.report.premium import BrowserMissingError, build_premium, premium_report
 from cri.schema.contracts import RAW_TABLES
 from cri.views import (
     activity_view,
@@ -46,6 +48,13 @@ DEFAULT_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
 DATASET_FILE = "dataset.json"
 #: Bump when the dataset view gains or changes fields, so cached files are rebuilt.
 VIEWS_VERSION = 4
+
+
+class InterpretationIn(BaseModel):
+    """Edited AI interpretation; ``approved_by`` makes it the approved version."""
+
+    content: dict
+    approved_by: str | None = None
 
 
 class ClientIn(BaseModel):
@@ -97,7 +106,9 @@ def report_filename(upload: dict, lang: str, approved: bool, kind: str = "premiu
 
 
 def create_app(
-    workspace: Workspace | None = None, origins: tuple[str, ...] | None = None
+    workspace: Workspace | None = None,
+    origins: tuple[str, ...] | None = None,
+    ai_client: object | None = None,
 ) -> FastAPI:
     """Build the API on a workspace (default: ``CRI_WORKSPACE`` or ``./workspace``)."""
     ws = workspace or Workspace(Path(os.environ.get("CRI_WORKSPACE", "workspace")))
@@ -285,15 +296,81 @@ def create_app(
         cached.write_text(json.dumps(payload, ensure_ascii=False, default=str), "utf-8")
         return payload
 
+    def facts_of(upload_id: str, lang: str) -> tuple[dict, Path, dict]:
+        if lang not in LANGUAGES:
+            raise HTTPException(422, f"Ismeretlen nyelv: {lang!r}; lehetséges: de, hu.")
+        upload, folder = ready_folder(upload_id)
+        con = db.connect(folder / DATABASE_NAME, read_only=True)
+        try:
+            facts = report_facts(build_premium(con), lang)
+        finally:
+            con.close()
+        return upload, folder, facts
+
+    @app.get("/api/uploads/{upload_id}/interpretation")
+    def get_interpretation(upload_id: str, lang: str = "de") -> dict:
+        """The stored AI interpretation of a ready upload (404 if none yet)."""
+        _, folder, facts = facts_of(upload_id, lang)
+        record = ai_store.load(folder, lang, facts)
+        if record is None:
+            raise HTTPException(404, "Ehhez a feltöltéshez és nyelvhez még nincs AI-értelmezés.")
+        return record | {"pages": facts["pages"]}
+
+    @app.post("/api/uploads/{upload_id}/interpretation", status_code=201)
+    def create_interpretation(upload_id: str, lang: str = "de") -> dict:
+        """Ask Claude for a new draft (replaces the earlier text of this language)."""
+        _, folder, facts = facts_of(upload_id, lang)
+        try:
+            draft = draft_interpretation(facts, client=ai_client)
+        except AIUnavailableError as error:
+            raise HTTPException(503, str(error)) from error
+        record = ai_store.save_draft(folder, draft, facts, ws.clock())
+        ws.log(
+            upload_id,
+            "info",
+            "ai",
+            f"AI-értelmezés tervezete ({lang}, {draft.model}); {draft.check.numbers} szám "
+            f"ellenőrizve, {len(draft.dropped)} szövegrész elvetve.",
+        )
+        return record | {"pages": facts["pages"]}
+
+    @app.put("/api/uploads/{upload_id}/interpretation")
+    def save_interpretation(upload_id: str, body: InterpretationIn, lang: str = "de") -> dict:
+        """Save an edited interpretation; with ``approved_by`` it is approved."""
+        _, folder, facts = facts_of(upload_id, lang)
+        try:
+            record = ai_store.approve(
+                folder, lang, body.content, facts, ws.clock(), body.approved_by
+            )
+        except FileNotFoundError as error:
+            raise HTTPException(404, str(error)) from error
+        except ai_store.InterpretationRejected as error:
+            return JSONResponse(
+                status_code=422, content={"detail": str(error), "problems": error.problems}
+            )
+        if record["status"] == "approved":
+            ws.log(
+                upload_id,
+                "info",
+                "ai",
+                f"AI-értelmezés jóváhagyva ({lang}): {record['approved_by']}.",
+            )
+        return record | {"pages": facts["pages"]}
+
     @app.get("/api/uploads/{upload_id}/report")
     def report(
-        upload_id: str, lang: str = "de", approved_by: str | None = None, kind: str = "premium"
+        upload_id: str,
+        lang: str = "de",
+        approved_by: str | None = None,
+        kind: str = "premium",
+        ai: bool = True,
     ) -> Response:
         """The Net Revenue Check PDF of a ready upload: ``premium`` (landscape, ADR 0016)
         or ``detail`` (portrait appendix with full tables, ADR 0014).
 
-        Without ``approved_by`` the PDF is marked as a draft on every page. Each report
-        is noted in the upload's processing log.
+        Without ``approved_by`` the PDF is marked as a draft on every page. With ``ai``
+        (default) a stored AI interpretation is included, marked as draft or approved.
+        Each report is noted in the upload's processing log.
         """
         if lang not in LANGUAGES:
             raise HTTPException(422, f"Ismeretlen riportnyelv: {lang!r}; lehetséges: de, hu.")
@@ -313,14 +390,19 @@ def create_app(
             approved_by=approver,
         )
         con = db.connect(folder / DATABASE_NAME, read_only=True)
+        interpretation = ai_store.load(folder, lang) if ai and kind == "premium" else None
         try:
             pdf = (
-                premium_report(con, meta, lang)
+                premium_report(con, meta, lang, interpretation)
                 if kind == "premium"
                 else net_revenue_check(con, meta, lang)
             )
         except BrowserMissingError as error:
             raise HTTPException(503, str(error)) from error
+        except ValueError as error:
+            raise HTTPException(
+                409, f"Az AI-értelmezés nem egyezik a számokkal: {error}"
+            ) from error
         finally:
             con.close()
         status = f"jóváhagyta: {approver}" if approver else "tervezet"

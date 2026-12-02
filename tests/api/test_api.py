@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ pytest.importorskip("fastapi")
 
 from fastapi.testclient import TestClient
 
+from cri import db
 from cri.api import create_app
 from cri.workspace.catalog import Workspace
 
@@ -208,3 +210,53 @@ def test_report_pdf_draft_and_approved(api: TestClient, ready: dict) -> None:
     )
     messages = [e["message"] for e in api.get(f"/api/uploads/{uid}/events").json()]
     assert "Net Revenue Check részletes melléklet (de, tervezet)." in messages
+
+
+def test_ai_interpretation_flow(tmp_path: Path) -> None:
+    """Draft (fake model), refused edit, approval, and the report includes it (ADR 0017)."""
+    from ai.test_ai_interpretation import FakeClient, good_content
+    from cri.learning.datasets import dataset_path
+    from cri.report.premium import build_premium
+
+    con = db.connect(dataset_path("golden", tmp_path / "g"), read_only=True)
+    try:
+        content = good_content(build_premium(con))
+    finally:
+        con.close()
+    ticks = iter(range(10_000))
+    ws = Workspace(tmp_path / "ws", clock=lambda: datetime(2026, 12, 1, 9, 0, next(ticks) % 60))
+    api = TestClient(create_app(ws, origins=(), ai_client=FakeClient(content)))
+    client = api.post("/api/clients", json={"name": "Arany Kft."}).json()
+    upload = api.post(f"/api/clients/{client['client_id']}/uploads", files=golden_files()).json()
+    uid = api.post(f"/api/uploads/{upload['upload_id']}/process").json()["upload_id"]
+
+    assert api.get(f"/api/uploads/{uid}/interpretation?lang=hu").status_code == 404
+    draft = api.post(f"/api/uploads/{uid}/interpretation?lang=hu")
+    assert draft.status_code == 201
+    assert draft.json()["status"] == "draft"
+    assert "waterfall" in draft.json()["pages"]
+
+    bad = json.loads(json.dumps(content))
+    bad["notes"]["customers"] = "Kitalált szám: 31 337 €."
+    refused = api.put(f"/api/uploads/{uid}/interpretation?lang=hu", json={"content": bad})
+    assert refused.status_code == 422
+    assert refused.json()["problems"][0]["number"] == "31337"
+
+    ok = api.put(
+        f"/api/uploads/{uid}/interpretation?lang=hu",
+        json={"content": content, "approved_by": "Fruzsina"},
+    )
+    assert (ok.json()["status"], ok.json()["approved_by"]) == ("approved", "Fruzsina")
+    assert api.get(f"/api/uploads/{uid}/interpretation?lang=hu").json()["status"] == "approved"
+    messages = [e["message"] for e in api.get(f"/api/uploads/{uid}/events").json()]
+    assert "AI-értelmezés jóváhagyva (hu): Fruzsina." in messages
+    report = api.get(f"/api/uploads/{uid}/report?lang=hu")
+    assert report.status_code == 200 and report.content.startswith(b"%PDF-")
+
+
+def test_ai_without_key_is_503(api: TestClient, ready: dict, monkeypatch, tmp_path) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    response = api.post(f"/api/uploads/{ready['upload_id']}/interpretation?lang=de")
+    assert response.status_code == 503
+    assert "API-kulcs" in response.json()["detail"]
