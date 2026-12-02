@@ -1,4 +1,5 @@
-"""Command line: ``cri generate``, ``cri validate``, ``cri report``, ``cri powerbi-export``
+"""Command line: ``cri generate``, ``cri validate``, ``cri report``, ``cri pulse``,
+``cri powerbi-export``
 and ``cri learn check|hint|build``.
 
 Built on argparse (CLAUDE.md: no click/typer). Messages are in Hungarian. Exit code
@@ -104,6 +105,51 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _pulse(args: argparse.Namespace) -> int:
+    import datetime as dt
+
+    import cri
+    from cri import db
+    from cri.report import LANGUAGES, ReportMeta
+    from cri.report.premium import BrowserMissingError
+    from cri.report.pulse import pulse_report
+
+    path = Path(args.path)
+    database = path / "alpenkorn.duckdb" if path.is_dir() else path
+    if not database.is_file():
+        print(f"Nem találom az adatbázist: {database}", file=sys.stderr)
+        return 2
+    meta = ReportMeta(
+        client_name=args.client,
+        report_date=args.date or dt.date.today().isoformat(),
+        dataset_label=args.label,
+        run_id=args.run_id,
+        code_version=cri.__version__,
+        approved_by=(args.approved_by or "").strip() or None,
+        synthetic=args.synthetic,
+    )
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    langs = LANGUAGES if args.lang == "all" else (args.lang,)
+    con = db.connect(database, read_only=True)
+    try:
+        for lang in langs:
+            pdf = pulse_report(con, meta, lang, args.month)
+            name = f"commercial-pulse_{args.month or 'latest'}_{lang}"
+            target = out / f"{name}{'' if meta.approved_by else '_draft'}.pdf"
+            target.write_bytes(pdf)
+            print(f"Commercial Pulse: {target}")
+    except BrowserMissingError as error:
+        print(f"Hiba: {error}", file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print(f"Hiba: {error}", file=sys.stderr)
+        return 2
+    finally:
+        con.close()
+    return 0
+
+
 def _powerbi_export(args: argparse.Namespace) -> int:
     from cri.powerbi import export_spike
 
@@ -199,6 +245,19 @@ def _parser() -> argparse.ArgumentParser:
         "--synthetic", action="store_true", help="szintetikus demóadat jelölése a riportban"
     )
     report.set_defaults(func=_report)
+
+    pulse = commands.add_parser("pulse", help="Commercial Pulse havi riport (ADR 0018)")
+    pulse.add_argument("path", help="futási mappa vagy .duckdb fájl (betöltött core réteggel)")
+    pulse.add_argument("--client", required=True, help="az ügyfél neve a fedőlapon")
+    pulse.add_argument("--month", help="tárgyhónap ÉÉÉÉ-HH (alapérték: a legutolsó)")
+    pulse.add_argument("--lang", choices=["de", "hu", "all"], default="all", help="nyelv")
+    pulse.add_argument("--out", default=".", help="célmappa")
+    pulse.add_argument("--label", help="az adatállomány megnevezése")
+    pulse.add_argument("--run-id", help="futásazonosító")
+    pulse.add_argument("--date", help="a riport dátuma (ÉÉÉÉ-HH-NN, alapérték: ma)")
+    pulse.add_argument("--approved-by", help="a jóváhagyó neve; nélküle a riport tervezet")
+    pulse.add_argument("--synthetic", action="store_true", help="szintetikus demóadat jelölése")
+    pulse.set_defaults(func=_pulse)
 
     powerbi = commands.add_parser(
         "powerbi-export", help="Power BI-próba (T13): Parquet, CSV, M-szkriptek, kontrollösszegek"

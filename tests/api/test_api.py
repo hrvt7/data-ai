@@ -265,3 +265,18 @@ def test_ai_without_key_is_503(api: TestClient, ready: dict, monkeypatch, tmp_pa
     response = api.post(f"/api/uploads/{ready['upload_id']}/interpretation?lang=de")
     assert response.status_code == 503
     assert "API-kulcs" in response.json()["detail"]
+
+
+def test_pulse_pdf(api: TestClient, ready: dict) -> None:
+    """Commercial Pulse of the newest month (golden: April 2026, compared with March)."""
+    uid = ready["upload_id"]
+    response = api.get(f"/api/uploads/{uid}/pulse?lang=hu")
+    assert response.status_code == 200
+    assert response.content.startswith(b"%PDF-")
+    assert response.headers["content-disposition"] == (
+        f'attachment; filename="commercial-pulse_arany-kft_{uid}_hu_draft.pdf"'
+    )
+    assert api.get(f"/api/uploads/{uid}/pulse?month=2030-01").status_code == 404
+    assert api.get(f"/api/uploads/{uid}/pulse?month=jan").status_code == 422
+    messages = [e["message"] for e in api.get(f"/api/uploads/{uid}/events").json()]
+    assert "Commercial Pulse (utolsó hónap, hu, tervezet)." in messages

@@ -21,6 +21,7 @@ from cri.ai import AIUnavailableError, draft_interpretation, report_facts
 from cri.ai import store as ai_store
 from cri.report import LANGUAGES, ReportMeta, net_revenue_check
 from cri.report.premium import BrowserMissingError, build_premium, premium_report
+from cri.report.pulse import pulse_report
 from cri.schema.contracts import RAW_TABLES
 from cri.views import (
     activity_view,
@@ -101,7 +102,8 @@ def report_filename(upload: dict, lang: str, approved: bool, kind: str = "premiu
         or "client"
     )
     draft = "" if approved else "_draft"
-    prefix = "net-revenue-check" if kind == "premium" else "net-revenue-check-detail"
+    prefix = {"premium": "net-revenue-check", "detail": "net-revenue-check-detail",
+              "pulse": "commercial-pulse"}[kind]  # fmt: skip
     return f"{prefix}_{slug}_{upload['upload_id']}_{lang}{draft}.pdf"
 
 
@@ -428,6 +430,54 @@ def create_app(
         )
         ws.log(upload_id, "info", "report", f"{label} ({lang}, {status}).")
         name = report_filename(upload, lang, approver is not None, kind)
+        return Response(
+            pdf,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
+
+    @app.get("/api/uploads/{upload_id}/pulse")
+    def pulse(
+        upload_id: str,
+        lang: str = "de",
+        month: str | None = None,
+        approved_by: str | None = None,
+    ) -> Response:
+        """The Commercial Pulse PDF of one month of a ready upload (default: the newest)."""
+        if lang not in LANGUAGES:
+            raise HTTPException(422, f"Ismeretlen riportnyelv: {lang!r}; lehetséges: de, hu.")
+        if month is not None and not re.fullmatch(r"\d{4}-\d{2}", month):
+            raise HTTPException(422, f"A hónap formátuma ÉÉÉÉ-HH, nem {month!r}.")
+        approver = (approved_by or "").strip() or None
+        upload, folder = ready_folder(upload_id)
+        now = ws.clock()
+        meta = ReportMeta(
+            client_name=upload["client_name"],
+            report_date=(now.astimezone() if now.tzinfo else now).date().isoformat(),
+            dataset_label=upload["label"],
+            run_id=upload["run_id"],
+            code_version=cri.__version__,
+            approved_by=approver,
+        )
+        con = db.connect(folder / DATABASE_NAME, read_only=True)
+        try:
+            pdf = pulse_report(con, meta, lang, month)
+        except BrowserMissingError as error:
+            raise HTTPException(503, str(error)) from error
+        except ValueError as error:
+            raise HTTPException(404, f"Nincs adat a kért hónapban: {month}.") from error
+        finally:
+            con.close()
+        status = f"jóváhagyta: {approver}" if approver else "tervezet"
+        ws.log(
+            upload_id,
+            "info",
+            "report",
+            f"Commercial Pulse ({month or 'utolsó hónap'}, {lang}, {status}).",
+        )
+        name = report_filename(upload, lang, approver is not None, "pulse")
+        if month:
+            name = name.replace("commercial-pulse_", f"commercial-pulse-{month}_")
         return Response(
             pdf,
             media_type="application/pdf",
