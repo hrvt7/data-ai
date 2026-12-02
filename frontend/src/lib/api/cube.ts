@@ -49,7 +49,7 @@ export const EMPTY_DATASET: Dataset = {
 
 type CubeMethods = Pick<
   DataSource,
-  "customers" | "products" | "months" | "overview" | "pvm" | "promotions" | "passThrough" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
+  "customers" | "products" | "months" | "overview" | "pvm" | "promotions" | "passThrough" | "headlines" | "customerTotals" | "skuTotals" | "customerDetail" | "productDetail"
 >;
 
 /** Builds the analysis methods of a DataSource from a dataset loader. */
@@ -70,6 +70,9 @@ export function cubeMethods(load: () => Promise<Dataset>): CubeMethods {
     },
     async pvm() {
       return (await load()).pvm ?? [];
+    },
+    async headlines() {
+      return (await load()).headlines ?? null;
     },
     async passThrough() {
       return (await load()).pass_through ?? EMPTY_PASS_THROUGH;

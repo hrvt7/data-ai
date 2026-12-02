@@ -11,6 +11,7 @@ import type {
   Customer,
   CustomerTotals,
   DatasetMeta,
+  Headlines,
   LeakageTruth,
   Overview,
   OverviewFilters,
@@ -60,6 +61,8 @@ export interface DataSource {
   leakage(): Promise<LeakageTruth[]>;
   /** Engine detection of late price pass-through. */
   passThrough(): Promise<PassThrough>;
+  /** Engine headline totals (null when the data has none). */
+  headlines(): Promise<Headlines | null>;
   /** Quality report of an upload (default: the newest processed one); null if none. */
   quality(uploadId?: string): Promise<QualityReport | null>;
   activity(): Promise<ActivityEvent[]>;

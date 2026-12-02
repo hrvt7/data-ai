@@ -37,7 +37,7 @@ A demóadat frissítése: `uv run cri frontend-demo --out frontend/src/data/demo
 | Három megjelenítési hányados (nettó ár/db, kedvezményráta, fedezeti hányad) a szűrt összegekből | Pontosan a `customer_profitability` definíciója; vitest ellenőrzi, hogy a szűretlen eredmény egyezik a motoréval. API mellett a motor adja. |
 | Árlépcső-diagram oszloppozíciói, „a listaár %-ában” oszlop | Megjelenítés. |
 | CSV-fejléc ellenőrzése feltöltéskor | Formai előellenőrzés; a 31 szabályos validáció csak a motorban fut. |
-| „Megfigyelések” szöveg | Szabályalapú mondat a motor számaiból (pl. melyik levonás a legnagyobb); új számot nem állít elő, és nem AI. |
+| „Megállapítások” szöveg, fő megállapítás, modulkártyák fő száma | Kiválasztás és idézés: a motor számai közül a legnagyobbat/legkisebbet választja ki (pl. a legrosszabb fedezetű vevő), és mondatba teszi. Új számot nem állít elő, és nem AI. Minden **összesítő** szám (visszanyerhető összeg emelőnként, az akciók összesített többletfedezete, a késve átvezetett áremelés teljes kiesése) a motor `headlines_view` nézetéből jön (`headlines.json`, API-ban a dataset `headlines` kulcsa); a teszt ellenőrzi, hogy egyezik a részletes nézetekkel és a szimulátor igazságaival. |
 
 Mind a hat elemzési modul a Python Metric Library eredményét mutatja; ami új modulként jön, az addig „Nincs még összekötve” állapotban marad, amíg a motorban el nem készül.
 
