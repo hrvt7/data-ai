@@ -118,7 +118,7 @@ def export_demo(
                 (p.name, p.read_bytes())
                 for p in sorted((tmp_path / kind / "delivery").glob("*.csv"))
             ]
-            upload = ws.create_upload(client["client_id"], files, label=f"{label} (demó)")
+            upload = ws.create_upload(client["client_id"], files, label=label)
             uploads.append(process_upload(ws, upload["upload_id"]))
         clean, dirty = uploads
 

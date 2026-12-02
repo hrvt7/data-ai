@@ -11,12 +11,12 @@ import { Section } from "@/components/ui/Section";
 export const metadata: Metadata = { title: "Riportok" };
 
 const REPORTS = [
-  { name: "Power BI adatcsomag", desc: "Parquet-export a gold táblákból SharePointra; a Power BI csak megjelenít.",
-    status: "planned" as const, needs: "Tervezett, a Power BI-bekötés tesztje után" },
-  { name: "Adatminőségi hibalista", desc: "Markdown hibalista feltöltésenként (quality.md), forrásfájllal és sorszámmal.",
-    status: "available" as const, needs: "Az Adatminőség oldalon, „Hibalista letöltése” linkkel (a helyi motorral)", href: "/quality" },
-  { name: "Táblázatos exportok", desc: "Az elemzési modulok táblái CSV-ben, a motor számaival.",
-    status: "available" as const, needs: "Az elemzési modulokban, „CSV export” gombbal", href: "/analysis" },
+  { name: "Power BI adatcsomag", desc: "Az elemzési táblák SharePointon, a Power BI forrásaként.",
+    status: "planned" as const, needs: "A Power BI-bekötés tesztje után" },
+  { name: "Adatminőségi hibalista", desc: "Feltöltésenként, forrásfájllal és sorszámmal, az ügyfél IT-csapatának.",
+    status: "available" as const, needs: "Az Adatminőség oldalon", href: "/quality" },
+  { name: "Táblázatos exportok", desc: "Minden elemzés táblája CSV-ben.",
+    status: "available" as const, needs: "Az elemzési modulokban, a „CSV export” gombbal", href: "/analysis" },
 ];
 
 export default function ReportsPage() {
@@ -24,7 +24,7 @@ export default function ReportsPage() {
     <>
       <div className="pt-6 lg:pt-8"><WorkflowSteps current="/reports" /></div>
       <PageHeader title="Riportok"
-        description="Ügyfélnek csak Fruzsina jóváhagyásával megy ki riport." />
+        description="Ügyfélnek csak jóváhagyott riport megy ki." />
       <PageBody>
         <Section title="Letölthető riportok" description="Németül az ügyfélnek, magyarul ellenőrzéshez.">
           <ReportDownloads engineConfigured={engineConnection().configured} />

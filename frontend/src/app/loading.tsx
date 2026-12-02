@@ -4,7 +4,7 @@ import { LoadingState } from "@/components/ui/States";
 export default function Loading() {
   return (
     <div className="px-5 sm:px-8 lg:px-10">
-      <LoadingState label="Adatok betöltése a Python-motorból…" />
+      <LoadingState label="Adatok betöltése…" />
     </div>
   );
 }

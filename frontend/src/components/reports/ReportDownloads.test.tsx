@@ -19,7 +19,6 @@ describe("ReportDownloads", () => {
       "/demo/commercial-pulse-demo_de.pdf",
     ]);
     expect(screen.getAllByRole("link", { name: /Magyar/ })[0]).toHaveAttribute("href", "/demo/net-revenue-check-demo_hu.pdf");
-    expect(screen.getByText("Szintetikus demó")).toBeInTheDocument();
   });
 
   it("links the engine report of a ready upload, draft until an approver is named", async () => {

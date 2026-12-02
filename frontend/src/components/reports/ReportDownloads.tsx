@@ -80,16 +80,13 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
   if (!engineConfigured) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
-          <Badge tone="warning">Szintetikus demó</Badge> Az Alpenkorn Foods kitalált adataiból készült tervezetek. Valódi ügyfél riportjához a helyi motor kell.
-        </p>
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           {REPORTS.map((r) => <ReportCard key={r.kind} title={r.title} desc={r.desc} hrefs={DEMO_FILES[r.kind]} />)}
         </ul>
         <div className="rounded-[var(--radius-md)] border border-dashed border-line-strong p-5">
           <p className="text-[15px] font-semibold text-ink">AI-értelmezés</p>
           <p className="mt-1 max-w-3xl text-[13px] leading-relaxed text-ink-2">
-            A motorral érhető el: a Claude a riport számaiból oldalankénti magyarázatot ír. Minden számát a motor eredményeivel ellenőrizzük, és tervezet marad, amíg Fruzsina jóvá nem hagyja; csak jóváhagyva kerül a fekvő riportba.
+            A Claude oldalanként magyarázatot ír a riport számaihoz. Minden számát ellenőrizzük, és csak jóváhagyás után kerül a riportba.
           </p>
         </div>
       </div>
@@ -100,7 +97,7 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
   if (error) return <p className="text-[13px] text-negative">{error}</p>;
   if (uploads === null) return <p className="text-[13px] text-muted">Feltöltések betöltése…</p>;
   if (!uploads.length || !api) {
-    return <p className="text-[13px] text-ink-2">Még nincs hibátlanul feldolgozott feltöltés; riport csak „kész” állapotú adatból készül.</p>;
+    return <p className="text-[13px] text-ink-2">Riport csak hibátlanul feldolgozott adatból készül, ilyen feltöltés még nincs.</p>;
   }
   const approved = approver.trim();
   return (
@@ -142,7 +139,7 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
       </ul>
       <div>{approved ? <Badge tone="positive">Jóváhagyott: {approved}</Badge> : <Badge tone="negative">Tervezet</Badge>}</div>
       <p className="text-[12.5px] text-ink-2">
-        Ügyfélnek csak Fruzsina jóváhagyásával mehet ki. A riport minden száma a motorból jön; a letöltést a feltöltés naplója rögzíti. Ha van AI-értelmezés, a fekvő riport tartalmazza, tervezetként vagy jóváhagyottként jelölve.
+        Ügyfélnek csak jóváhagyva mehet ki. A letöltést a feltöltés naplója rögzíti.
       </p>
       <div className="mt-2 border-t border-line pt-4">
         <p className="mb-3 text-[14px] font-medium text-ink">AI-értelmezés</p>

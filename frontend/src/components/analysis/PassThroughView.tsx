@@ -21,7 +21,7 @@ export function PassThroughView({ data, names, productNames }: {
 }) {
   const summary = data.by_customer;
   if (!summary.length) {
-    return <EmptyState title="Az adatban nincs listaár-emelés.">Árszivárgást akkor keres a motor, ha a dim_price_list egy terméknél magasabb új árat tartalmaz.</EmptyState>;
+    return <EmptyState title="Az adatban nincs listaár-emelés.">Árszivárgás akkor keletkezhet, ha az árlistában áremelés szerepel.</EmptyState>;
   }
   const customerCols: Column<PassThroughCustomer & { key: string }>[] = [
     { key: "c", header: "Vevő", render: (r) => <Link href={`/customers/${r.customer_id}`} className="font-medium text-ink hover:text-accent">{names[r.customer_id] ?? r.customer_id}</Link>,
@@ -48,7 +48,7 @@ export function PassThroughView({ data, names, productNames }: {
   ];
   return (
     <>
-      <Section title="Késve átvezetett áremelés vevőnként" description="A motor a számlákból maga keresi meg: az emelés után még régi áron számlázott, nem akciós sorok, a vevő saját új árához mérve."
+      <Section title="Késve átvezetett áremelés vevőnként" description="Az emelés után még régi áron számlázott, nem akciós sorok, a vevő saját új árához mérve."
         actions={<ExportButton fileName="arszivargas_vevok.csv"
           headers={["customer_id", "vevo", "aremeles", "elso_uj_aru_szamla", "keses_nap", "keso_termek", "nem_atvezetve", "kieses_eur"]}
           rows={summary.map((r) => [r.customer_id, names[r.customer_id] ?? "", r.increase_date, r.first_new_price_date, r.delay_days, r.late_sku_count, r.not_passed_through_count, r.leakage_eur])} />}>

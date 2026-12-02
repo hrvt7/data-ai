@@ -15,7 +15,7 @@ afterEach(() => {
 describe("ProcessPanel", () => {
   it("is disabled and says so without the engine", () => {
     render(<ProcessPanel files={[]} errors={0} missing={[]} engineConfigured={false} />);
-    expect(screen.getByText(/nincs összekötve/)).toBeInTheDocument();
+    expect(screen.getByText(/nem érhető el/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Feldolgozás indítása" })).toBeDisabled();
   });
 

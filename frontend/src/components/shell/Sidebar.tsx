@@ -29,7 +29,7 @@ function SourceChip({ mode }: { mode: SourceMode }) {
   return (
     <span className="pill h-8 border border-line-strong bg-panel/70 px-3 text-[12px] text-ink-2">
       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${mode === "demo" ? "bg-warning" : "bg-positive"}`} />
-      {mode === "demo" ? "Demó" : "Motor"}
+      {mode === "demo" ? "Mintaadat" : "Élő adat"}
     </span>
   );
 }

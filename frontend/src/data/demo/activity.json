@@ -1,7 +1,7 @@
 [
  {
   "at": "2026-11-30T06:00:02",
-  "label": "Teljes adatállomány (demó)",
+  "label": "Teljes adatállomány",
   "level": "info",
   "message": "10 fájl feltöltve.",
   "step": "upload",
@@ -9,7 +9,7 @@
  },
  {
   "at": "2026-11-30T06:00:03",
-  "label": "Teljes adatállomány (demó)",
+  "label": "Teljes adatállomány",
   "level": "info",
   "message": "Feldolgozás indul.",
   "step": "start",
@@ -17,7 +17,7 @@
  },
  {
   "at": "2026-11-30T06:00:04",
-  "label": "Teljes adatállomány (demó)",
+  "label": "Teljes adatállomány",
   "level": "info",
   "message": "Beolvasva: dim_product 48 sor, dim_customer 8 sor, dim_price_list 96 sor, dim_fx_rate 48 sor, map_retailer_sku 157 sor, fact_promo 1000 sor, fact_sell_in 21993 sor, fact_off_invoice 171 sor, fact_sell_out 15747 sor, fact_cogs 96 sor.",
   "step": "read",
@@ -25,7 +25,7 @@
  },
  {
   "at": "2026-11-30T06:00:06",
-  "label": "Teljes adatállomány (demó)",
+  "label": "Teljes adatállomány",
   "level": "info",
   "message": "Nyers réteg betöltve, forrásmezőkkel.",
   "step": "raw",
@@ -33,7 +33,7 @@
  },
  {
   "at": "2026-11-30T06:00:07",
-  "label": "Teljes adatállomány (demó)",
+  "label": "Teljes adatállomány",
   "level": "info",
   "message": "Adatminőség: nincs hiba.",
   "step": "quality",
@@ -41,7 +41,7 @@
  },
  {
   "at": "2026-11-30T06:00:08",
-  "label": "Teljes adatállomány (demó)",
+  "label": "Teljes adatállomány",
   "level": "info",
   "message": "Validált réteg betöltve (2024-01-01–2026-12-31 naptárral).",
   "step": "core",
@@ -49,7 +49,7 @@
  },
  {
   "at": "2026-11-30T06:00:10",
-  "label": "Teljes adatállomány (demó)",
+  "label": "Teljes adatállomány",
   "level": "info",
   "message": "Kész: Feldolgozva, elemezhető.",
   "step": "done",
@@ -57,7 +57,7 @@
  },
  {
   "at": "2026-11-30T06:00:12",
-  "label": "ERP-export hibákkal (demó)",
+  "label": "ERP-export hibákkal",
   "level": "info",
   "message": "10 fájl feltöltve.",
   "step": "upload",
@@ -65,7 +65,7 @@
  },
  {
   "at": "2026-11-30T06:00:13",
-  "label": "ERP-export hibákkal (demó)",
+  "label": "ERP-export hibákkal",
   "level": "info",
   "message": "Feldolgozás indul.",
   "step": "start",
@@ -73,7 +73,7 @@
  },
  {
   "at": "2026-11-30T06:00:14",
-  "label": "ERP-export hibákkal (demó)",
+  "label": "ERP-export hibákkal",
   "level": "info",
   "message": "Beolvasva: dim_product 48 sor, dim_customer 8 sor, dim_price_list 96 sor, dim_fx_rate 48 sor, map_retailer_sku 157 sor, fact_promo 1000 sor, fact_sell_in 21996 sor, fact_off_invoice 171 sor, fact_sell_out 15747 sor, fact_cogs 96 sor.",
   "step": "read",
@@ -81,7 +81,7 @@
  },
  {
   "at": "2026-11-30T06:00:16",
-  "label": "ERP-export hibákkal (demó)",
+  "label": "ERP-export hibákkal",
   "level": "info",
   "message": "Nyers réteg betöltve, forrásmezőkkel.",
   "step": "raw",
@@ -89,7 +89,7 @@
  },
  {
   "at": "2026-11-30T06:00:17",
-  "label": "ERP-export hibákkal (demó)",
+  "label": "ERP-export hibákkal",
   "level": "warning",
   "message": "39 adatminőségi hiba. Az adat nem kerül a validált rétegbe, elemzés nem fut rajta (ADR 0011). A hibák soronként megtekinthetők.",
   "step": "quality",
@@ -97,7 +97,7 @@
  },
  {
   "at": "2026-11-30T06:00:19",
-  "label": "ERP-export hibákkal (demó)",
+  "label": "ERP-export hibákkal",
   "level": "info",
   "message": "Kész: 39 adatminőségi hiba.",
   "step": "done",

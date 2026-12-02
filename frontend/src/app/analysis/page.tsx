@@ -73,7 +73,7 @@ export default async function AnalysisPage() {
   return (
     <>
       <PageHeader eyebrow="Elemzés" title="Elemzési modulok"
-        description="Minden modul egy üzleti kérdésre felel. A kártyán a modul legfontosabb száma." />
+        description="Hat kérdés, mindegyikre egy szám a kártyán." />
       <PageBody>
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4 xl:grid-cols-3">
           {MODULES.map((m, i) => {

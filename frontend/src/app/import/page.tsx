@@ -18,10 +18,10 @@ export default async function ImportPage() {
     <>
       <div className="pt-6 lg:pt-8"><WorkflowSteps current="/import" /></div>
       <PageHeader title="Adatimport"
-        description="Ügyféladat betöltése a CRI-sablon szerint: táblánként egy CSV, vagy egy Excel-munkafüzet." />
+        description="Ügyféladat betöltése: táblánként egy CSV vagy egy Excel-munkafüzet." />
       <PageBody>
         <ImportWorkbench template={template} engineConfigured={engineConnection().configured} />
-        <Section title="Korábbi feldolgozások" description={source.kind === "demo" ? "Feldolgozott feltöltések (demó-munkaterület)." : "A munkaterület feltöltései, legújabb elöl."}>
+        <Section title="Korábbi feldolgozások" description={source.kind === "demo" ? "Legújabb elöl." : "Legújabb elöl."}>
           {meta.uploads.length ? <UploadHistory uploads={meta.uploads} /> : <EmptyState title="Még nincs feltöltés." />}
         </Section>
         {activity.length > 0 && (

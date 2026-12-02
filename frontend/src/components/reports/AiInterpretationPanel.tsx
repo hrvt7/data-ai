@@ -117,7 +117,7 @@ export function AiInterpretationPanel({ uploadId, approver }: { uploadId: string
 
       {state === "empty" && (
         <div className="flex flex-col items-start gap-2">
-          <p className="text-[13px] text-ink-2">Még nincs AI-értelmezés ehhez a feltöltéshez. Claude csak a motor kiszámolt eredményeit kapja meg; minden számát automatikus ellenőrzés veti össze velük.</p>
+          <p className="text-[13px] text-ink-2">Még nincs AI-értelmezés ehhez a feltöltéshez. Claude csak a kiszámolt eredményeket kapja meg, és minden számát automatikusan ellenőrizzük.</p>
           <button type="button" onClick={draft} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-[13px] font-medium text-white hover:bg-accent-ink">
             <Sparkles size={14} aria-hidden />AI-tervezet készítése
           </button>
