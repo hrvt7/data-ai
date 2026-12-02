@@ -271,6 +271,21 @@ def create_app(
             )
         return quality_view(read_quality(folder), upload)
 
+    @app.get("/api/uploads/{upload_id}/quality.md")
+    def quality_markdown(upload_id: str) -> Response:
+        """The quality findings as the Markdown list the pipeline wrote (download)."""
+        upload = ws.get_upload(upload_id)
+        path = ws.upload_dir(upload["client_id"], upload_id) / "quality.md"
+        if not path.exists():
+            raise HTTPException(
+                409, f"A(z) {upload_id} feltöltésnek még nincs minőségellenőrzési eredménye."
+            )
+        return Response(
+            path.read_text("utf-8"),
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="hibalista_{upload_id}.md"'},
+        )
+
     @app.get("/api/uploads/{upload_id}/dataset")
     def dataset(upload_id: str) -> dict:
         """Analysis views (waterfall cube, profitability, PVM bridges) of a ready upload.

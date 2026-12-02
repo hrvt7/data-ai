@@ -128,6 +128,11 @@ def test_quality_failed_upload_has_no_dataset(api: TestClient) -> None:
     assert processed["status"] == "quality_failed"
     assert api.get(f"/api/uploads/{upload['upload_id']}/dataset").status_code == 409
     assert api.get(f"/api/uploads/{upload['upload_id']}/report").status_code == 409
+    markdown = api.get(f"/api/uploads/{upload['upload_id']}/quality.md")
+    assert markdown.status_code == 200
+    assert markdown.headers["content-type"].startswith("text/markdown")
+    assert markdown.headers["content-disposition"].endswith(f'hibalista_{upload["upload_id"]}.md"')
+    assert "fact_sell_in" in markdown.text
     quality = api.get(f"/api/uploads/{upload['upload_id']}/quality").json()
     assert quality["finding_count"] >= 1
     assert api.get("/api/current").json()["upload"] is None

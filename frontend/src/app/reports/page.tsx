@@ -15,7 +15,7 @@ const REPORTS = [
   { name: "Power BI adatcsomag", desc: "Parquet-export a gold táblákból SharePointra; a Power BI csak megjelenít.",
     status: "planned" as const, needs: "T13 spike lefuttatása Windowson" },
   { name: "Adatminőségi hibalista", desc: "Markdown hibalista feltöltésenként (quality.md), forrásfájllal és sorszámmal.",
-    status: "available" as const, needs: "A pipeline már elkészíti; letöltés a motor API-jával lesz elérhető", href: "/quality" },
+    status: "available" as const, needs: "Az Adatminőség oldalon, „Hibalista letöltése” linkkel (a helyi motorral)", href: "/quality" },
   { name: "Táblázatos exportok", desc: "Az elemzési modulok táblái CSV-ben, a motor számaival.",
     status: "available" as const, needs: "Az elemzési modulokban, „CSV export” gombbal", href: "/analysis" },
 ];
@@ -39,7 +39,9 @@ export default function ReportsPage() {
                   <p className="mt-0.5 text-[13px] text-ink-2">{r.desc}</p>
                   <p className="mt-1 text-[12px] text-muted">{r.needs}</p>
                 </div>
-                {r.status === "available" ? <Badge tone="positive">Elérhető</Badge> : <Badge>Fejlesztés alatt</Badge>}
+                <div className="justify-self-start sm:justify-self-end">
+                  {r.status === "available" ? <Badge tone="positive">Elérhető</Badge> : <Badge>Fejlesztés alatt</Badge>}
+                </div>
               </li>
             ))}
           </ul>

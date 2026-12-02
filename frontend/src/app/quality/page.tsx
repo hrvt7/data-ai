@@ -9,7 +9,7 @@ import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { ShareBar } from "@/components/ui/ShareBar";
 import { EmptyState } from "@/components/ui/States";
-import { getDataSource } from "@/lib/api";
+import { engineConnection, getDataSource } from "@/lib/api";
 import { integer, percent } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
@@ -35,6 +35,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
     );
   }
   const upload = meta.uploads.find((u) => u.upload_id === report.upload_id);
+  const engineUrl = engineConnection().url;
   const maxCount = Math.max(1, ...report.categories.map((c) => c.count));
   const tables = Object.entries(report.row_counts).sort(([a], [b]) => a.localeCompare(b));
   const perTable = new Map<string, number>();
@@ -42,7 +43,8 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
   return (
     <>
       <PageHeader eyebrow="Adat" title="Adatminőség"
-        description={<>A Python-motor 31 szabályos minőségellenőrzésének eredménye. Megjelenített feltöltés: <strong className="font-medium text-ink">{upload?.label ?? report.upload_id}</strong> ({report.upload_id}).</>} />
+        description={<>A Python-motor 31 szabályos minőségellenőrzésének eredménye. Megjelenített feltöltés: <strong className="font-medium text-ink">{upload?.label ?? report.upload_id}</strong> ({report.upload_id}).
+          {engineUrl && <> <a href={`${engineUrl.replace(/\/+$/, "")}/api/uploads/${encodeURIComponent(report.upload_id)}/quality.md`} download className="text-accent hover:underline">Hibalista letöltése (Markdown)</a></>}</>} />
       <PageBody>
         {report.status === "quality_failed" && (
           <div className="flex items-start gap-3 border-l-2 border-warning bg-warning-soft/50 px-4 py-3 text-[13px]">
