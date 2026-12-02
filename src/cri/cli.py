@@ -62,6 +62,7 @@ def _report(args: argparse.Namespace) -> int:
     import cri
     from cri import db
     from cri.report import LANGUAGES, ReportMeta, net_revenue_check
+    from cri.report.premium import BrowserMissingError, premium_report
 
     path = Path(args.path)
     database = path / "alpenkorn.duckdb" if path.is_dir() else path
@@ -75,16 +76,27 @@ def _report(args: argparse.Namespace) -> int:
         run_id=args.run_id,
         code_version=cri.__version__,
         approved_by=(args.approved_by or "").strip() or None,
+        synthetic=args.synthetic,
     )
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     langs = LANGUAGES if args.lang == "all" else (args.lang,)
     con = db.connect(database, read_only=True)
     try:
+        draft = "" if meta.approved_by else "_draft"
         for lang in langs:
-            target = out / f"net-revenue-check_{lang}{'' if meta.approved_by else '_draft'}.pdf"
-            target.write_bytes(net_revenue_check(con, meta, lang))
-            print(f"Riport: {target}")
+            if args.kind in ("premium", "all"):
+                target = out / f"net-revenue-check_{lang}{draft}.pdf"
+                try:
+                    target.write_bytes(premium_report(con, meta, lang))
+                except BrowserMissingError as error:
+                    print(f"Hiba: {error}", file=sys.stderr)
+                    return 1
+                print(f"Riport: {target}")
+            if args.kind in ("detail", "all"):
+                target = out / f"net-revenue-check-detail_{lang}{draft}.pdf"
+                target.write_bytes(net_revenue_check(con, meta, lang))
+                print(f"Részletes melléklet: {target}")
     finally:
         con.close()
     if not meta.approved_by:
@@ -167,7 +179,7 @@ def _parser() -> argparse.ArgumentParser:
     validate.set_defaults(func=_validate)
 
     report = commands.add_parser(
-        "report", help="Net Revenue Check PDF-riport (német és magyar, ADR 0014)"
+        "report", help="Net Revenue Check PDF-riport (német és magyar, ADR 0014/0016)"
     )
     report.add_argument("path", help="futási mappa vagy .duckdb fájl (betöltött core réteggel)")
     report.add_argument("--client", required=True, help="az ügyfél neve a fedőlapon")
@@ -177,6 +189,15 @@ def _parser() -> argparse.ArgumentParser:
     report.add_argument("--run-id", help="futásazonosító a visszakövethetőséghez")
     report.add_argument("--date", help="a riport dátuma (ÉÉÉÉ-HH-NN, alapérték: ma)")
     report.add_argument("--approved-by", help="a jóváhagyó neve; nélküle a riport tervezet")
+    report.add_argument(
+        "--kind",
+        choices=["premium", "detail", "all"],
+        default="all",
+        help="prémium fekvő riport, részletes álló melléklet vagy mindkettő",
+    )
+    report.add_argument(
+        "--synthetic", action="store_true", help="szintetikus demóadat jelölése a riportban"
+    )
     report.set_defaults(func=_report)
 
     powerbi = commands.add_parser(

@@ -256,12 +256,13 @@ def test_status_line_on_every_page(lang: str, approved_by: str | None, expected:
 
 
 def test_cli_writes_both_languages(golden_db: Path, tmp_path: Path) -> None:
-    """``cri report`` writes a German and a Hungarian draft PDF."""
+    """``cri report`` writes the premium report and the detailed appendix, DE and HU."""
     from cri.cli import main
 
     code = main(["report", str(golden_db), "--client", "Arany Kft.", "--out", str(tmp_path),
                  "--date", "2026-12-02"])  # fmt: skip
     assert code == 0
     for lang in ("de", "hu"):
-        assert (tmp_path / f"net-revenue-check_{lang}_draft.pdf").read_bytes().startswith(b"%PDF-")
+        for kind in ("net-revenue-check", "net-revenue-check-detail"):
+            assert (tmp_path / f"{kind}_{lang}_draft.pdf").read_bytes().startswith(b"%PDF-")
     assert main(["report", str(tmp_path / "missing.duckdb"), "--client", "X"]) == 2

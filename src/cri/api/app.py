@@ -18,6 +18,7 @@ from pydantic import BaseModel
 import cri
 from cri import db
 from cri.report import LANGUAGES, ReportMeta, net_revenue_check
+from cri.report.premium import BrowserMissingError, premium_report
 from cri.schema.contracts import RAW_TABLES
 from cri.views import (
     activity_view,
@@ -77,8 +78,8 @@ def _upload_full(upload: dict) -> dict:
     }
 
 
-def report_filename(upload: dict, lang: str, approved: bool) -> str:
-    """ASCII file name of a report: client, upload, language and draft marker."""
+def report_filename(upload: dict, lang: str, approved: bool, kind: str = "premium") -> str:
+    """ASCII file name of a report: kind, client, upload, language and draft marker."""
     slug = (
         re.sub(
             r"[^a-z0-9]+",
@@ -91,7 +92,8 @@ def report_filename(upload: dict, lang: str, approved: bool) -> str:
         or "client"
     )
     draft = "" if approved else "_draft"
-    return f"net-revenue-check_{slug}_{upload['upload_id']}_{lang}{draft}.pdf"
+    prefix = "net-revenue-check" if kind == "premium" else "net-revenue-check-detail"
+    return f"{prefix}_{slug}_{upload['upload_id']}_{lang}{draft}.pdf"
 
 
 def create_app(
@@ -284,14 +286,21 @@ def create_app(
         return payload
 
     @app.get("/api/uploads/{upload_id}/report")
-    def report(upload_id: str, lang: str = "de", approved_by: str | None = None) -> Response:
-        """The Net Revenue Check PDF of a ready upload (ADR 0014).
+    def report(
+        upload_id: str, lang: str = "de", approved_by: str | None = None, kind: str = "premium"
+    ) -> Response:
+        """The Net Revenue Check PDF of a ready upload: ``premium`` (landscape, ADR 0016)
+        or ``detail`` (portrait appendix with full tables, ADR 0014).
 
         Without ``approved_by`` the PDF is marked as a draft on every page. Each report
         is noted in the upload's processing log.
         """
         if lang not in LANGUAGES:
             raise HTTPException(422, f"Ismeretlen riportnyelv: {lang!r}; lehetséges: de, hu.")
+        if kind not in ("premium", "detail"):
+            raise HTTPException(
+                422, f"Ismeretlen riporttípus: {kind!r}; lehetséges: premium, detail."
+            )
         approver = (approved_by or "").strip() or None
         upload, folder = ready_folder(upload_id)
         now = ws.clock()
@@ -305,12 +314,23 @@ def create_app(
         )
         con = db.connect(folder / DATABASE_NAME, read_only=True)
         try:
-            pdf = net_revenue_check(con, meta, lang)
+            pdf = (
+                premium_report(con, meta, lang)
+                if kind == "premium"
+                else net_revenue_check(con, meta, lang)
+            )
+        except BrowserMissingError as error:
+            raise HTTPException(503, str(error)) from error
         finally:
             con.close()
         status = f"jóváhagyta: {approver}" if approver else "tervezet"
-        ws.log(upload_id, "info", "report", f"Net Revenue Check PDF ({lang}, {status}).")
-        name = report_filename(upload, lang, approver is not None)
+        label = (
+            "Net Revenue Check PDF"
+            if kind == "premium"
+            else "Net Revenue Check részletes melléklet"
+        )
+        ws.log(upload_id, "info", "report", f"{label} ({lang}, {status}).")
+        name = report_filename(upload, lang, approver is not None, kind)
         return Response(
             pdf,
             media_type="application/pdf",

@@ -201,3 +201,10 @@ def test_report_pdf_draft_and_approved(api: TestClient, ready: dict) -> None:
     assert "Net Revenue Check PDF (de, tervezet)." in messages
     assert "Net Revenue Check PDF (hu, jóváhagyta: Fruzsina)." in messages
     assert api.get(f"/api/uploads/{uid}/report?lang=en").status_code == 422
+    assert api.get(f"/api/uploads/{uid}/report?kind=slides").status_code == 422
+    detail = api.get(f"/api/uploads/{uid}/report", params={"lang": "de", "kind": "detail"})
+    assert detail.headers["content-disposition"] == (
+        f'attachment; filename="net-revenue-check-detail_arany-kft_{uid}_de_draft.pdf"'
+    )
+    messages = [e["message"] for e in api.get(f"/api/uploads/{uid}/events").json()]
+    assert "Net Revenue Check részletes melléklet (de, tervezet)." in messages
