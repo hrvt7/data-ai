@@ -1,7 +1,7 @@
 # CLAUDE.md – data-ai (Commercial & Revenue Intelligence)
 
 > Állapot: **Phase 2 – „Valódi adaton is működjön”** (2026-12-04-től). A Phase 0 lezárva (2026-12-01), a Phase 1 (W01–W19) kész.
-> Ez a változat a 2026-12-04-i audit (`docs/audit-2026-12-04.md`) R1 pontja szerint frissítve: a szöveg a repó valós állapotát írja le, ADR 0001–0020 alapján. **Ádám átnézésére vár** (a CLAUDE.md-t az AI nem véglegesíti egyedül).
+> Ez a változat a 2026-12-04-i audit (`docs/audit-2026-12-04.md`) R1 pontja szerint frissítve: a szöveg a repó valós állapotát írja le, ADR 0001–0021 alapján. **Jóváhagyta: Ádám, 2026-12-04.**
 > Repó: `hrvt7/data-ai` (munkanév: ai-ba-workstation), Python-csomag: `cri`.
 > Ezt a fájlt a Claude Code minden munkamenet elején beolvassa. Ha bármi ebben a fájlban ütközik egy kéréssel, állj meg és kérdezz.
 

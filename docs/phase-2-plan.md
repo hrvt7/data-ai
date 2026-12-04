@@ -1,6 +1,6 @@
 # Phase 2 – „Valódi adaton is működjön” – feladatlista
 
-> Állapot: **tervezet**, Ádám indította 2026-12-04-én („indulj”). Indoklás: [`audit-2026-12-04.md`](audit-2026-12-04.md).
+> Állapot: **jóváhagyva** (Ádám, 2026-12-04), Ádám indította 2026-12-04-én („indulj”). Indoklás: [`audit-2026-12-04.md`](audit-2026-12-04.md).
 > Ez az egyetlen élő feladatlista. A korábbiak lezárva: [`phase-0-plan.md`](phase-0-plan.md) (T01–T14), [`phase-1-web-architecture.md`](phase-1-web-architecture.md) (W01–W19); a [`phase-1-plan.md`](phase-1-plan.md) feladatleírásai beépültek.
 
 ## Cél
@@ -17,9 +17,9 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 
 | Feladat | Cím | Felelős | Állapot |
 | --- | --- | --- | --- |
-| P2-01 | Rendrakás: CLAUDE.md, README, ADR-index, egy feladatlista | Claude Code, Ádám jóváhagy | **kész, átnézésre vár** |
-| P2-02 | Döntés: súlyossági szintek és karantén (ADR 0021) | Ádám, Fruzsina | javaslat kész, döntésre vár |
-| P2-03 | Karantén megvalósítása, lefedettség a riportban | Claude Code | P2-02-re vár |
+| P2-01 | Rendrakás: CLAUDE.md, README, ADR-index, egy feladatlista | Claude Code, Ádám jóváhagy | **kész** (Ádám jóváhagyta, 2026-12-04) |
+| P2-02 | Döntés: súlyossági szintek és karantén (ADR 0021) | Ádám, Fruzsina | **elfogadva** (Ádám); Fruzsina besorolás-átnézése hátravan |
+| P2-03 | Karantén megvalósítása, lefedettség a riportban | Claude Code | folyamatban |
 | P2-04 | Kézzel ellenőrzött várt eredmény a riport fő számaihoz | Claude Code + Fruzsina | – |
 | P2-05 | Hiányos bemenet: riport COGS vagy off-invoice nélkül is | Claude Code | – |
 | P2-06 | Adatkérő csomag (DE, HU), NDA- és AVV-sablon | Fruzsina + Claude Code | – |

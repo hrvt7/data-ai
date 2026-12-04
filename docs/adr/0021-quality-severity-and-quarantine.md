@@ -1,6 +1,6 @@
 # ADR 0021 – Súlyossági szintek és karantén a minőségi hibákra
 
-- **Állapot:** Javasolt (Claude Code, 2026-12-04); Ádám és Fruzsina döntésére vár. Elfogadás esetén felváltja az ADR 0011 „ideiglenes feldolgozási szabályát”.
+- **Állapot:** Elfogadva (Ádám, 2026-12-04: „jóváhagyom”); a szabályonkénti besorolást, az 5%-os küszöböt és a `DUP_FULL` kezelését Fruzsina szakmailag átnézi. Felváltja az ADR 0011 „ideiglenes feldolgozási szabályát”.
 - **Dátum:** 2026-12-04
 - **Döntéshozók:** Ádám, Fruzsina (jóváhagyás, a szabályonkénti besorolás szakmai átnézése), Claude Code (javaslat)
 
