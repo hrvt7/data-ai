@@ -1,6 +1,6 @@
 # ADR 0022 – Üzemeltetés Hetzner-szerveren, csak VPN-en keresztül
 
-- **Állapot:** Javasolt (Ádám, 2026-12-04: „hetzner szerver lesz majd”, a tervezet megírását jóváhagyta; a tartalmi elfogadás hátravan)
+- **Állapot:** Elfogadva (Ádám, 2026-12-04: „elfogadom”)
 - **Dátum:** 2026-12-04
 - **Döntéshozók:** Ádám (jóváhagyás, üzemeltetés), Fruzsina (adatkezelés az ügyfél felé), Claude Code (javaslat)
 
@@ -98,3 +98,9 @@ Kötöttségek:
   - **Kód és szkriptek:** `tools/deploy/` szkriptek; a Next.js és a Metabase figyelési címe környezeti változóból (ma `127.0.0.1`, a szerveren a VPN-cím). Teszt: az API alapértelmezett címe továbbra is `127.0.0.1`.
   - **Szerződések:** a Hetzner-AVV megkötése; az alvállalkozói lista és az adatbiztonsági leírás a P2-06 csomagban.
   - **CLAUDE.md:** a 2. pont rétegtáblázata kap egy „Üzemeltetés: Hetzner, csak VPN” sort, hivatkozással erre az ADR-re. Ádám jóváhagyásával.
+
+## Megvalósítási megjegyzések (P2-12, 2026-12-04)
+
+- **Pontosítás a 2. ponthoz:** a böngésző ma nem a Next.js-szerveren keresztül, hanem közvetlenül hívja a motor-API-t (`NEXT_PUBLIC_CRI_API_URL`, feltöltés és letöltés is). Ezért a VPN-címen egyetlen folyamat figyel, egy **Caddy** reverse proxy: az `/api/*` kéréseket a `127.0.0.1:8000`-re, minden mást a `127.0.0.1:3000`-re, a Metabase-t a `10.8.0.1:3001` → `127.0.0.1:3001` úton továbbítja. Az API, a felület és a Metabase így mind a `127.0.0.1`-en figyel; a biztonsági kép nem változik (kívülről csak a VPN, azon belül csak a Caddy). A Caddy operációsrendszer-csomag, nem projektfüggőség.
+- Fájlok: `tools/deploy/` (Caddyfile, systemd-egységek, `deploy.sh`, `backup.sh`, `unlock.sh`, példa-beállítások titok nélkül); leírás: [`docs/operations.md`](../operations.md); teszt: `tests/unit/test_deploy.py`.
+- Valódi szerveren még nem futott; az első felállítás tapasztalatai visszakerülnek a leírásba.

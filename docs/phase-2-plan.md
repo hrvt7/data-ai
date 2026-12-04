@@ -27,7 +27,8 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 | P2-08 | Lehetőség-becslés megerősítése | Claude Code, Fruzsina módszertan | – |
 | P2-09 | Akcióértékelés: utóakciós visszaesés, sell-out ha van | Claude Code, Fruzsina módszertan | – |
 | P2-10 | `gold_run`: teljes visszakövethetőség | Claude Code | – |
-| P2-11 | Üzemeltetés Hetzner-szerveren: döntés (ADR 0022) | Ádám, Claude Code javaslat | ADR javasolt, Ádám elfogadására vár |
+| P2-11 | Üzemeltetés Hetzner-szerveren: döntés (ADR 0022) | Ádám, Claude Code javaslat | **kész** (Ádám elfogadta, 2026-12-04) |
+| P2-12 | Hetzner-szerver előkészítése: leírás, telepítési fájlok | Claude Code, Ádám felállítja | fájlok kész; a szerver felállítása (Ádám) hátravan |
 
 **A repón kívüli, párhuzamos kereskedelmi teendők** (nem Claude Code-feladat, de a Phase 2 sikere ezen múlik): árazás és ajánlatsablon; 2–3 design partner kiválasztása (Fruzsina korábbi munkáltatóinak ügyfelei kizárva); demóforgatókönyv a szintetikus Alpenkorn-riporttal.
 
@@ -109,3 +110,9 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 - **Mit:** [ADR 0022](adr/0022-hetzner-hosting.md) javaslat: a motor, az API, a felület és a Metabase egy Hetzner-szerveren (EU, német adatközpont), ügyfélenként elkülönített munkaterülettel. Tárgyalja: bejelentkezés (ma nincs), HTTPS és nyilvános hálózat (a CLAUDE.md szerint csak ADR-rel), titkok kezelése (`ANTHROPIC_API_KEY`), titkosítás nyugalmi állapotban, mentés és visszaállítás, naplózás, adatfeldolgozási szerződés (AVV/DPA) – a P2-06-tal összhangban.
 - **Miért:** a design partnerek valódi adatát nem lehet egy fejlesztői gépen tartani; az EU-s (német) adattárolás eladási érv a DACH-piacon.
 - **Kész:** Ádám elfogadta az ADR-t. A megvalósítás (szerver, bejelentkezés, telepítés) külön feladat(ok), csak az elfogadás után; a funkciófagyasztás alól Ádám kifejezett kérése mentesít.
+
+## P2-12 – Hetzner-szerver előkészítése
+
+- **Mit:** az ADR 0022 következményei: [`docs/operations.md`](operations.md) (felállítás, újraindítás, telepítés és visszaállás, VPN-kulcsok, mentés és visszaállítási próba, ügyféladat törlése); `tools/deploy/` (Caddyfile, systemd-egységek, `deploy.sh`, `backup.sh`, `unlock.sh`, titok nélküli példa-beállítások).
+- **Teszt:** `tests/unit/test_deploy.py` – az API alapértelmezett címe `127.0.0.1`; a szolgáltatások csak a `127.0.0.1`-en, a Caddy csak a VPN-címen figyel; minden szolgáltatás a titkosított kötethez kötött; a példafájlokban nincs titok; a szkriptek szintaktikailag helyesek.
+- **Kész:** Ádám felállította a szervert a leírás szerint, a demóadat végigment rajta, egy mentés visszaállítási próbája sikerült; az eltérések visszavezetve a leírásba. Ez a P2-07 (első valódi adatfutás) előfeltétele.

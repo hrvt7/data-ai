@@ -1,0 +1,9 @@
+# Napi titkosított mentés a Storage Boxba (ADR 0022, 5. pont).
+[Unit]
+Description=CRI encrypted backup (restic)
+RequiresMountsFor=/srv/cri
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cri/backup.env
+ExecStart=/opt/cri/app/tools/deploy/backup.sh

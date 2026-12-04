@@ -1,0 +1,18 @@
+# A motor HTTP-API-ja (ADR 0010, 0022). Csak a 127.0.0.1-en figyel; kívülről a Caddy éri el.
+[Unit]
+Description=CRI engine API
+After=network.target
+RequiresMountsFor=/srv/cri
+
+[Service]
+User=cri
+Group=cri
+WorkingDirectory=/opt/cri/app
+EnvironmentFile=/etc/cri/cri.env
+ExecStart=/opt/cri/app/.venv/bin/cri serve --host 127.0.0.1 --port 8000 --workspace /srv/cri/workspace
+Restart=on-failure
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+# Egyetlen belépési pont a VPN-címen (ADR 0022). Csak a WireGuard-címen figyel;
+# a motor, a felület és a Metabase a 127.0.0.1-en marad. A VPN-alagút titkosít,
+# ezért itt nincs TLS. Helye a szerveren: /etc/caddy/Caddyfile
+{
+	auto_https off
+}
+
+# Felület és motor-API: a böngésző ugyanarról a címről éri el mindkettőt.
+http://10.8.0.1:80 {
+	bind 10.8.0.1
+	request_body {
+		max_size 500MB
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+
+# Metabase (ADR 0019).
+http://10.8.0.1:3001 {
+	bind 10.8.0.1
+	reverse_proxy 127.0.0.1:3001
+}

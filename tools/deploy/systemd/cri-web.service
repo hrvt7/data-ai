@@ -1,0 +1,18 @@
+# Next.js-felület (ADR 0010, 0022). Csak a 127.0.0.1-en figyel; kívülről a Caddy éri el.
+[Unit]
+Description=CRI web interface
+After=network.target cri-api.service
+RequiresMountsFor=/srv/cri
+
+[Service]
+User=cri
+Group=cri
+WorkingDirectory=/opt/cri/app/frontend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/cri/app/frontend/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=on-failure
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

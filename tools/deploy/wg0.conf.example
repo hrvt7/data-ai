@@ -1,0 +1,16 @@
+# /etc/wireguard/wg0.conf – root:root, 600. A kulcsok csak a szerveren vannak (ADR 0022, 2. pont).
+[Interface]
+Address = 10.8.0.1/24
+ListenPort = 51820
+PrivateKey = <a szerver privát kulcsa: wg genkey>
+
+# Egy [Peer] blokk eszközönként. Visszavonás: a blokk törlése, majd `systemctl restart wg-quick@wg0`.
+[Peer]
+# Ádám – laptop
+PublicKey = <az eszköz nyilvános kulcsa>
+AllowedIPs = 10.8.0.2/32
+
+[Peer]
+# Fruzsina – laptop
+PublicKey = <az eszköz nyilvános kulcsa>
+AllowedIPs = 10.8.0.3/32

@@ -1,0 +1,17 @@
+# Metabase (ADR 0019, 0022). A start.sh csak a 127.0.0.1-en indítja; kívülről a Caddy éri el.
+[Unit]
+Description=CRI Metabase
+After=network.target
+RequiresMountsFor=/srv/cri
+
+[Service]
+User=cri
+Group=cri
+WorkingDirectory=/opt/cri/app
+ExecStart=/opt/cri/app/tools/metabase/start.sh
+Restart=on-failure
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

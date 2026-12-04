@@ -23,6 +23,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/simulator.md](docs/simulator.md) | Az Alpenkorn Foods szimulátor: futtatás, kimenet, paraméterek |
 | [docs/architecture.md](docs/architecture.md) | Rétegek, adatfolyam, adatmodell röviden |
 | [docs/data-model.md](docs/data-model.md) | Mezőszótár: minden tábla és mező jelentése |
+| [docs/operations.md](docs/operations.md) | Üzemeltetés a Hetzner-szerveren, csak VPN-en (ADR 0022) |
 | [docs/workspace.md](docs/workspace.md) | Munkaterület és feldolgozási pipeline (feltöltés → minőség → core) |
 | [docs/metrics.md](docs/metrics.md) | A Metric Library módszertana: árlépcső, PVM, akcióértékelés, bevételszivárgás |
 | [docs/report.md](docs/report.md) | Net Revenue Check PDF-riport: tartalom, parancsok, jóváhagyás |

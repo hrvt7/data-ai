@@ -1,7 +1,8 @@
 # CLAUDE.md – data-ai (Commercial & Revenue Intelligence)
 
 > Állapot: **Phase 2 – „Valódi adaton is működjön”** (2026-12-04-től). A Phase 0 lezárva (2026-12-01), a Phase 1 (W01–W19) kész.
-> Ez a változat a 2026-12-04-i audit (`docs/audit-2026-12-04.md`) R1 pontja szerint frissítve: a szöveg a repó valós állapotát írja le, ADR 0001–0021 alapján. **Jóváhagyta: Ádám, 2026-12-04.**
+> 2026-12-04: kiegészítve az ADR 0022 (Hetzner) soraival, Ádám elfogadásával.
+> Ez a változat a 2026-12-04-i audit (`docs/audit-2026-12-04.md`) R1 pontja szerint frissítve: a szöveg a repó valós állapotát írja le, ADR 0001–0022 alapján. **Jóváhagyta: Ádám, 2026-12-04.**
 > Repó: `hrvt7/data-ai` (munkanév: ai-ba-workstation), Python-csomag: `cri`.
 > Ezt a fájlt a Claude Code minden munkamenet elején beolvassa. Ha bármi ebben a fájlban ütközik egy kéréssel, állj meg és kérdezz.
 
@@ -33,6 +34,7 @@ Ami létezik és használatban van (mindegyikhez ADR tartozik):
 | PDF-riportok: Net Revenue Check (prémium, Chromium) és Commercial Pulse | `src/cri/report/` | 0014, 0016, 0018 |
 | AI-értelmezés (Claude API), számellenőrzéssel és jóváhagyással | `src/cri/ai/` | 0017 |
 | BI-átadás: Parquet → Metabase, Power BI | `src/cri/bi.py`, `src/cri/powerbi.py`, `tools/metabase/` | 0003, 0019 |
+| Üzemeltetés: Hetzner-szerver (DE), csak VPN-en; minden szolgáltatás `127.0.0.1`-en, előttük Caddy | `tools/deploy/`, `docs/operations.md` | 0022 |
 
 Az aktuális feladatlista: `docs/phase-2-plan.md`. A Phase 0 feladatai (T01–T14): `docs/phase-0-plan.md`.
 
@@ -77,6 +79,7 @@ Az aktuális feladatlista: `docs/phase-2-plan.md`. A Phase 0 feladatai (T01–T1
 | `src/cri/cli.py` | a `cri` parancssor (lásd 9. pont) |
 | `frontend/` | Next.js felület, saját `package-lock.json` |
 | `tools/metabase/` | Metabase helyi telepítése (a letöltött fájlok nincsenek gitben) |
+| `tools/deploy/` | szerver-üzemeltetés: Caddyfile, systemd-egységek, telepítő, mentés (titok nélkül) |
 | `data/golden/` | kézzel számolt mini adatkészlet + várt eredmények (gitben) |
 | `data/generated/` | szimulátor kimenete (NINCS gitben) |
 | `learning/lessons/` | leckék (Markdown a forrás) |
@@ -234,4 +237,5 @@ cd frontend && npm ci && npm run dev                # felület: http://localhost
 - `docs/phase-1-web-architecture.md` – a lezárt Phase 1 (W01–W19)
 - `docs/metrics.md`, `docs/workspace.md`, `docs/report.md` – a Metric Library, a pipeline és a riportok leírása
 - `docs/architecture.md` – rétegek, sémák, adatfolyam
+- `docs/operations.md` – üzemeltetés a Hetzner-szerveren (ADR 0022)
 - `docs/adr/` – döntési feljegyzések; új függőség vagy architekturális változás csak új ADR-rel
