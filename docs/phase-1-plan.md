@@ -1,5 +1,7 @@
 # Phase 1 – feladatlista (tervezet)
 
+> **Lezárva (2026-12-04):** a P1-03 (`run_id`) a Phase 2 P2-10, az aranyadat-elvárások a P2-04 feladatában élnek tovább: [`phase-2-plan.md`](phase-2-plan.md).
+
 > Állapot: **felváltva** a [`phase-1-web-architecture.md`](phase-1-web-architecture.md) tervvel (2026-12-01): a motorfeladatok (ingest, betöltés, `run_id`, árlépcső) annak W02–W03 szakaszába kerültek. Ez a dokumentum a feladatok részletes leírásaként marad meg.
 > Előfeltétel: a Phase 0 nyitott pontjai lezárva (lásd `docs/phase-0-review.md`), különösen a T13 Power BI-próba eredménye.
 

@@ -5,16 +5,19 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** a Phase 0 technikai része kész (T01–T14). A teljes lezáráshoz emberi jóváhagyások hiányoznak: aranyadat, szimulátor-paraméterek, leckék végigjátszása, Power BI-próba, ADR 0008–0009. Részletek: [docs/phase-0-review.md](docs/phase-0-review.md). A következő lépés a [Phase 1](docs/phase-1-plan.md): ügyféladat betöltése és az árlépcső.
+> **Állapot:** a Phase 0 (T01–T14) és a Phase 1 (W01–W19: webes felület, API, Metric Library, prémium riport, AI-értelmezés, Commercial Pulse, Metabase) kész, szintetikus adaton. Most a **Phase 2** fut: „valódi adaton is működjön” – feladatlista: [docs/phase-2-plan.md](docs/phase-2-plan.md), indoklás: [docs/audit-2026-12-04.md](docs/audit-2026-12-04.md). A Power BI-próba (T13) továbbra is nyitott.
 
 ## Dokumentáció
 
 | Dokumentum | Mire való |
 | --- | --- |
 | [CLAUDE.md](CLAUDE.md) | Szabályok a Claude Code számára: cél, architektúra, determinisztikus számítás, AI-korlátok, tesztelés, Learning Mode |
+| [docs/phase-2-plan.md](docs/phase-2-plan.md) | **Az aktuális feladatlista** (Phase 2) |
+| [docs/audit-2026-12-04.md](docs/audit-2026-12-04.md) | Audit és fejlesztési terv (2026-12-04) |
 | [docs/phase-0-plan.md](docs/phase-0-plan.md) | A Phase 0 feladatlistája (T01–T14) és állapota |
 | [docs/phase-0-review.md](docs/phase-0-review.md) | A Phase 0 lezáró átnézése: mi kész, nyitott pontok, kockázatok |
-| [docs/phase-1-plan.md](docs/phase-1-plan.md) | A Phase 1 feladatlistája (tervezet): ingest, betöltés, árlépcső |
+| [docs/phase-1-web-architecture.md](docs/phase-1-web-architecture.md) | A Phase 1 terve és állapota (W01–W19, lezárva) |
+| [docs/phase-1-plan.md](docs/phase-1-plan.md) | A Phase 1 korábbi tervezete; a feladatleírások a Phase 2-ben élnek tovább |
 | [docs/learning.md](docs/learning.md) | Learning Mode: a leckeellenőrző használata, adatkészletek, lecke felépítése |
 | [docs/spikes/powerbi-parquet.md](docs/spikes/powerbi-parquet.md) | T13: Power BI–Parquet próba lépései, döntési szabály, eredménylap |
 | [docs/simulator.md](docs/simulator.md) | Az Alpenkorn Foods szimulátor: futtatás, kimenet, paraméterek |
@@ -24,7 +27,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/metrics.md](docs/metrics.md) | A Metric Library módszertana: árlépcső, PVM, akcióértékelés, bevételszivárgás |
 | [docs/report.md](docs/report.md) | Net Revenue Check PDF-riport: tartalom, parancsok, jóváhagyás |
 | [docs/frontend-architecture.md](docs/frontend-architecture.md) | Webes felület: oldalak, adatforrás-adapter, Vercel, API-integráció terve |
-| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0018) |
+| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0021) |
 
 ---
 

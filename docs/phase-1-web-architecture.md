@@ -1,5 +1,7 @@
 # Phase 1 – CRI webalkalmazás: audit és architektúraterv
 
+> **Lezárva (2026-12-04):** a W01–W19 kész. A folytatás: [`phase-2-plan.md`](phase-2-plan.md).
+
 > Állapot: **jóváhagyva** (Ádám, 2026-12-01): ADR 0010 és 0011 elfogadva; első elemzések: Price Waterfall és Customer Profitability vevő × hónap szinten; első körben a CRI-sablon a támogatott feltöltési formátum.
 > A `CLAUDE.md` frissítése (webes felület és API engedélyezése) Ádám feladata.
 > A `docs/phase-1-plan.md` korábbi tervezetét ez a terv váltja fel. Az ott leírt motorfeladatok (ingest, betöltés, `run_id`, árlépcső) beépülnek az alábbi sorrendbe.
