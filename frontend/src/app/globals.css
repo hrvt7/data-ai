@@ -1,66 +1,73 @@
-@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/mona-sans/wght.css";
+@import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/geist-mono/wght.css";
 @import "tailwindcss";
 
 /*
- * CRI design tokens: a cool grey ground, a floating light sheet, white cards with
- * soft depth, oversized light numerals, black pills for the current place. Colour
- * is rationed: lime = kept / current (a flat surface with ink text), ink = neutral
- * emphasis, rust = leakage as a small mark only, red = loss only, amber = warning.
+ * CRI design tokens (Panxo style reference, 2026-12-04): a warm parchment ground, a
+ * ledger-white sheet, white cards with a hairline ring instead of depth, near-black
+ * coal ink. Mona Sans 700 with tight tracking for headings and numerals (24 px and
+ * up), Inter for everything else. Colour is rationed:
+ *   ink = neutral emphasis and the primary action (filled pill),
+ *   emerald ("lime" token) = kept / current, as a mark or a highlight on dark,
+ *   orange ("rust" token, smolder) = leakage marks and the one promoted link,
+ *   violet = AI-written text only, red = loss only, amber = warning.
  */
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mona Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  --color-canvas: #e6e7e9;
-  --color-paper: #f3f3f1;
+  --color-canvas: #f7f3eb;
+  --color-paper: #fafafa;
   --color-panel: #ffffff;
-  --color-ink: #111314;
-  --color-ink-2: #4a4e53;
-  --color-muted: #6a6f74;
-  --color-faint: #b4b8bb;
-  --color-line: #ecece8;
-  --color-line-strong: #dddcd6;
+  --color-ink: #1c1a17;
+  --color-ink-2: #5a5957;
+  --color-muted: #6b6a68;
+  --color-faint: #969594;
+  --color-line: #ededeb;
+  --color-line-strong: #dedcd8;
 
-  --color-accent: #3f5b12;
-  --color-accent-2: #7da12a;
-  --color-accent-soft: #eef4dc;
-  --color-accent-ink: #26370a;
-  --color-lime: #d6f15c;
-  --color-rust: #c4693f;
+  --color-accent: #c2410c;
+  --color-accent-2: #ff6020;
+  --color-accent-soft: #fff0e8;
+  --color-accent-ink: #7c2d12;
+  --color-lime: #10b981;
+  --color-rust: #ff6020;
+  --color-violet: #5b54e6;
+  --color-violet-2: #731fff;
+  --color-violet-soft: #f1f0ff;
 
-  --color-positive: #4b7a17;
-  --color-negative: #c0432b;
-  --color-negative-soft: #fbe8e1;
-  --color-warning: #a8740f;
-  --color-warning-soft: #f7eed8;
+  --color-positive: #05933b;
+  --color-negative: #c8321e;
+  --color-negative-soft: #fdebe7;
+  --color-warning: #a8650a;
+  --color-warning-soft: #fbf1dc;
 
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-xl: 20px;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
-  --shadow-card: 0 1px 2px rgb(17 19 20 / 0.04), 0 14px 34px -14px rgb(17 19 20 / 0.14);
-  --shadow-sheet: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 30px 80px -30px rgb(17 19 20 / 0.25);
+  --shadow-card: rgb(95 99 106 / 0.1) 0 0 0 1px, rgb(43 43 48 / 0.06) 0 1px 2px 0;
+  --shadow-sheet: rgb(95 99 106 / 0.1) 0 0 0 1px, rgb(43 43 48 / 0.08) 0 1px 4px 0;
 }
 
 @layer base {
   html {
-    background:
-      radial-gradient(1200px 700px at 85% -10%, #f6f6f3 0%, transparent 60%),
-      radial-gradient(900px 600px at -10% 110%, #dfe2d8 0%, transparent 55%),
-      var(--color-canvas);
+    background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "ss01" 1;
+    font-feature-settings: "cv03", "cv04", "cv09", "cv11";
+    letter-spacing: -0.006em;
   }
 
   body {
@@ -68,9 +75,16 @@
   }
 
   ::selection {
-    background: var(--color-lime);
-    color: var(--color-ink);
+    background: var(--color-ink);
+    color: #ffffff;
   }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
 
   :focus-visible {
     outline: 2px solid var(--color-ink);
@@ -113,10 +127,12 @@
 
   /* Display numerals: large, light, tight. */
   .display-num {
-    font-variant-numeric: tabular-nums lining-nums;
-    font-weight: 300;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
+    font-variant-numeric: lining-nums;
+    font-feature-settings: normal;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
   }
 
   /*
@@ -128,13 +144,16 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
   }
+  /* Kept / current: a light metric cell. */
   .tile-lime {
-    background: var(--color-lime);
+    background: var(--color-panel);
     color: var(--color-ink);
   }
+  /* The one dark surface per screen. */
   .tile-ink {
-    background: var(--color-ink);
-    color: #f3f3f1;
+    background: radial-gradient(81% 66% at 1.8% 1.1%, #545454 0%, var(--color-ink) 100%);
+    color: #ffffff;
+    box-shadow: none;
   }
 
   /* Pills: navigation, filters, buttons. */
@@ -167,8 +186,8 @@
     transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s;
   }
   .lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 1px 2px rgb(17 19 20 / 0.05), 0 22px 44px -16px rgb(17 19 20 / 0.2);
+    transform: translateY(-1px);
+    box-shadow: rgb(95 99 106 / 0.16) 0 0 0 1px, rgb(43 43 48 / 0.1) 0 1px 4px 0;
   }
 }
 
@@ -195,7 +214,7 @@
   transform-origin: top;
 }
 .wf-total {
-  background: var(--color-paper);
+  background: #ffffff;
   transform-origin: bottom;
 }
 .wf-leak {
@@ -266,6 +285,17 @@
 }
 @keyframes wf-pulse {
   50% {
-    box-shadow: 0 0 0 4px rgb(214 241 92 / 0.25);
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.3);
   }
+}
+
+/* Mona Sans: plain lining figures (its tabular set has a slashed zero). Unlayered on purpose. */
+h1,
+h2,
+h1 .num,
+h2 .num,
+.display-num,
+.display-num .num {
+  font-feature-settings: normal;
+  font-variant-numeric: lining-nums;
 }

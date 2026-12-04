@@ -88,7 +88,7 @@ export function OverviewHero({
             <span className="num">{percent(Math.max(...values))}</span>
           </div>
           {worst && (worst.contribution_margin ?? 0) < 0 && (
-            <Link href={`/customers/${worst.customer_id}`} className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-negative-soft px-4 py-3 text-[13px] text-ink hover:bg-[#f7dccf]">
+            <Link href={`/customers/${worst.customer_id}`} className="mt-4 flex items-center justify-between gap-3 rounded-[10px] bg-negative-soft px-4 py-3 text-[13px] text-ink hover:bg-[#fadcd5]">
               <span>
                 <span className="font-semibold">{names.get(worst.customer_id)?.name ?? worst.customer_id}</span> veszteséges: fedezeti hányada{" "}
                 <span className="num font-semibold text-negative">{percent(worst.contribution_margin)}</span>

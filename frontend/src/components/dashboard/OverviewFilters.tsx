@@ -59,7 +59,7 @@ export function OverviewFilters({
   return (
     <div className="rise flex flex-col gap-3" role="group" aria-label="Szűrők">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="radiogroup" aria-label="Időszak" className="flex max-w-full overflow-x-auto rounded-full bg-[#dfe0dc] p-1">
+        <div role="radiogroup" aria-label="Időszak" className="flex max-w-full overflow-x-auto rounded-full bg-[#efede8] p-1">
           {segments.map(([p, label, short]) => (
             <button key={p} type="button" role="radio" aria-checked={current === p} onClick={() => choose(p)}
               className={`pill h-9 shrink-0 px-3.5 ${current === p ? "bg-panel font-medium text-ink shadow-[0_1px_2px_rgb(17_19_20/0.08)]" : "text-ink-2 hover:text-ink"}`}>

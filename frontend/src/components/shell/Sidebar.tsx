@@ -40,7 +40,7 @@ function TopNav() {
   const items = NAV.flatMap((g) => g.items).filter((i) => i.href !== "/import");
   return (
     <nav aria-label="Fő navigáció" className="min-w-0 overflow-x-auto">
-      <ul className="flex items-center gap-1 rounded-full bg-[#dfe0dc] p-1">
+      <ul className="flex items-center gap-1 rounded-full bg-[#efede8] p-1">
         {items.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (

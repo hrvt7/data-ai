@@ -43,7 +43,7 @@ function ReportCard({ title, desc, hrefs, extra }: {
       <div className="flex flex-wrap gap-2">
         {LANGS.map((l, i) => (
           <a key={l.lang} href={hrefs[l.lang]} download
-            className={`pill h-10 ${i === 0 ? "bg-ink text-white hover:bg-accent" : "border border-line-strong bg-panel text-ink hover:border-ink"}`}>
+            className={`pill h-10 ${i === 0 ? "bg-ink text-white hover:bg-[#3a362f]" : "border border-line-strong bg-panel text-ink hover:border-ink"}`}>
             <FileDown size={15} aria-hidden /> {l.label} PDF <span className={`text-[12px] ${i === 0 ? "text-white/70" : "text-ink-2"}`}>· {l.note}</span>
           </a>
         ))}

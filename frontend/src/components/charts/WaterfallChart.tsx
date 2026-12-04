@@ -51,8 +51,8 @@ export function WaterfallChart({ measures }: { measures: WaterfallMeasures; heig
 }
 
 function fill(s: WaterfallStep): string {
-  if (s.key === "contribution_eur") return s.value < 0 ? "bg-negative" : "bg-accent";
+  if (s.key === "contribution_eur") return s.value < 0 ? "bg-negative" : "bg-lime";
   if (s.kind === "total") return "bg-ink";
   if (s.key === "cogs_eur") return "bg-faint";
-  return s.value > 0 ? "bg-accent" : "bg-rust";
+  return s.value > 0 ? "bg-lime" : "bg-rust";
 }

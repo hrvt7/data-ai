@@ -31,7 +31,7 @@ export function BridgeChart({ bridge, height = 300 }: { bridge: PvmBridge; heigh
                 if (!active || !payload?.length) return null;
                 const s = payload[0].payload as (typeof data)[number];
                 return (
-                  <div className="rounded-2xl bg-ink px-3.5 py-2.5 text-[12px] text-white shadow-lg">
+                  <div className="rounded-[10px] bg-ink px-3.5 py-2.5 text-[12px] text-white shadow-lg">
                     <p className="font-medium text-lime">{s.label}</p>
                     <p className="num text-white/80">{s.kind === "delta" && s.value > 0 ? "+" : ""}{eur(s.value)}</p>
                   </div>
@@ -42,7 +42,7 @@ export function BridgeChart({ bridge, height = 300 }: { bridge: PvmBridge; heigh
             <Bar dataKey="span" stackId="b" isAnimationActive={false} radius={[6, 6, 6, 6]} maxBarSize={44}>
               {data.map((s) => (
                 <Cell key={s.key}
-                  fill={s.kind === "total" ? (s.key === "current" ? "var(--color-accent-2)" : "var(--color-ink)") : s.value > 0 ? "var(--color-accent-2)" : "var(--color-rust)"}
+                  fill={s.kind === "total" ? (s.key === "current" ? "var(--color-lime)" : "var(--color-ink)") : s.value > 0 ? "var(--color-lime)" : "var(--color-rust)"}
                   fillOpacity={s.kind === "total" ? 0.9 : 0.75} />
               ))}
             </Bar>

@@ -17,7 +17,7 @@ export function WorkflowSteps({ current }: { current: (typeof STEPS)[number]["hr
             {i > 0 && <span aria-hidden className="h-px w-4 shrink-0 bg-line-strong" />}
             <Link href={s.href} aria-current={i === at ? "step" : undefined}
               className={`pill h-9 shrink-0 ${i === at ? "bg-panel font-medium text-ink shadow-[0_1px_2px_rgb(17_19_20/0.08)]" : "text-ink-2 hover:text-ink"}`}>
-              <span aria-hidden className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${i === at ? "bg-lime text-ink" : "bg-[#dfe0dc] text-ink-2"}`}>
+              <span aria-hidden className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${i === at ? "bg-lime text-ink" : "bg-[#efede8] text-ink-2"}`}>
                 {i + 1}
               </span>
               <span className="hidden sm:inline">{s.label}</span><span className="sm:hidden">{s.short}</span>
