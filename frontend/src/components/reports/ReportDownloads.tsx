@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown } from "lucide-react";
+import { FileDown, Sparkles } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { AiInterpretationPanel } from "@/components/reports/AiInterpretationPanel";
@@ -27,14 +27,15 @@ const DEMO_FILES = {
 };
 
 /** One report: what it is, the client-language PDF as the primary action, Hungarian as the check copy. */
-function ReportCard({ title, desc, hrefs, extra }: {
+function ReportCard({ title, desc, hrefs, extra, primary = false }: {
+  primary?: boolean;
   title: string;
   desc: string;
   hrefs: Record<"de" | "hu", string>;
   extra?: ReactNode;
 }) {
   return (
-    <li className="flex flex-col justify-between gap-5 rounded-[var(--radius-md)] border border-line bg-panel p-5">
+    <li className="flex flex-col justify-between gap-5 py-1 md:px-6 md:first:pl-0 md:last:pr-0">
       <div>
         <p className="text-[15px] font-semibold text-ink">{title}</p>
         <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{desc}</p>
@@ -43,8 +44,8 @@ function ReportCard({ title, desc, hrefs, extra }: {
       <div className="flex flex-wrap gap-2">
         {LANGS.map((l, i) => (
           <a key={l.lang} href={hrefs[l.lang]} download
-            className={`pill h-10 ${i === 0 ? "bg-ink text-white hover:bg-[#3a362f]" : "border border-line-strong bg-panel text-ink hover:border-ink"}`}>
-            <FileDown size={15} aria-hidden /> {l.label} PDF <span className={`text-[12px] ${i === 0 ? "text-white/70" : "text-ink-2"}`}>· {l.note}</span>
+            className={`pill h-10 ${i === 0 && primary ? "bg-ink text-white hover:bg-[#3a362f]" : "border border-line-strong bg-panel text-ink hover:border-ink"}`}>
+            <FileDown size={15} aria-hidden /> {l.label} PDF <span className={`text-[12px] ${i === 0 && primary ? "text-white/70" : "text-ink-2"}`}>· {l.note}</span>
           </a>
         ))}
       </div>
@@ -80,14 +81,17 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
   if (!engineConfigured) {
     return (
       <div className="flex flex-col gap-4">
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-          {REPORTS.map((r) => <ReportCard key={r.kind} title={r.title} desc={r.desc} hrefs={DEMO_FILES[r.kind]} />)}
+        <ul className="grid grid-cols-1 gap-6 divide-line max-md:divide-y md:grid-cols-3 md:gap-0 md:divide-x">
+          {REPORTS.map((r, i) => <ReportCard key={r.kind} primary={i === 0} title={r.title} desc={r.desc} hrefs={DEMO_FILES[r.kind]} />)}
         </ul>
-        <div className="rounded-[var(--radius-md)] border border-dashed border-line-strong p-5">
-          <p className="text-[15px] font-semibold text-ink">AI-értelmezés</p>
-          <p className="mt-1 max-w-3xl text-[13px] leading-relaxed text-ink-2">
-            A Claude oldalanként magyarázatot ír a riport számaihoz. Minden számát ellenőrizzük, és csak jóváhagyás után kerül a riportba.
-          </p>
+        <div className="flex items-start gap-3 rounded-[10px] bg-violet-soft p-4">
+          <Sparkles aria-hidden size={16} className="mt-0.5 shrink-0 text-violet" />
+          <div>
+            <p className="text-[14px] font-semibold text-ink">AI-értelmezés</p>
+            <p className="mt-0.5 max-w-3xl text-[13px] leading-relaxed text-ink-2">
+              A telepített rendszerben a riporthoz megállapítások és oldalankénti szakmai magyarázat kérhető. Minden számát a rendszer ellenőrzi, és csak jóváhagyás után kerül a riportba. A fenti mintariportok szabályalapú címekkel készültek.
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -119,9 +123,9 @@ export function ReportDownloads({ engineConfigured }: { engineConfigured: boolea
           />
         </label>
       </div>
-      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-6 divide-line max-md:divide-y md:grid-cols-3 md:gap-0 md:divide-x">
         {REPORTS.map((r) => (
-          <ReportCard key={r.kind} title={r.title} desc={r.desc}
+          <ReportCard key={r.kind} primary={r.kind === "premium"} title={r.title} desc={r.desc}
             hrefs={{
               de: r.kind === "pulse" ? api.pulseUrl(uploadId, "de", month, approved) : api.reportUrl(uploadId, "de", approved, r.kind),
               hu: r.kind === "pulse" ? api.pulseUrl(uploadId, "hu", month, approved) : api.reportUrl(uploadId, "hu", approved, r.kind),

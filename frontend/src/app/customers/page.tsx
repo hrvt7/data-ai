@@ -30,12 +30,12 @@ export default async function CustomersPage() {
         {rows.length === 0 ? <NoData /> : <>
         <MetricStrip
           metrics={[
-            { label: "Vevők száma", value: rows.length, detail: `${new Set(customers.map((c) => c.country)).size} piac` },
-            { label: "Legjobb fedezeti hányad", value: percent(best?.contribution_margin), detail: best?.customer.name },
-            { label: "Leggyengébb fedezeti hányad", value: percent(worst?.contribution_margin),
+            { label: "Leggyengébb fedezeti hányad", value: percent(worst?.contribution_margin), surface: "ink",
               tone: (worst?.contribution_margin ?? 0) < 0 ? "negative" : "default", detail: worst?.customer.name },
-            { label: "Veszteséges vevők", value: negative.length, tone: negative.length ? "negative" : "default",
-              detail: negative.length ? negative.map((r) => r.customer.name).join(", ") : "nincs" },
+            { label: "Legjobb fedezeti hányad", value: percent(best?.contribution_margin), surface: "lime", detail: best?.customer.name },
+            { label: "Veszteséges vevők", value: negative.length,
+              detail: negative.length ? `${rows.length} vevőből` : "nincs" },
+            { label: "Vevők száma", value: rows.length, detail: `${new Set(customers.map((c) => c.country)).size} piac` },
           ]}
         />
         <Section title="Vevői profitabilitás" description="Teljes időszak, EUR. A fedezet = nettó-nettó árbevétel − önköltség.">

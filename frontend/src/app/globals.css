@@ -19,8 +19,8 @@
   --font-serif: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  --color-canvas: #f7f3eb;
-  --color-paper: #fafafa;
+  --color-canvas: #ebe5d9;
+  --color-paper: #f6f3ec;
   --color-panel: #ffffff;
   --color-ink: #1c1a17;
   --color-ink-2: #5a5957;
@@ -43,7 +43,7 @@
   --color-positive: #05933b;
   --color-negative: #c8321e;
   --color-negative-soft: #fdebe7;
-  --color-warning: #a8650a;
+  --color-warning: #8a5300;
   --color-warning-soft: #fbf1dc;
 
   --radius-xs: 6px;
@@ -80,10 +80,10 @@
     color: #ffffff;
   }
 
+  /* Display face only on page titles and text of 24 px and up (class .display). */
   h1,
-  h2 {
+  .display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
   }
 
 
@@ -293,9 +293,9 @@
 
 /* Mona Sans: plain lining figures (its tabular set has a slashed zero). Unlayered on purpose. */
 h1,
-h2,
+.display,
 h1 .num,
-h2 .num,
+.display .num,
 .display-num,
 .display-num .num {
   font-feature-settings: normal;

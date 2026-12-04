@@ -58,14 +58,14 @@ export function ClientFolders({ folders, currentUploadId, selectable }: { folder
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
                       <span className="block truncate font-[family-name:var(--font-display)] text-[19px] font-bold tracking-[-0.02em]">{f.name}</span>
-                      <span className="folder-sub mt-0.5 block text-[12.5px]">{f.country ?? "–"}</span>
+                      <span className="folder-sub mt-0.5 block text-[12.5px]">{f.country ? `Ország: ${f.country}` : "\u00a0"}</span>
                     </span>
                     <FolderOpen aria-hidden size={18} strokeWidth={1.6} className="folder-sub mt-1 shrink-0" />
                   </span>
                   <span className="flex items-end justify-between gap-3">
                     <span className="num text-[13px]">
                       <span className="font-semibold">{f.audits.length}</span> audit
-                      <span className="folder-sub"> · {ready} elemezhető</span>
+                      <span className="folder-sub"> · {ready} elemezhető{f.audits.length - ready > 0 ? `, ${f.audits.length - ready} javítandó` : ""}</span>
                     </span>
                     <span className="folder-sub num text-[12px]">{last ? dateTime(last.created_at) : "még nincs adat"}</span>
                   </span>
@@ -74,17 +74,22 @@ export function ClientFolders({ folders, currentUploadId, selectable }: { folder
             </li>
           );
         })}
-        <li>
+        <li className="pt-3">
           <Link href="/import" className="flex min-h-[148px] flex-col items-center justify-center gap-2 rounded-[10px] border border-dashed border-line-strong text-[13px] text-ink-2 hover:border-ink hover:text-ink">
-            <Plus aria-hidden size={18} /> Új ügyfél vagy új audit
+            <Plus aria-hidden size={18} /> Új ügyfél
           </Link>
         </li>
       </ul>
 
       {open && (
         <section aria-label={`${open.name}: auditok`} className="card p-5 sm:p-6">
-          <h2 className="text-[20px] font-bold">{open.name}</h2>
-          <p className="mt-0.5 text-[13px] text-ink-2">Auditok, a legújabb elöl. A megnyitott audit adatai látszanak minden oldalon.</p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[16px] font-semibold text-ink">{open.name}: auditok</h2>
+              <p className="mt-0.5 text-[13px] text-ink-2">A legújabb elöl. A megnyitott audit adatai látszanak minden oldalon.</p>
+            </div>
+            <Link href="/import" className="pill h-9 border border-line-strong font-medium text-ink hover:border-ink"><Plus aria-hidden size={15} /> Új audit</Link>
+          </div>
           {open.audits.length === 0 ? (
             <p className="mt-5 text-[13px] text-ink-2">Ehhez az ügyfélhez még nincs feltöltés. <Link href="/import" className="text-accent hover:underline">Adatimport →</Link></p>
           ) : (
@@ -98,7 +103,7 @@ export function ClientFolders({ folders, currentUploadId, selectable }: { folder
                         {a.label ?? a.upload_id}
                         <StatusText tone={TONE[a.status]}>{t.status[a.status]}</StatusText>
                       </p>
-                      <p className="num mt-0.5 text-[12.5px] text-ink-2">{a.upload_id} · {dateTime(a.created_at)}</p>
+                      <p className="num mt-0.5 text-[12.5px] text-ink-2">Feltöltve: {dateTime(a.created_at)} · azonosító: {a.upload_id}</p>
                     </div>
                     {a.status === "ready" ? (
                       current ? (

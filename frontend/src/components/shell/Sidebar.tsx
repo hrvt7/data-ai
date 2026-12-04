@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Layers3, LayoutGrid, Menu, Upload, Users, X, Settings2 } from "lucide-react";
+import { FileText, Layers3, LayoutGrid, Menu, Upload, X, Settings2, FolderClosed } from "lucide-react";
 import { useState } from "react";
 
 import { t } from "@/lib/i18n";
@@ -99,8 +99,8 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
 function BottomNav() {
   const pathname = usePathname();
   const tabs = [
+    { href: "/clients", label: t.nav.clients, icon: FolderClosed },
     { href: "/", label: t.nav.dashboard, icon: LayoutGrid },
-    { href: "/customers", label: t.nav.customers, icon: Users },
     { href: "/analysis", label: t.nav.analysis, icon: Layers3 },
     { href: "/reports", label: t.nav.reports, icon: FileText },
   ];

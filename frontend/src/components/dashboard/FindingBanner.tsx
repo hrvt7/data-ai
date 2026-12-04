@@ -28,44 +28,53 @@ const millions = (v: number) =>
 export function FindingBanner({ headlines, problem }: { headlines: Headlines | null; problem?: ProblemCustomer | null }) {
   const opp = headlines?.opportunity;
   if (!opp || opp.total_annual_eur <= 0) return null;
+  const levers = LEVERS.filter((l) => opp.by_lever[l.key] > 0);
+  const peak = Math.max(...levers.map((l) => opp.by_lever[l.key]), 1);
   return (
-    <section aria-label="Fő megállapítás" className="card rise grid grid-cols-1 gap-5 p-5 sm:gap-6 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end lg:p-8">
-      <div>
-        <p className="text-[13px] font-medium text-ink-2">Fő megállapítás · becslés</p>
-        <h2 className="mt-2 max-w-3xl text-[23px] leading-[1.15] font-medium tracking-[-0.025em] text-ink sm:text-[32px]">
-          Évente <span className="num">{millions(opp.low_annual_eur)}–{millions(opp.total_annual_eur)} M €</span> fedezet nyerhető vissza
-          {opp.share_of_contribution !== null && (
-            <span className="text-ink-2">, a mostani fedezet <span className="num">{percent(opp.share_of_contribution)}</span>-a</span>
-          )}
-          .
-        </h2>
-        <ul className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0">
-          {LEVERS.filter((l) => opp.by_lever[l.key] > 0).map((l) => (
-            <li key={l.key} className="shrink-0">
-              <Link href={l.href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-[13px] text-ink hover:border-ink">
-                {l.label} <span className="num font-semibold">{millions(opp.by_lever[l.key])} M €/év</span>
-                <ArrowUpRight size={14} aria-hidden />
-              </Link>
-            </li>
-          ))}
-        </ul>
+    <section aria-label="Fő megállapítás" className="tile tile-ink rise grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-10 lg:p-8">
+      <div className="flex flex-col justify-between gap-6">
+        <div>
+          <p className="text-[12.5px] font-medium text-white/65">Fő megállapítás · évesített becslés {opp.months} hónap adatából</p>
+          <h2 className="display mt-3 text-[28px] leading-[1.08] font-bold tracking-[-0.03em] text-white sm:text-[40px]">
+            Évente <span className="text-lime">{millions(opp.low_annual_eur)}–{millions(opp.total_annual_eur)} M €</span> fedezet nyerhető vissza.
+          </h2>
+          <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-white/70">
+            Az alsó érték óvatos becslés: a lehetőség fele valósul meg.
+            {opp.share_of_contribution !== null && <> A felső érték az éves fedezet <span className="num text-white">{percent(opp.share_of_contribution)}</span>-ának felel meg.</>}
+          </p>
+        </div>
+        <Link href="/reports" className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-lime px-5 text-[14px] font-semibold text-ink hover:bg-[#ffdb5c]">
+          <FileText size={16} aria-hidden /> Riport megnyitása
+        </Link>
+      </div>
+      <div className="flex flex-col justify-between gap-5">
+        <div>
+          <p className="text-[12.5px] font-medium text-white/65">Honnan jön, évente</p>
+          <ul className="mt-3 flex flex-col gap-1">
+            {levers.map((l) => (
+              <li key={l.key}>
+                <Link href={l.href} className="group -mx-2 block rounded-[8px] px-2 py-2 hover:bg-white/8">
+                  <span className="flex items-baseline justify-between gap-3 text-[13.5px] text-white/85">
+                    <span className="flex min-w-0 items-center gap-1.5"><span className="truncate">{l.label}</span><ArrowUpRight size={13} aria-hidden className="shrink-0 text-white/50 group-hover:text-white" /></span>
+                    <span className="num shrink-0 text-[15px] font-semibold text-white">{millions(opp.by_lever[l.key])} M €</span>
+                  </span>
+                  <span className="mt-1.5 block h-2 rounded-full bg-white/10"><span className="block h-full rounded-full bg-rust" style={{ width: `${Math.max(3, (opp.by_lever[l.key] / peak) * 100)}%` }} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
         {problem && (
-          <Link href={`/customers/${problem.customer_id}`} className="mt-4 flex max-w-3xl items-center justify-between gap-3 rounded-[10px] bg-negative-soft px-4 py-3 text-[14px] text-ink hover:bg-[#fadcd5]">
+          <Link href={`/customers/${problem.customer_id}`} className="flex items-center justify-between gap-3 rounded-[10px] bg-white/8 px-4 py-3 text-[13.5px] text-white/85 hover:bg-white/14">
             <span>
-              Legnagyobb gond: <strong className="font-semibold">{problem.name}</strong> veszteséges, fedezeti hányada{" "}
-              <strong className="num font-semibold text-negative">{percent(problem.contribution_margin)}</strong>, kedvezményrátája{" "}
-              <span className="num">{percent(problem.discount_rate)}</span>.
+              Legnagyobb gond: <strong className="font-semibold text-white">{problem.name}</strong> veszteséges, fedezeti hányada{" "}
+              <strong className="num font-semibold text-[#ff8a73]">{percent(problem.contribution_margin)}</strong>, kedvezményrátája{" "}
+              <span className="num text-white">{percent(problem.discount_rate)}</span>.
             </span>
             <ArrowUpRight size={16} aria-hidden className="shrink-0" />
           </Link>
         )}
-        <p className="mt-4 text-[12px] text-ink-2">
-          {opp.months} hónap adatából, évesítve. Az alsó érték óvatos becslés: a lehetőség fele valósul meg.
-        </p>
       </div>
-      <Link href="/reports" className="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-ink px-6 text-[14px] font-medium text-white hover:bg-[#3a362f] lg:self-end">
-        <FileText size={16} aria-hidden /> Riport letöltése
-      </Link>
     </section>
   );
 }
