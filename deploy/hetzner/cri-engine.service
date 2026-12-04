@@ -1,0 +1,22 @@
+[Unit]
+Description=CRI engine (FastAPI, local only)
+After=network.target
+
+[Service]
+User=cri
+Group=cri
+WorkingDirectory=/srv/cri/app
+EnvironmentFile=-/srv/cri/engine.env
+Environment=UV_CACHE_DIR=/srv/cri/.cache/uv
+Environment=PLAYWRIGHT_BROWSERS_PATH=/srv/cri/.cache/ms-playwright
+ExecStart=/usr/local/bin/uv run --frozen --no-dev --group api cri serve --host 127.0.0.1 --port 8000 --workspace /srv/cri/workspace
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/cri
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

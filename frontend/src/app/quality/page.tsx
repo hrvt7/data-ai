@@ -11,7 +11,7 @@ import { PageBody, PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { ShareBar } from "@/components/ui/ShareBar";
 import { EmptyState } from "@/components/ui/States";
-import { engineConnection, getDataSource } from "@/lib/api";
+import { getDataSource, publicEngineUrl } from "@/lib/api";
 import { integer, percent } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
@@ -38,7 +38,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
     );
   }
   const upload = meta.uploads.find((u) => u.upload_id === report.upload_id);
-  const engineUrl = engineConnection().url;
+  const engineUrl = publicEngineUrl();
   const maxCount = Math.max(1, ...report.categories.map((c) => c.count));
   // Group findings into causes: same rule, table and value (display grouping only, no new figures).
   const byCause = new Map<string, { key: string; first: (typeof report.findings)[number]; rows: number[] }>();

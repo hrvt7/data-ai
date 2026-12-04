@@ -1,0 +1,31 @@
+#cloud-config
+# First boot of the CRI server (ADR 0021). The SSH key is added by `hcloud server create`.
+package_update: true
+package_upgrade: true
+packages: [ufw, unattended-upgrades, fail2ban, curl, git, rsync, ca-certificates, gnupg, debian-keyring, debian-archive-keyring, apt-transport-https]
+users:
+  - default
+  - name: cri
+    system: true
+    shell: /usr/sbin/nologin
+    home: /srv/cri
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-cri.conf
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+runcmd:
+  - ufw default deny incoming
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  - systemctl restart ssh
+  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
+  - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  - apt-get update && apt-get install -y caddy nodejs
+  - curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+  - mkdir -p /srv/cri/app /srv/cri/workspace /srv/cri/backup && chown -R cri:cri /srv/cri && chmod 750 /srv/cri
+  - touch /var/lib/cloud/instance/cri-ready

@@ -120,3 +120,7 @@ npm run build        # éles build
 2. **Root Directory:** `frontend`. **Framework Preset:** Next.js. Build és install parancs: alapértelmezett.
 3. Környezeti változó egyelőre nem kell. A `NEXT_PUBLIC_CRI_API_URL` csak az API elkészülte után kap értéket.
 4. Deploy. Minden push új előnézetet ad; a `main` ág a production.
+
+## Szerveres üzem (ADR 0021)
+
+A felület és a motor egy HTTPS-címen fut, belépés mögött. Build: `NEXT_PUBLIC_CRI_API_URL=/` (a böngésző relatív `/api` hívásokat küld) és `CRI_API_INTERNAL_URL=http://127.0.0.1:8000` (a szerveroldali renderelés így éri el a motort). A fejléc ügyfélneve `Suspense` mögött töltődik, hogy a statikus oldalak (pl. 404) motor nélkül is előállíthatók legyenek.

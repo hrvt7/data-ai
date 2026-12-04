@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FileText, Layers3, LayoutGrid, Menu, Upload, X, Settings2, FolderClosed } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { t } from "@/lib/i18n";
 import { NAV, isActive } from "@/lib/nav";
@@ -21,18 +21,6 @@ function Brand() {
         <br />
         Revenue Intelligence
       </span>
-    </Link>
-  );
-}
-
-/** Whose data is on screen. Links to the client folders, where another audit can be opened. */
-function SourceChip({ mode, client }: { mode: SourceMode; client: string | null }) {
-  return (
-    <Link href="/clients" title="Ügyfelek és auditok"
-      className="pill h-9 max-w-[11rem] border border-line-strong bg-panel px-3 text-[12.5px] text-ink hover:border-ink sm:max-w-[16rem]">
-      <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${mode === "demo" ? "bg-warning" : client ? "bg-positive" : "bg-faint"}`} />
-      <span className="truncate font-medium">{client ?? "Nincs megnyitott audit"}</span>
-      {mode === "demo" && <span className="shrink-0 text-ink-2">· minta</span>}
     </Link>
   );
 }
@@ -131,7 +119,7 @@ function BottomNav() {
 }
 
 /** Application header: brand, page pills, data source and the import action. */
-export function Sidebar({ mode, client = null }: { mode: SourceMode; client?: string | null }) {
+export function Sidebar({ client }: { client?: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -141,7 +129,7 @@ export function Sidebar({ mode, client = null }: { mode: SourceMode; client?: st
           <TopNav />
         </div>
         <div className="flex items-center gap-2">
-          <SourceChip mode={mode} client={client} />
+          {client}
           <Link href="/settings" aria-label={t.nav.settings} title={t.nav.settings}
             className="hidden h-9 w-9 place-items-center rounded-full border border-line-strong bg-panel text-ink-2 hover:border-ink hover:text-ink lg:grid">
             <Settings2 aria-hidden size={15} strokeWidth={1.7} />
