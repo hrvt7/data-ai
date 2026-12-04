@@ -61,7 +61,7 @@ Kötöttségek:
 
 ## Megvalósítási megjegyzések (P2-03, 2026-12-04)
 
-Az ADR szövegétől eltérő vagy azt pontosító megoldások – Ádám és Fruzsina átnézésére:
+Az ADR szövegétől eltérő vagy azt pontosító megoldások. Ádám jóváhagyta (2026-12-04: „jóváhagyom”); a szakmai pontokat Fruzsina a besorolással együtt nézi át:
 
 - **Nincs új `ready_with_exclusions` állapot.** A feltöltés állapota `ready`; a karantén az üzenetben („N sor karanténban (lefedettség X)”), a `quality.json` `coverage` kulcsában, a minőségi oldalon és a riportban látszik. Indok: az új állapot a felület kb. 12 pontját érintette volna funkciófagyasztás alatt.
 - **A mező neve `handling`, nem `severity`,** mert a `severity` már a hibakategória súlyát jelöli (`high` / `medium`). A szint a `cri.quality.quarantine.handling_of(tábla, szabály)` függvényből jön, nem a `Rule` osztályból: ma a tábla dönt (törzs/referencia → blokkoló, tételsor → karantén); figyelmeztetési szabály még nincs (`WARNING_RULES` üres).

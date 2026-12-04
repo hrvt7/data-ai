@@ -27,7 +27,7 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 | P2-08 | Lehetőség-becslés megerősítése | Claude Code, Fruzsina módszertan | – |
 | P2-09 | Akcióértékelés: utóakciós visszaesés, sell-out ha van | Claude Code, Fruzsina módszertan | – |
 | P2-10 | `gold_run`: teljes visszakövethetőség | Claude Code | – |
-| P2-11 | Üzemeltetés Hetzner-szerveren: döntés (ADR 0022) | Ádám, Claude Code javaslat | – |
+| P2-11 | Üzemeltetés Hetzner-szerveren: döntés (ADR 0022) | Ádám, Claude Code javaslat | ADR javasolt, Ádám elfogadására vár |
 
 **A repón kívüli, párhuzamos kereskedelmi teendők** (nem Claude Code-feladat, de a Phase 2 sikere ezen múlik): árazás és ajánlatsablon; 2–3 design partner kiválasztása (Fruzsina korábbi munkáltatóinak ügyfelei kizárva); demóforgatókönyv a szintetikus Alpenkorn-riporttal.
 
@@ -106,6 +106,6 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 
 ## P2-11 – Üzemeltetés Hetzner-szerveren (döntés)
 
-- **Mit:** ADR 0022 javaslat: a motor, az API, a felület és a Metabase egy Hetzner-szerveren (EU, német adatközpont), ügyfélenként elkülönített munkaterülettel. Tárgyalja: bejelentkezés (ma nincs), HTTPS és nyilvános hálózat (a CLAUDE.md szerint csak ADR-rel), titkok kezelése (`ANTHROPIC_API_KEY`), titkosítás nyugalmi állapotban, mentés és visszaállítás, naplózás, adatfeldolgozási szerződés (AVV/DPA) – a P2-06-tal összhangban.
+- **Mit:** [ADR 0022](adr/0022-hetzner-hosting.md) javaslat: a motor, az API, a felület és a Metabase egy Hetzner-szerveren (EU, német adatközpont), ügyfélenként elkülönített munkaterülettel. Tárgyalja: bejelentkezés (ma nincs), HTTPS és nyilvános hálózat (a CLAUDE.md szerint csak ADR-rel), titkok kezelése (`ANTHROPIC_API_KEY`), titkosítás nyugalmi állapotban, mentés és visszaállítás, naplózás, adatfeldolgozási szerződés (AVV/DPA) – a P2-06-tal összhangban.
 - **Miért:** a design partnerek valódi adatát nem lehet egy fejlesztői gépen tartani; az EU-s (német) adattárolás eladási érv a DACH-piacon.
 - **Kész:** Ádám elfogadta az ADR-t. A megvalósítás (szerver, bejelentkezés, telepítés) külön feladat(ok), csak az elfogadás után; a funkciófagyasztás alól Ádám kifejezett kérése mentesít.
