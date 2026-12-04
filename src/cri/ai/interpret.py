@@ -17,7 +17,14 @@ from typing import Any, Protocol
 
 from cri.ai.check import FINDING_PARTS, CheckResult, check_content
 
-__all__ = ["DEFAULT_MODEL", "AIUnavailableError", "Interpretation", "draft_interpretation"]
+__all__ = [
+    "DEFAULT_MODEL",
+    "AIUnavailableError",
+    "Interpretation",
+    "draft_interpretation",
+    "mask_names",
+    "unmask",
+]
 
 #: Model used unless ``CRI_AI_MODEL`` says otherwise.
 DEFAULT_MODEL = "claude-sonnet-5-5"
@@ -105,6 +112,40 @@ TOOL = {
         "required": ["titles", "notes", "explanations", "findings"],
     },
 }
+
+
+MASK_NOTE = (
+    "\n\nCustomer and product names are replaced by codes such as N001. Use the codes "
+    "exactly as written wherever you would write the name; they are restored afterwards."
+)
+
+
+def mask_names(facts: dict) -> tuple[dict, dict[str, str]]:
+    """Replace every customer and product name in ``facts`` by a code (``N001`` …).
+
+    Returns the masked facts and the code → name map. Names leave the machine only as
+    codes (ADR 0017, amendment of 2026-12-04); figures are unchanged.
+    """
+    names = sorted(facts.get("names", []), key=len, reverse=True)
+    codes = {name: f"N{n:03d}" for n, name in enumerate(sorted(names), start=1)}
+    text = json.dumps(facts, ensure_ascii=False)
+    for name in names:
+        text = text.replace(json.dumps(name, ensure_ascii=False)[1:-1], codes[name])
+    masked = json.loads(text)
+    masked["names"] = sorted(codes.values())
+    return masked, {code: name for name, code in codes.items()}
+
+
+def unmask(content: dict, codes: dict[str, str]) -> dict:
+    """Put the real names back into every text of an answer."""
+    text = json.dumps(content, ensure_ascii=False)
+    for code, name in codes.items():
+        text = text.replace(code, json.dumps(name, ensure_ascii=False)[1:-1])
+    return json.loads(text)
+
+
+def _mask_default() -> bool:
+    return os.environ.get("CRI_AI_MASK_NAMES", "1").strip().lower() not in ("0", "false", "no")
 
 
 class AIUnavailableError(RuntimeError):
@@ -211,12 +252,28 @@ def _drop_failing(content: dict, check: CheckResult) -> tuple[dict, list[str]]:
 
 
 def draft_interpretation(
-    facts: dict, client: _Client | None = None, model: str | None = None
+    facts: dict,
+    client: _Client | None = None,
+    model: str | None = None,
+    mask: bool | None = None,
 ) -> Interpretation:
-    """Ask Claude for a draft, number-check it, retry once, drop what still fails."""
+    """Ask Claude for a draft, number-check it, retry once, drop what still fails.
+
+    With ``mask`` (default: on, ``CRI_AI_MASK_NAMES=0`` turns it off) customer and
+    product names are sent as codes and restored in the answer.
+    """
     client = client or _default_client()
     model = model or os.environ.get("CRI_AI_MODEL", DEFAULT_MODEL)
-    content = _clean(_ask(client, model, facts), facts["pages"])
+    codes: dict[str, str] = {}
+    sent, note = facts, ""
+    if _mask_default() if mask is None else mask:
+        sent, codes = mask_names(facts)
+        note = MASK_NOTE
+
+    def ask(extra: str = "") -> dict:
+        return _clean(unmask(_ask(client, model, sent, note + extra), codes), facts["pages"])
+
+    content = ask()
     check = check_content(content, facts)
     if not check.ok:
         listed = "\n".join(f"- {p['where']}: {p['number']}" for p in check.problems)
@@ -224,7 +281,7 @@ def draft_interpretation(
             "\n\nYour previous answer used numbers that are not in the facts:\n"
             f"{listed}\nAnswer again; use only numbers copied from the facts."
         )
-        content = _clean(_ask(client, model, facts, extra), facts["pages"])
+        content = ask(extra)
         check = check_content(content, facts)
     dropped: list[str] = []
     if not check.ok:

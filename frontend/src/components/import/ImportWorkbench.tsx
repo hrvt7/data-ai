@@ -85,7 +85,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
 
   return (
     <div className="flex flex-col gap-10">
-      <Section title="Fájlok kiválasztása" description="Táblánként egy CSV (a fájlnév a tábla neve), vagy egy munkafüzet táblánként egy munkalappal.">
+      <Section title="Fájlok kiválasztása" description="Táblánként egy CSV (a fájlnév a tábla neve), vagy egy munkafüzet táblánként egy munkalappal. Mindig a teljes időszak exportját töltsd fel, ne csak az új hónapot.">
         <div
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
           onDragLeave={() => setDragging(false)}

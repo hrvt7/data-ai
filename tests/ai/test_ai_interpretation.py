@@ -113,7 +113,8 @@ def test_draft_retries_once_then_drops(golden) -> None:
 def test_draft_accepts_a_clean_answer_first_time(golden) -> None:
     data, facts = golden
     client = FakeClient(good_content(data))
-    draft = draft_interpretation(facts, client=client, model="test-model")
+    # mask=False: this test is about "nothing but the facts"; masking has its own test
+    draft = draft_interpretation(facts, client=client, model="test-model", mask=False)
     assert len(client.calls) == 1 and draft.check.ok and not draft.dropped
     sent = json.loads(client.calls[0]["messages"][0]["content"].split("\n\n", 1)[1])
     assert sent == facts  # only the computed facts go to the model
@@ -225,3 +226,26 @@ def test_prompt_asks_for_professional_explanations() -> None:
 
     assert "Explanations" in SYSTEM and "mechanism" in SYSTEM and "never calculate" in SYSTEM
     assert "explanations" in TOOL["input_schema"]["required"]
+
+
+def test_names_leave_only_as_codes_and_come_back(golden) -> None:
+    """Customer and product names are not sent to the API; the answer gets them back."""
+    from cri.ai.interpret import mask_names
+
+    data, facts = golden
+    assert facts["names"], "the golden report names customers"
+    masked, codes = mask_names(facts)
+    name = data.report.customers[0].name
+    code = next(c for c, n in codes.items() if n == name)
+    answer = good_content(data)
+    answer["notes"]["customers"] = answer["notes"]["customers"].replace(name, code)
+    client = FakeClient(answer)
+    draft = draft_interpretation(facts, client=client, model="m")  # masking is the default
+    prompt = client.calls[0]["messages"][0]["content"]
+    for real in facts["names"]:
+        assert real not in prompt
+    assert code in prompt and "replaced by codes" in prompt
+    assert name in draft.content["notes"]["customers"] and code not in json.dumps(draft.content)
+    assert draft.check.ok
+    # figures are untouched by masking
+    assert json.dumps(masked["facts"]).count("€") == json.dumps(facts["facts"]).count("€")
