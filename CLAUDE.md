@@ -1,6 +1,6 @@
 # CLAUDE.md – data-ai (Commercial & Revenue Intelligence)
 
-> Phase 0. Állapot: a tartalom jóváhagyva 2026-12-01; a repóba kerülés a T02-ben, Ádám és Fruzsina végső átnézésével.
+> Phase 1. Állapot: a Phase 0 lezárva 2026-12-01 (`docs/phase-0-review.md`); a Phase 1 szabályai az ADR 0010–0012 szerint, Ádám jóváhagyásával.
 > Repó: `hrvt7/data-ai` (munkanév: ai-ba-workstation), Python-csomag: `cri`.
 > Ezt a fájlt a Claude Code minden munkamenet elején beolvassa. Ha bármi ebben a fájlban ütközik egy kéréssel, állj meg és kérdezz.
 
@@ -18,11 +18,13 @@ Azt mutatjuk meg, hol szivárog el a bevétel és az árrés a listaártól a ne
 
 ## 2. Architektúra
 
-### Jelenlegi állapot: Phase 0
+### Jelenlegi állapot: Phase 1
 
-Phase 0-ban **csak** ez készülhet: Python-csomag (`src/cri`), DuckDB-séma, Pandera-szerződések, Alpenkorn Foods szimulátor, leckeellenőrző, leckék, tesztek. Hogy ezekből mi kész már, azt a `docs/phase-0-plan.md` feladatlistája mutatja (T01–T14).
+Létezik és bővíthető: Python-csomag (`src/cri`) – DuckDB-séma, Pandera-szerződések, szimulátor, leckék –, munkaterület és feldolgozási pipeline (`src/cri/workspace`), metrikák (`src/cri/metrics`), megjelenítési nézetek (`src/cri/views.py`), helyi HTTP-API (`src/cri/api`, FastAPI, ADR 0010), webes felület (`frontend/`, Next.js, ADR 0012). A feladatlista: `docs/phase-1-web-architecture.md` (W11-től).
 
-**Még nem létezik, és nem is hozhatod létre kérés nélkül:** webes felület, FastAPI, Supabase, Claude API-hívás a termékkódban, PDF-riport, Metric Library-számítások (árlépcső, PVM, promo-értékelés).
+**Még nem létezik, és nem is hozhatod létre kérés nélkül:** Supabase vagy más felhős adatbázis, hitelesítés és ügyfélportál, Claude API-hívás a termékkódban, PDF-riport. A Python-motor nem kerül a Vercelre; a Vercel a demót mutatja.
+
+**A felület nem számol üzleti mutatót.** TypeScriptben csak a motor additív értékeinek összegzése és a motor definíciójával egyező megjelenítési arányok megengedettek (`docs/frontend-architecture.md`). Ami a motorban nincs, az a felületen „Nincs még összekötve”.
 
 ### Adatfolyam (a teljes cél, rétegenként)
 
@@ -48,15 +50,20 @@ Phase 0-ban **csak** ez készülhet: Python-csomag (`src/cri`), DuckDB-séma, Pa
 | `src/cri/schema/contracts.py` | Pandera-sémák és táblák közötti szabályok |
 | `src/cri/quality/` | adatminőség-ellenőrzés és hibalista (Markdown) |
 | `src/cri/simulator/` | Alpenkorn Foods adatgenerátor |
+| `src/cri/workspace/` | munkaterület: ügyfelek, feltöltések, feldolgozási pipeline (ADR 0011) |
+| `src/cri/metrics/` | Metric Library: árlépcső, profitabilitás (később PVM, akció, szivárgás) |
+| `src/cri/views.py` | megjelenítési nézetek (API és demóexport közös kódja) |
+| `src/cri/api/` | helyi HTTP-API (FastAPI) |
+| `frontend/` | webes felület (Next.js), Vercelre telepítve demó módban |
 | `src/cri/learning/` | leckeellenőrző, notebook-generátor |
 | `src/cri/db.py` | DuckDB-kapcsolat (read-only mód is) |
 | `src/cri/cli.py` | `cri generate`, `cri validate`, `cri learn check` |
 | `data/golden/` | kézzel számolt mini adatkészlet + várt eredmények (gitben) |
 | `data/generated/` | szimulátor kimenete (NINCS gitben) |
 | `learning/lessons/` | leckék (Markdown a forrás) |
-| `tests/` | `unit/`, `golden/`, `property/`, `simulator/`, `lessons/` |
+| `tests/` | `unit/`, `golden/`, `property/`, `simulator/`, `lessons/`, `workspace/`, `metrics/`, `api/`, `frontend/` |
 | `docs/` | magyar dokumentáció: `architecture.md`, `phase-0-plan.md`, `adr/` döntési feljegyzések |
-| `.github/workflows/` | CI: ruff + pytest minden pushnál |
+| `.github/workflows/` | CI: ruff + pytest, valamint a felület lint, típusellenőrzés, teszt és build minden pushnál |
 
 ## 3. Technológiai szabályok
 
@@ -64,10 +71,12 @@ Phase 0-ban **csak** ez készülhet: Python-csomag (`src/cri`), DuckDB-séma, Pa
 
 - `core`: duckdb, pandas (3.x), pandera, sqlglot, plotly, openpyxl
 - `learn`: jupyterlab
-- `dev`: pytest, hypothesis, ruff
+- `dev`: pytest, hypothesis, ruff, httpx
+- `api`: fastapi, uvicorn, python-multipart (ADR 0010)
+- `frontend/` (npm, saját `package-lock.json`): next, react, tailwindcss, recharts, lucide-react, @fontsource-variable; teszt: vitest, testing-library (ADR 0012)
 - Környezet: **uv** + `uv.lock`, Python 3.13.
 
-**Új függőség csak ADR-rel** (`docs/adr/NNNN-*.md`), Ádám jóváhagyásával. Kifejezetten tilos kérés nélkül: pyarrow, polars, LangChain/LlamaIndex vagy bármilyen agent-framework, ORM-ek, webframeworkök, click/typer.
+**Új függőség csak ADR-rel** (`docs/adr/NNNN-*.md`), Ádám jóváhagyásával. Kifejezetten tilos kérés nélkül: pyarrow, polars, LangChain/LlamaIndex vagy bármilyen agent-framework, ORM-ek, további webframeworkök a FastAPI-n és a Next.js-en kívül, click/typer. A felületen új npm-csomag is csak indoklással (ADR vagy PR-leírás) kerülhet be.
 
 ### Kódszabályok
 
@@ -89,10 +98,10 @@ Phase 0-ban **csak** ez készülhet: Python-csomag (`src/cri`), DuckDB-séma, Pa
 
 ### Kötelező adatkezelési szabályok (jóváhagyva 2026-12-01)
 
-7. **Listaár ≠ számlázott ár.** A számlasor a tényleges `invoice_unit_price`-t hordozza; a `list_price` a `dim_price_list`-ből jön, a számlázás napján érvényes érték.
+7. **Listaár ≠ számlázott ár.** A számlasor a tényleges `invoice_unit_price`-t hordozza; a listaár (`list_price_eur`) a `dim_price_list`-ből jön, a számlázás napján érvényes érték.
    - `gross_amount = invoice_unit_price × quantity_units`
    - `net_invoice_amount = gross_amount − on_invoice_discount`
-   - A validált rétegben minden sor kap `list_price`-t és `list_price − invoice_unit_price` eltérést. **Soha ne számold a bruttót listaárból.**
+   - A validált rétegben minden sor kap `list_price_eur`-t, `invoice_unit_price_eur`-t és `list_price_variance_eur = list_price_eur − invoice_unit_price_eur` eltérést. **Soha ne számold a bruttót listaárból.**
 8. **Nyers és validált réteg külön.** `raw` séma: az import pontos másolata, megkötések nélkül, duplikációkkal, forrásmezőkkel (`source_file`, `source_row`, `file_sha256`, `ingested_at`). `core` séma: validált, kulcsokkal. Duplikációt az adatbázis nem utasít el íráskor; a minőségellenőrző ismeri fel és jelenti (teljes duplikátum, illetve azonos üzleti kulcs eltérő értékkel). Ami a `core`-ba kerül, azt dokumentált, naplózott szabály dönti el.
 9. **Pénznem.** Az eredeti összeg és pénznem mindig megmarad. A validált rétegben minden összeg mellé `*_eur` érték kerül a `dim_fx_rate` rögzített havi árfolyamával, `fx_rate_used` és `fx_rate_source` mezővel. **Eltérő pénznemű összegeket közvetlenül nem adsz össze**: a kód ilyenkor hibát dob, és teszt ellenőrzi. Minden riportban szerepel a pénznem és az átváltás módszere.
 10. **Negatív mennyiség.** `document_type ∈ {invoice, credit_note}`. Szabályos jóváírás: `credit_note`, negatív mennyiség és összeg, létező `reference_invoice_line_id`, nem haladja meg az eredeti mennyiséget. Hiba: negatív mennyiség `invoice` soron, hivatkozás nélküli jóváírás, az eredetinél nagyobb visszáru. A teszteknek mindkét irányt ellenőrizniük kell: szabályos jóváírás ≠ hiba, hibás negatív mennyiség = hiba.
@@ -164,7 +173,7 @@ learning/lessons/LNN_rovid_nev/
 
 ## 8. Munkamódszer
 
-1. **Egyszerre egy feladat** a `docs/phase-0-plan.md` feladatlistájából (T01–T14), sorrendben.
+1. **Egyszerre egy feladat** a `docs/phase-1-web-architecture.md` feladatlistájából (W11-től), sorrendben.
 2. Munka előtt: olvasd el a feladat „Mit / Miért / Fájlok / Teszt / Kész” pontjait. Ha bármelyik nem egyértelmű, kérdezz, mielőtt kódolsz.
 3. Először a teszt (vagy legalább a teszt váza), utána a kód.
 4. Ha egy döntés a `CLAUDE.md`-t vagy egy ADR-t érinti, ne dönts egyedül: írd le a lehetőségeket és állj meg.
@@ -172,27 +181,26 @@ learning/lessons/LNN_rovid_nev/
 
 ## 9. Hasznos parancsok
 
-Már működik (T01):
-
 ```bash
 uv sync                               # környezet (core + dev)
-uv sync --group learn                 # + JupyterLab
-uv run pytest                         # összes teszt
+uv sync --group learn --group api     # + JupyterLab, + API
+uv run pytest                         # összes teszt (az API-tesztekhez: uv run --group api pytest)
 uv run ruff check . && uv run ruff format --check .
-uv run --group learn jupyter lab
-```
+uv run cri generate --seed 42         # Alpenkorn adat (data/generated/)
+uv run cri validate data/generated    # adatminőség, hibalista Markdownban
+uv run cri learn build                # notebookok
+uv run cri learn check L01 valasz.sql
+uv run cri frontend-demo              # demóadat a felülethez (frontend/src/data/demo)
+uv run --group api cri serve          # helyi API: http://127.0.0.1:8000
 
-Tervezett, még NEM létezik (a megadott feladatban készül el):
-
-```bash
-uv run cri generate --seed 42         # T06–T09: Alpenkorn adat generálása (data/generated/)
-uv run cri validate data/generated    # T04: Pandera-ellenőrzés, hibalista Markdownban
-uv run cri learn build                # T11: notebookok generálása
-uv run cri learn check L01 valasz.sql # T10
+cd frontend && npm run dev            # felület: http://localhost:3000 (motorral: NEXT_PUBLIC_CRI_API_URL)
+npm test && npm run lint && npm run typecheck && npm run build
 ```
 
 ## 10. Kapcsolódó dokumentumok
 
-- `docs/phase-0-plan.md` – a Phase 0 feladatlistája (T01–T14) és „Kész” feltételei
+- `docs/phase-1-web-architecture.md` – a Phase 1 architektúrája és feladatlistája (W01–W13)
+- `docs/frontend-architecture.md` – a webes felület, az API és a két üzemmód
+- `docs/phase-0-plan.md`, `docs/phase-0-review.md` – a lezárt Phase 0
 - `docs/architecture.md` – rétegek, sémák, adatfolyam
 - `docs/adr/` – döntési feljegyzések; új függőség vagy architekturális változás csak új ADR-rel
