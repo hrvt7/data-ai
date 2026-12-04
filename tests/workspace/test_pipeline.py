@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -104,14 +105,18 @@ def test_golden_data_is_processed_into_core(ws: Workspace, golden_files) -> None
 
 
 def test_dirty_erp_export_stops_before_core_and_explains_why(ws: Workspace) -> None:
+    """The duplicates are invoice lines, so they would be quarantined (ADR 0021); but the
+    4 of 14 lines are far more than 5% of the net invoice value: the upload stops."""
     files = [f for f in files_in(GOLDEN) if f[0] != "fact_sell_in.csv"]
     files += files_in(GOLDEN, "erp_export_dirty.xlsx")
     client = ws.create_client("Golden Test")
     upload = process_upload(ws, ws.create_upload(client["client_id"], files)["upload_id"])
     assert upload["status"] == "quality_failed"
+    assert "túl sok hibás sor" in upload["message"]
     assert upload["finding_count"] == 4  # 2 x DUP_FULL + 2 x DUP_KEY
     assert db_count(ws, upload, "SELECT count(*) FROM raw.fact_sell_in") == 14  # nothing deleted
     assert db_count(ws, upload, "SELECT count(*) FROM core.fact_sell_in") == 0
+    assert db_count(ws, upload, "SELECT count(*) FROM core.load_log") == 0  # rolled back
     quality = json.loads(
         (ws.upload_dir(client["client_id"], upload["upload_id"]) / "quality.json").read_text(
             "utf-8"
@@ -123,6 +128,10 @@ def test_dirty_erp_export_stops_before_core_and_explains_why(ws: Workspace) -> N
     assert first["source_file"] == "erp_export_dirty.xlsx#fact_sell_in"
     assert first["reason"] == RULES[first["rule_id"]].message_hu
     assert first["category"] == "duplicate"
+    assert first["handling"] == "quarantine"
+    cov = quality["coverage"]
+    assert (cov["invoice_lines"], cov["excluded_lines"]) == (14, 4)
+    assert Decimal(cov["excluded_share"]) > Decimal(cov["max_excluded_share"])
 
 
 def test_alpenkorn_clean_and_dirty(ws: Workspace, alpenkorn: tuple[Simulation, Path]) -> None:
@@ -134,16 +143,33 @@ def test_alpenkorn_clean_and_dirty(ws: Workspace, alpenkorn: tuple[Simulation, P
     assert clean["status"] == "ready"
     lines = len(sim.tables["fact_sell_in"])
     assert db_count(ws, clean, "SELECT count(*) FROM core.fact_sell_in") == lines
+    assert db_count(ws, clean, "SELECT count(*) FROM core.load_log") == 0
     dirty = process_upload(
         ws, ws.create_upload(client["client_id"], files_in(out / "dirty" / "delivery"))["upload_id"]
     )
-    assert dirty["status"] == "quality_failed"
+    # ADR 0021: every injected defect is on a transaction row -> quarantine, not a stop.
+    assert dirty["status"] == "ready"
+    assert "karanténban" in dirty["message"]
     quality = json.loads(
         (ws.upload_dir(client["client_id"], dirty["upload_id"]) / "quality.json").read_text("utf-8")
     )
     found = {(f["table"], f["source_row"], f["rule_id"]) for f in quality["findings"]}
     assert found == sim.dirty.expected_findings()  # exactly the injected defects
     assert ws.summary()["findings"] == len(found)
+    with db.connect(
+        ws.upload_dir(client["client_id"], dirty["upload_id"]) / DATABASE_NAME, read_only=True
+    ) as con:
+        logged = set(con.execute("SELECT table_name, source_row FROM core.load_log").fetchall())
+        kept = con.execute("SELECT count(*) FROM core.fact_sell_in").fetchone()[0]
+        raw = con.execute("SELECT count(*) FROM raw.fact_sell_in").fetchone()[0]
+    # The defects never touch credited lines (T09), so there is no cascade: exactly the
+    # rows with findings are kept out, and every other invoice line is in core.
+    assert logged == {(table, row) for table, row, _ in found}
+    excluded_lines = sum(1 for table, _ in logged if table == "fact_sell_in")
+    assert kept == raw - excluded_lines
+    cov = quality["coverage"]
+    assert cov["excluded_lines"] == excluded_lines
+    assert Decimal(cov["excluded_share"]) <= Decimal(cov["max_excluded_share"])
 
 
 def test_broken_upload_fails_with_message_and_can_be_retried(ws: Workspace) -> None:
@@ -174,6 +200,7 @@ def test_invalid_value_is_caught_before_core(ws: Workspace, golden_files) -> Non
         ws, ws.create_upload(client["client_id"], list(files.items()))["upload_id"]
     )
     assert upload["status"] == "quality_failed"  # POSITIVE: caught by the contracts first
+    assert "blokkoló" in upload["message"]  # price list = master data (ADR 0021)
     assert any(
         f["rule_id"] == "POSITIVE"
         for f in json.loads(

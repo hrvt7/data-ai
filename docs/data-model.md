@@ -204,6 +204,21 @@ Egy terméknek egy napon csak egy érvényes listaára lehet (több soros szabá
 | `valid_to` | DATE | Érvényesség vége; üres = visszavonásig |
 | `cogs_per_unit_eur` | DECIMAL(18,4) | Önköltség egységenként EUR-ban, > 0 |
 
+## Betöltési napló
+
+### `load_log` – a validált rétegből kimaradt sorok (ADR 0021)
+
+A nyers réteg sosem változik; ez a tábla mondja meg, melyik nyers sor maradt ki a `core`-ból, és miért. Soronként és okonként egy bejegyzés. Hibátlan feltöltésnél üres.
+
+| Mező | Típus | Jelentés |
+| --- | --- | --- |
+| `table_name` | VARCHAR | A nyers tábla neve (pl. `fact_sell_in`) |
+| `source_file` | VARCHAR | A forrásfájl (Excelnél `fájl#munkalap`), mint a nyers rétegben |
+| `source_row` | BIGINT | A sor száma a forrásfájlban |
+| `action` | VARCHAR | Mi történt a sorral; ma csak `quarantined` |
+| `rule_id` | VARCHAR | A minőségi szabály kódja, vagy `REF_QUARANTINED`, ha a sor egy karanténba került sorra hivatkozik (jóváírás az eredeti számlasorra, számlasor az akcióra) |
+| `reason_hu` | VARCHAR | Az ok magyarul, ahogy a hibalistában is szerepel |
+
 ---
 
 ## Több soros szabályok (T04, Pandera)

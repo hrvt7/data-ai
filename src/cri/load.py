@@ -8,7 +8,8 @@ Shared by the simulator (``cri.simulator.output``) and the workspace pipeline
 - :func:`load_core` casts the raw layer into the typed core schema and enriches invoice
   lines and off-invoice terms with list price and EUR values. It is only called for
   data without quality findings (ADR 0011); every row must find its list price and
-  exchange rate, nothing is dropped silently.
+  exchange rate, nothing is dropped silently. Rows listed in ``core.load_log``
+  (quarantined, ADR 0021) are left out on purpose and are never counted as missing.
 """
 
 from __future__ import annotations
@@ -22,7 +23,15 @@ import pandas as pd
 from cri import db
 from cri.schema.contracts import RAW_TABLES
 
-__all__ = ["LINEAGE", "insert_raw", "load_core", "raw_columns", "text_value", "to_text"]
+__all__ = [
+    "LINEAGE",
+    "insert_raw",
+    "kept_rows",
+    "load_core",
+    "raw_columns",
+    "text_value",
+    "to_text",
+]
 
 LINEAGE = ("source_file", "source_row", "file_sha256", "ingested_at")
 
@@ -104,6 +113,16 @@ def insert_raw(
     return len(raw)
 
 
+def kept_rows(table: str) -> str:
+    """SQL source of the raw rows of ``table`` that are not quarantined (ADR 0021)."""
+    return (
+        f"(SELECT r.* FROM raw.{table} AS r WHERE NOT EXISTS ("
+        "SELECT 1 FROM core.load_log AS l "
+        f"WHERE l.table_name = '{table}' AND l.source_file = r.source_file "
+        "AND l.source_row = r.source_row))"
+    )
+
+
 def _core_columns(con: duckdb.DuckDBPyConnection, table: str) -> list[tuple[str, str]]:
     return [(row[0], row[1]) for row in con.execute(f"DESCRIBE core.{table}").fetchall()]
 
@@ -114,7 +133,7 @@ def _core_columns(con: duckdb.DuckDBPyConnection, table: str) -> list[tuple[str,
 _SELL_IN_ENRICHMENT = """
 WITH typed AS (
     SELECT {casts}
-    FROM raw.fact_sell_in
+    FROM {source} AS r
 )
 SELECT
     s.*,
@@ -147,7 +166,7 @@ def _load_core_sell_in(con: duckdb.DuckDBPyConnection, columns: list[tuple[str, 
         if name in raw_names
     )
     names = ", ".join(name for name, _ in columns)
-    sql = _SELL_IN_ENRICHMENT.format(casts=casts)
+    sql = _SELL_IN_ENRICHMENT.format(casts=casts, source=kept_rows("fact_sell_in"))
     # Invoices first: DuckDB checks the self-reference of a credit note against rows
     # that already exist, not against rows of the same statement.
     for document_type in ("invoice", "credit_note"):
@@ -156,7 +175,7 @@ def _load_core_sell_in(con: duckdb.DuckDBPyConnection, columns: list[tuple[str, 
             "WHERE document_type = ?",
             [document_type],
         )
-    raw_count = con.execute("SELECT count(*) FROM raw.fact_sell_in").fetchone()[0]
+    raw_count = con.execute(f"SELECT count(*) FROM {kept_rows('fact_sell_in')}").fetchone()[0]
     core_count = con.execute("SELECT count(*) FROM core.fact_sell_in").fetchone()[0]
     if raw_count != core_count:  # a line without list price or rate: never drop silently
         raise ValueError(
@@ -169,7 +188,7 @@ def _load_core_sell_in(con: duckdb.DuckDBPyConnection, columns: list[tuple[str, 
 _OFF_INVOICE_ENRICHMENT = """
 WITH typed AS (
     SELECT {casts}
-    FROM raw.fact_off_invoice
+    FROM {source} AS r
 )
 SELECT
     o.*,
@@ -193,9 +212,9 @@ def _load_core_off_invoice(con: duckdb.DuckDBPyConnection, columns: list[tuple[s
         if name in raw_names
     )
     names = ", ".join(name for name, _ in columns)
-    sql = _OFF_INVOICE_ENRICHMENT.format(casts=casts)
+    sql = _OFF_INVOICE_ENRICHMENT.format(casts=casts, source=kept_rows("fact_off_invoice"))
     con.execute(f"INSERT INTO core.fact_off_invoice ({names}) SELECT {names} FROM ({sql})")
-    raw_count = con.execute("SELECT count(*) FROM raw.fact_off_invoice").fetchone()[0]
+    raw_count = con.execute(f"SELECT count(*) FROM {kept_rows('fact_off_invoice')}").fetchone()[0]
     core_count = con.execute("SELECT count(*) FROM core.fact_off_invoice").fetchone()[0]
     if raw_count != core_count:
         raise ValueError(f"{raw_count - core_count} off-invoice terms have no exchange rate")
@@ -224,7 +243,7 @@ def load_core(
             source_name, order = "_calendar_text", "date_key"
             con.register(source_name, to_text(calendar))
         else:
-            source_name, order = f"raw.{table}", "source_row"
+            source_name, order = f"{kept_rows(table)} AS r", "source_row"
         select = ", ".join(
             f"CAST(NULLIF({name}, '') AS {dtype}) AS {name}" for name, dtype in columns
         )

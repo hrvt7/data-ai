@@ -6,12 +6,17 @@ Steps, each written to the processing log:
 2. **Raw layer:** a new ``cri.duckdb`` for this upload; every value as text with its
    source file, row and file hash.
 3. **Quality check:** all data contracts (T04); findings are saved with their reason
-   (``quality.json``, ``quality.md``). Nothing is deleted.
-4. **Core layer, only without findings:** typed tables, list price and EUR values,
-   a calendar covering the invoice and sell-out dates. With findings the upload stops
-   at ``quality_failed``: defective data never reaches an analysis.
+   and handling (``quality.json``, ``quality.md``). Nothing is deleted.
+4. **Handling (ADR 0021):** a finding in a master or reference table blocks the upload
+   (``quality_failed``). Findings on transaction rows put those rows in quarantine:
+   they are logged in ``core.load_log`` with their reason, rows referring to them
+   follow (cascade), and the coverage is measured. If more than 5% of the net invoice
+   value (EUR) would be excluded, the upload is blocked as well.
+5. **Core layer:** typed tables without the quarantined rows, list price and EUR
+   values, a calendar covering the invoice and sell-out dates.
 
 Statuses: ``processing`` → ``ready`` | ``quality_failed`` | ``failed`` (with a message).
+A ``ready`` upload with quarantined rows says so in its message and in ``quality.json``.
 """
 
 from __future__ import annotations
@@ -19,13 +24,23 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import cri
 from cri import db
 from cri.bi import CURRENT_DIR, export_bi, publish
-from cri.load import insert_raw, load_core
+from cri.load import insert_raw, kept_rows, load_core
 from cri.quality.categories import CATEGORIES, category_of
+from cri.quality.quarantine import (
+    CUSTOMER_WARNING_SHARE,
+    MAX_QUARANTINE_SHARE,
+    Coverage,
+    coverage,
+    handling_of,
+    plan_quarantine,
+    write_load_log,
+)
 from cri.quality.rules import RULES
 from cri.schema.contracts import RAW_TABLES, validate_database
 from cri.simulator.dims import build_calendar
@@ -33,7 +48,14 @@ from cri.workspace.catalog import MAPPING_FILE, Workspace, WorkspaceError
 from cri.workspace.mapping import apply_mapping
 from cri.workspace.template import TemplateError, read_template
 
-__all__ = ["DATABASE_NAME", "ProcessingError", "process_upload", "quality_findings"]
+__all__ = [
+    "DATABASE_NAME",
+    "ProcessingError",
+    "coverage_view",
+    "percent_hu",
+    "process_upload",
+    "quality_findings",
+]
 
 DATABASE_NAME = "cri.duckdb"
 
@@ -52,10 +74,10 @@ def _run_id(upload: dict) -> str:
 
 def _calendar_range(con: object) -> tuple[date, date]:
     first, last = con.execute(
-        """
+        f"""
         SELECT min(d), max(d) FROM (
-            SELECT CAST(invoice_date AS DATE) AS d FROM raw.fact_sell_in
-            UNION ALL SELECT CAST(week_start AS DATE) FROM raw.fact_sell_out
+            SELECT TRY_CAST(invoice_date AS DATE) AS d FROM {kept_rows("fact_sell_in")}
+            UNION ALL SELECT TRY_CAST(week_start AS DATE) FROM {kept_rows("fact_sell_out")}
         )
         """
     ).fetchone()
@@ -77,9 +99,54 @@ def quality_findings(report: object) -> list[dict]:
             "column": f.column,
             "value": f.value,
             "reason": RULES[f.rule_id].message_hu,
+            "handling": handling_of(f.table, f.rule_id),
         }
         for f in report.findings
     ]
+
+
+def percent_hu(share: object) -> str:
+    """A share as a Hungarian percentage with one decimal: 0.9741 -> ``97,4%``."""
+    return f"{Decimal(str(share)) * 100:.1f}%".replace(".", ",")
+
+
+def coverage_view(cov: Coverage) -> dict:
+    """Coverage as JSON-ready values (shares as decimal strings, 4 places)."""
+    return {
+        "invoice_lines": cov.invoice_lines,
+        "excluded_lines": cov.excluded_lines,
+        "excluded_rows": cov.excluded_rows,
+        "net_eur_abs": str(cov.net_eur_abs),
+        "excluded_net_eur_abs": str(cov.excluded_net_eur_abs),
+        "value_readable": cov.value_readable,
+        "excluded_share": str(cov.excluded_share),
+        "covered_share": str(cov.covered_share),
+        "max_excluded_share": str(MAX_QUARANTINE_SHARE),
+        "customers_over_warning": {c: str(s) for c, s in cov.customers_over_warning.items()},
+        "tables": {t.table: {"rows": t.rows, "excluded": t.excluded} for t in cov.tables},
+    }
+
+
+def _write_quality(folder: Path, report: object, findings: list[dict], cov: dict | None) -> None:
+    (folder / "quality.json").write_text(
+        json.dumps(
+            {"row_counts": report.row_counts, "findings": findings, "coverage": cov},
+            ensure_ascii=False,
+            indent=1,
+            default=str,
+        ),
+        "utf-8",
+    )
+    markdown = report.to_markdown()
+    if cov is not None and cov["excluded_rows"]:
+        markdown += (
+            "\n## Karantén (ADR 0021)\n\n"
+            f"A validált rétegből kimaradt {cov['excluded_rows']} sor, köztük "
+            f"{cov['excluded_lines']} számlasor. Az elemzés a nettó számlázott árbevétel "
+            f"(EUR, abszolút érték) {percent_hu(cov['covered_share'])}-án alapul. "
+            "A kimaradt sorok és okuk: `core.load_log`.\n"
+        )
+    (folder / "quality.md").write_text(markdown, "utf-8")
 
 
 def process_upload(ws: Workspace, upload_id: str) -> dict:
@@ -154,50 +221,101 @@ def process_upload(ws: Workspace, upload_id: str) -> dict:
 
         report = validate_database(con)
         findings = quality_findings(report)
-        (folder / "quality.json").write_text(
-            json.dumps(
-                {"row_counts": report.row_counts, "findings": findings},
-                ensure_ascii=False,
-                indent=1,
-                default=str,
-            ),
-            "utf-8",
-        )
-        (folder / "quality.md").write_text(report.to_markdown(), "utf-8")
         run_id = _run_id(upload)
+        plan = plan_quarantine(con, report.findings)
+        cov: dict | None = None
+        status = ""
 
-        if findings:
+        if plan.is_blocked:
+            tables = sorted({f.table for f in plan.blocking})
             ws.log(
                 upload_id,
                 "warning",
                 "quality",
-                f"{len(findings)} adatminőségi hiba. Az adat nem kerül a validált rétegbe, "
-                "elemzés nem fut rajta (ADR 0011). A hibák soronként megtekinthetők.",
+                f"{len(findings)} adatminőségi hiba, ebből {len(plan.blocking)} törzs- vagy "
+                f"referenciaadatban ({', '.join(tables)}). Ez sok számlasort érint, ezért az "
+                "adat nem kerül a validált rétegbe, elemzés nem fut rajta (ADR 0021). "
+                "A hibák soronként megtekinthetők.",
             )
-            status, message = "quality_failed", f"{len(findings)} adatminőségi hiba"
+            status = "quality_failed"
+            message = f"{len(plan.blocking)} blokkoló adatminőségi hiba ({', '.join(tables)})"
         else:
-            ws.log(upload_id, "info", "quality", "Adatminőség: nincs hiba.")
-            first, last = _calendar_range(con)
+            if findings:
+                ws.log(
+                    upload_id,
+                    "warning",
+                    "quality",
+                    f"{len(findings)} adatminőségi hiba számlasorokon vagy más tételsorokon; "
+                    "az érintett sorok karanténba kerülnek (ADR 0021).",
+                )
+            else:
+                ws.log(upload_id, "info", "quality", "Adatminőség: nincs hiba.")
             con.execute("BEGIN TRANSACTION")
             try:
-                load_core(con, build_calendar(first, last))
-                con.execute("COMMIT")
+                write_load_log(con, plan)
+                measured = coverage(con)
+                cov = coverage_view(measured)
+                if measured.over_threshold:
+                    con.execute("ROLLBACK")
+                    share = percent_hu(measured.excluded_share)
+                    limit = percent_hu(MAX_QUARANTINE_SHARE)
+                    ws.log(
+                        upload_id,
+                        "warning",
+                        "quarantine",
+                        f"A hibás sorok a nettó számlázott árbevétel {share}-át adják, ez több a "
+                        f"megengedett {limit}-nál. Az adat nem kerül a validált rétegbe "
+                        "(ADR 0021); a hibák javítása után töltsd fel újra.",
+                    )
+                    status = "quality_failed"
+                    message = f"túl sok hibás sor: a nettó árbevétel {share}-a ({limit} felett)"
+                else:
+                    first, last = _calendar_range(con)
+                    load_core(con, build_calendar(first, last))
+                    con.execute("COMMIT")
             except Exception as error:
-                con.execute("ROLLBACK")
+                if not status:
+                    con.execute("ROLLBACK")
                 raise ProcessingError(
                     "A validált rétegbe töltés megállt (az adatbázis-szabály nem teljesült): "
                     f"{str(error).splitlines()[0]}"
                 ) from error
+
+        if status != "quality_failed":
             ws.log(
                 upload_id, "info", "core", f"Validált réteg betöltve ({first}–{last} naptárral)."
             )
             status, message = "ready", "Feldolgozva, elemezhető"
+            if measured.excluded_rows:
+                covered = percent_hu(measured.covered_share)
+                ws.log(
+                    upload_id,
+                    "warning",
+                    "quarantine",
+                    f"Karanténba került {measured.excluded_rows} sor (köztük "
+                    f"{measured.excluded_lines} számlasor); az elemzés a nettó számlázott "
+                    f"árbevétel {covered}-án alapul. A sorok és okuk: core.load_log.",
+                )
+                message = (
+                    f"Feldolgozva, elemezhető; {measured.excluded_rows} sor karanténban "
+                    f"(lefedettség {covered})"
+                )
+            for customer, share in measured.customers_over_warning.items():
+                ws.log(
+                    upload_id,
+                    "warning",
+                    "quarantine",
+                    f"A(z) {customer} vevő nettó árbevételének {percent_hu(share)}-a "
+                    f"karanténban van ({percent_hu(CUSTOMER_WARNING_SHARE)} felett): az ő "
+                    "számai torzulhatnak.",
+                )
             try:  # BI tables for Metabase (ADR 0019); never blocks the upload itself
                 export_bi(con, folder / "bi")
                 publish(folder / "bi", ws.root / CURRENT_DIR)
             except Exception as error:  # reported, not fatal
                 ws.log(upload_id, "warning", "bi", f"A BI-táblák írása nem sikerült: {error}")
 
+        _write_quality(folder, report, findings, cov)
         (folder / "manifest.json").write_text(
             json.dumps(
                 {
@@ -209,6 +327,7 @@ def process_upload(ws: Workspace, upload_id: str) -> dict:
                     "sources": {t: list(s) for t, s in sorted(data.sources.items())},
                     "row_counts": counts,
                     "finding_count": len(findings),
+                    "coverage": cov,
                     "status": status,
                 },
                 ensure_ascii=False,
