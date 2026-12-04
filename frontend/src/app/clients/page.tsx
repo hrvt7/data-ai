@@ -31,7 +31,7 @@ export default async function ClientsPage() {
         {folders.length === 0 ? (
           <EmptyState title="Még nincs ügyfél">Az első adatimportnál hozod létre az ügyfelet; utána itt jelenik meg a mappája.</EmptyState>
         ) : (
-          <ClientFolders folders={folders} currentUploadId={meta.current_upload_id ?? null} selectable={source.kind === "api"} />
+          <ClientFolders folders={folders} currentUploadId={meta.current_upload_id ?? folders.flatMap((f) => f.audits).find((a) => a.status === "ready")?.upload_id ?? null} selectable={source.kind === "api"} />
         )}
       </PageBody>
     </>

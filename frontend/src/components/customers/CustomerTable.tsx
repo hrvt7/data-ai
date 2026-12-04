@@ -33,6 +33,6 @@ export function CustomerTable({ rows }: { rows: Row[] }) {
   ];
   return (
     <DataTable rows={rows} columns={columns} rowKey={(r) => r.customer_id} rowHref={(r) => `/customers/${r.customer_id}`}
-      initialSort={{ key: "contrib", dir: "desc" }} caption="Vevők profitabilitása" />
+      initialSort={{ key: "contrib", dir: "asc" }} caption="Vevők profitabilitása" />
   );
 }

@@ -105,11 +105,11 @@ export function ProcessPanel({
           <div className="text-[13px]">
             <p className="font-medium text-ink">A feldolgozás most nem érhető el</p>
             <p className="text-muted">
-              A fájlok formáját ellenőrizzük; a feldolgozás a motor csatlakoztatása után indítható.
+              Bemutató nézet: a feldolgozás a telepített rendszerben indítható.
             </p>
           </div>
         </div>
-        <button type="button" disabled title="Az elemzőmotor nincs csatlakoztatva"
+        <button type="button" disabled title="Bemutató nézetben nem indítható"
           className="shrink-0 cursor-not-allowed rounded-full border border-line-strong bg-canvas px-3 py-1.5 text-[13px] text-faint">
           Feldolgozás indítása
         </button>

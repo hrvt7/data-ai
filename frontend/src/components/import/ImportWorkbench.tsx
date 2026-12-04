@@ -93,7 +93,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
           className={`flex flex-col items-center justify-center gap-3 border border-dashed px-6 py-10 text-center transition-colors ${
             dragging ? "border-accent bg-accent-soft/50" : "border-line-strong bg-panel"}`}
         >
-          <UploadCloud size={26} strokeWidth={1.4} className="text-accent" aria-hidden />
+          <UploadCloud size={26} strokeWidth={1.4} className="text-ink" aria-hidden />
           <p className="text-[14px] text-ink">Húzd ide a fájlokat, vagy</p>
           <button type="button" onClick={() => input.current?.click()}
             className="pill h-10 bg-ink font-medium text-white hover:bg-ink-2">
@@ -103,7 +103,7 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
             onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
           <p className="text-[12.5px] text-ink-2">.csv vagy .xlsx · legfeljebb 200 MB fájlonként</p>
           {!engineConfigured && (
-            <p className="mt-1 rounded-full bg-warning-soft px-3 py-1 text-[12.5px] text-ink-2">Az elemzőmotor nincs csatlakoztatva: most csak a fájlok formáját ellenőrizzük.</p>
+            <p className="mt-1 max-w-md text-[12.5px] text-ink-2">Bemutató nézet: itt a fájlok formáját ellenőrizzük. A feldolgozás a telepített rendszerben indul.</p>
           )}
         </div>
       </Section>
@@ -137,12 +137,12 @@ export function ImportWorkbench({ template, engineConfigured }: { template: Uplo
             <div key={table} className="flex items-start justify-between gap-3 border-b border-line py-2.5">
               <div className="min-w-0">
                 <p className="flex items-center gap-2 text-[13px] font-medium text-ink">
-                  <code>{table}</code> {required ? <Badge tone="accent">kötelező</Badge> : <Badge>opcionális</Badge>}
+                  <code>{table}</code> {required ? <span className="rounded-[6px] bg-paper px-2 py-0.5 text-[11.5px] font-semibold text-ink">kötelező</span> : <span className="rounded-[6px] bg-paper px-2 py-0.5 text-[11.5px] text-ink-2">opcionális</span>}
                 </p>
                 <p className="mt-0.5 truncate text-[12px] text-muted" title={template.columns[table]?.join(", ")}>{template.columns[table]?.join(", ")}</p>
               </div>
               <button type="button" onClick={() => downloadHeader(table)} aria-label={`${table}.csv fejléc letöltése`}
-                className="shrink-0 p-1 text-muted hover:text-accent"><Download size={15} /></button>
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-paper hover:text-ink [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"><Download size={15} /></button>
             </div>
           ))}
         </div>

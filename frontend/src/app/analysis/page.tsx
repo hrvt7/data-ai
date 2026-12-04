@@ -52,12 +52,12 @@ async function headlines(): Promise<Record<string, Headline | undefined>> {
       value: percent(worstSku.contribution_margin),
       label: `${skuName.get(worstSku.sku_id) ?? worstSku.sku_id}: a legalacsonyabb fedezeti hányad`,
     };
-  if (bridge) out["pvm"] = { value: signed(bridge.change_eur), label: `nettó árbevétel-változás, ${bridge.label}` };
+  if (bridge) out["pvm"] = { value: signed(bridge.change_eur), label: `nettó árbevétel-változás, ${bridge.label}`, tone: bridge.change_eur < 0 ? "negative" : undefined };
   if (heads?.promo.evaluable_count)
     out["promotion-evaluation"] = {
       value: `${integer(heads.promo.loss_count)} / ${integer(heads.promo.evaluable_count)}`,
       label: `akció veszteséges, összesen ${signed(heads.promo.incremental_contribution_eur)} többletfedezet`,
-      tone: heads.promo.loss_count > heads.promo.paid_off_count ? "negative" : undefined,
+      
     };
   if (heads?.pass_through.leakage_eur)
     out["revenue-leakage"] = {
@@ -73,29 +73,30 @@ export default async function AnalysisPage() {
   return (
     <>
       <PageHeader eyebrow="Elemzés" title="Elemzési modulok"
-        description="Hat kérdés, mindegyikre egy szám a kártyán." />
+        description="Hol és miért marad el a fedezet: hat elemzés, mindegyik a legfontosabb számával." />
       <PageBody>
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-4 xl:grid-cols-3">
           {MODULES.map((m, i) => {
             const h = figures[m.id];
+            const anchor = m.id === "revenue-leakage" && Boolean(h);
             return (
               <li key={m.id}>
-                <Link href={`/analysis/${m.id}`} className="card rise group flex h-full min-h-[240px] flex-col justify-between gap-6 p-6 hover:shadow-[0_1px_2px_rgb(17_19_20/0.05),0_22px_44px_-16px_rgb(17_19_20/0.2)]" style={{ ["--i" as string]: i }}>
+                <Link href={`/analysis/${m.id}`} className={`${anchor ? "tile tile-ink" : "card"} rise lift group flex h-full min-h-[220px] flex-col justify-between gap-6 p-6`} style={{ ["--i" as string]: i }}>
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-ink">{m.title}</h2>
+                    <h2 className={`text-[16px] font-semibold ${anchor ? "text-white" : "text-ink"}`}>{m.title}</h2>
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper text-ink transition-colors group-hover:bg-ink group-hover:text-white">
                       <ArrowUpRight size={17} aria-hidden />
                     </span>
                   </div>
                   {h ? (
                     <div>
-                      <p className={`display-num text-[44px] ${h.tone === "negative" ? "text-negative" : "text-ink"}`}>{h.value}</p>
-                      <p className="mt-2 text-[13px] text-ink-2">{h.label}</p>
+                      <p className={`display-num text-[40px] ${anchor ? "text-lime" : h.tone === "negative" ? "text-negative" : "text-ink"}`}>{h.value}</p>
+                      <p className={`mt-2 text-[13px] ${anchor ? "text-white/75" : "text-ink-2"}`}>{h.label}</p>
                     </div>
                   ) : (
                     <ModuleStatusBadge status={m.status} />
                   )}
-                  <p className="text-[13px] leading-relaxed text-ink-2">{m.question}</p>
+                  <p className={`text-[13px] leading-relaxed ${anchor ? "text-white/75" : "text-ink-2"}`}>{m.question}</p>
                 </Link>
               </li>
             );
