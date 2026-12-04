@@ -189,3 +189,83 @@
     transition: none !important;
   }
 }
+
+/* Import: processing tile (stylised list → net-net waterfall, loops while running). */
+.wf-bar {
+  transform-origin: top;
+}
+.wf-total {
+  background: var(--color-paper);
+  transform-origin: bottom;
+}
+.wf-leak {
+  background: var(--color-rust);
+}
+.wf-net {
+  background: var(--color-lime);
+  transform-origin: bottom;
+}
+.tile-process[data-running="true"] .wf-bar {
+  animation: wf-build 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+}
+.tile-process[data-running="false"] .wf-net {
+  animation: wf-settle 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tile-process[data-running="false"] {
+  animation: rise 0.4s ease-out both;
+}
+@keyframes wf-build {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  18%,
+  78% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes wf-settle {
+  0% {
+    transform: scaleY(0.2);
+  }
+  70% {
+    transform: scaleY(1.04);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+.wf-dots::after {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: wf-dots 1.2s steps(4, end) infinite;
+}
+@keyframes wf-dots {
+  0% {
+    content: "";
+  }
+  25% {
+    content: ".";
+  }
+  50% {
+    content: "..";
+  }
+  75% {
+    content: "...";
+  }
+}
+.wf-pulse {
+  animation: wf-pulse 1.2s ease-in-out infinite;
+}
+@keyframes wf-pulse {
+  50% {
+    box-shadow: 0 0 0 4px rgb(214 241 92 / 0.25);
+  }
+}
