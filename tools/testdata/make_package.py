@@ -188,7 +188,8 @@ def main() -> None:
     book.save(out / "Stammdaten_Alpenkorn.xlsx")
     print(
         f"{out.name}: {years} év ({first} – {last}), számlasor {counts['fact_sell_in']:,}, "
-        f"akció {counts['fact_promo']:,}, kondíció {counts['fact_off_invoice']:,}, {time.time() - t0:.0f} mp"
+        f"akció {counts['fact_promo']:,}, kondíció {counts['fact_off_invoice']:,}, "
+        f"{time.time() - t0:.0f} mp"
     )
 
 
