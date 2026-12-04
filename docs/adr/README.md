@@ -14,7 +14,7 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0008](0008-numpy-direct-dependency.md) | numpy közvetlen függőségként a szimulátor véletlengenerátorához | Elfogadva |
 | [0009](0009-pyyaml-for-lesson-files.md) | PyYAML a lecke- és haladásfájlokhoz | Elfogadva |
 | [0010](0010-web-app-and-api.md) | Helyi webalkalmazás (Next.js) és vékony API (FastAPI) a Python-motor előtt | Elfogadva |
-| [0011](0011-workspace-and-processing-rules.md) | Munkaterület ügyfelenként és ideiglenes feldolgozási szabály | Elfogadva |
+| [0011](0011-workspace-and-processing-rules.md) | Munkaterület ügyfelenként és ideiglenes feldolgozási szabály | Elfogadva; a feldolgozási szabályt az ADR 0021 váltaná fel |
 | [0012](0012-frontend-vercel-demo-adapter.md) | Webes felület a `frontend/` mappában, Vercel, adatforrás-adapter | Elfogadva |
 | [0013](0013-client-format-mapping.md) | Ügyfélformátum hozzárendelése a CRI-sablonhoz | Javasolt |
 | [0014](0014-pdf-report-reportlab.md) | PDF-riport ReportLabbal, beágyazott IBM Plex betűkkel | Elfogadva |
@@ -24,3 +24,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0018](0018-commercial-pulse.md) | Commercial Pulse havi követő riport | Elfogadva |
 | [0019](0019-metabase.md) | Metabase önkiszolgáló elemzéshez, Parquet-táblákon | Elfogadva |
 | [0020](0020-ui-style-panxo.md) | A felület stílusa: Panxo-referencia, Mona Sans és Inter | Elfogadva |
+| [0021](0021-quality-severity-and-quarantine.md) | Súlyossági szintek és karantén a minőségi hibákra | Javasolt |
