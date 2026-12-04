@@ -96,6 +96,60 @@
    "severity": "low"
   }
  ],
+ "coverage": {
+  "covered_share": "0.9982",
+  "customers_over_warning": {},
+  "excluded_lines": 36,
+  "excluded_net_eur_abs": "78132.87",
+  "excluded_rows": 39,
+  "excluded_share": "0.0018",
+  "invoice_lines": 21996,
+  "max_excluded_share": "0.05",
+  "net_eur_abs": "42491566.40",
+  "tables": {
+   "dim_customer": {
+    "excluded": 0,
+    "rows": 8
+   },
+   "dim_fx_rate": {
+    "excluded": 0,
+    "rows": 48
+   },
+   "dim_price_list": {
+    "excluded": 0,
+    "rows": 96
+   },
+   "dim_product": {
+    "excluded": 0,
+    "rows": 48
+   },
+   "fact_cogs": {
+    "excluded": 0,
+    "rows": 96
+   },
+   "fact_off_invoice": {
+    "excluded": 0,
+    "rows": 171
+   },
+   "fact_promo": {
+    "excluded": 0,
+    "rows": 1000
+   },
+   "fact_sell_in": {
+    "excluded": 36,
+    "rows": 21996
+   },
+   "fact_sell_out": {
+    "excluded": 3,
+    "rows": 15747
+   },
+   "map_retailer_sku": {
+    "excluded": 0,
+    "rows": 157
+   }
+  },
+  "value_readable": true
+ },
  "finding_count": 39,
  "findings": [
   {

@@ -314,6 +314,23 @@ export interface QualityFinding {
   value: string | null;
   reason: string;
   severity: Severity;
+  /** ADR 0021: what the pipeline did with the row; null in older reports. */
+  handling: "blocking" | "quarantine" | "warning" | null;
+}
+
+/** Share of the data that entered the analysis after quarantine (ADR 0021). Shares are decimal strings. */
+export interface QualityCoverage {
+  invoice_lines: number;
+  excluded_lines: number;
+  excluded_rows: number;
+  net_eur_abs: string;
+  excluded_net_eur_abs: string;
+  value_readable: boolean;
+  excluded_share: string;
+  covered_share: string;
+  max_excluded_share: string;
+  customers_over_warning: Record<string, string>;
+  tables: Record<string, { rows: number; excluded: number }>;
 }
 
 export interface QualityCategory {
@@ -334,6 +351,7 @@ export interface QualityReport {
   finding_count: number;
   categories: QualityCategory[];
   findings: QualityFinding[];
+  coverage: QualityCoverage | null;
 }
 
 export interface ActivityEvent {

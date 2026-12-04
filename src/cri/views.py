@@ -133,7 +133,10 @@ def quality_view(quality: dict, upload: dict) -> dict:
             }
             for cat, (label, rules) in CATEGORIES.items()
         ],
-        "findings": [f | {"severity": SEVERITY[f["category"]]} for f in findings],
+        "findings": [
+            {"handling": None} | f | {"severity": SEVERITY[f["category"]]} for f in findings
+        ],
+        "coverage": quality.get("coverage"),  # ADR 0021; absent in older quality.json files
     }
 
 

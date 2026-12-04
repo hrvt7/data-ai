@@ -63,3 +63,13 @@ describe("demo adapter reproduces the Python totals", () => {
     expect(meta.disclaimer).toMatch(/Szintetikus/);
   });
 });
+
+describe("demo quality report carries the engine coverage (ADR 0021)", () => {
+  it("the dirty demo upload is analysed with its quarantine stated", async () => {
+    const q = await demoSource.quality();
+    expect(q?.status).toBe("ready");
+    expect(q?.coverage?.excluded_rows).toBeGreaterThan(0);
+    expect(Number(q?.coverage?.excluded_share)).toBeLessThanOrEqual(Number(q?.coverage?.max_excluded_share));
+    expect(q?.findings.every((f) => f.handling === "quarantine")).toBe(true);
+  });
+});

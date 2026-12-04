@@ -111,10 +111,12 @@ def test_quality_endpoint(api: TestClient, ready: dict) -> None:
     quality = api.get(f"/api/uploads/{ready['upload_id']}/quality").json()
     assert quality["finding_count"] == 0
     assert quality["total_rows"] == quality["valid_rows"] > 0
+    assert quality["coverage"]["excluded_rows"] == 0  # ADR 0021: full coverage
 
 
 def test_quality_failed_upload_has_no_dataset(api: TestClient) -> None:
-    """Data with findings is not analysed (ADR 0011): the dataset answers 409."""
+    """Golden data is small: one duplicated line exceeds the 5% coverage threshold
+    (ADR 0021), so the upload is not analysed and the dataset answers 409."""
     client = api.post("/api/clients", json={"name": "Hibás Kft."}).json()
     files = golden_files()
     broken = []
@@ -133,6 +135,10 @@ def test_quality_failed_upload_has_no_dataset(api: TestClient) -> None:
     assert markdown.headers["content-type"].startswith("text/markdown")
     assert markdown.headers["content-disposition"].endswith(f'hibalista_{upload["upload_id"]}.md"')
     assert "fact_sell_in" in markdown.text
+    quality = api.get(f"/api/uploads/{upload['upload_id']}/quality").json()
+    assert {f["handling"] for f in quality["findings"]} == {"quarantine"}
+    # both copies of golden line 1, plus credit note line 6 that references it (ADR 0021)
+    assert quality["coverage"]["excluded_rows"] == 3
     quality = api.get(f"/api/uploads/{upload['upload_id']}/quality").json()
     assert quality["finding_count"] >= 1
     assert api.get("/api/current").json()["upload"] is None

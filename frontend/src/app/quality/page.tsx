@@ -75,6 +75,22 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
             </div>
           </div>
         )}
+        {report.coverage && report.coverage.excluded_rows > 0 && (
+          <Section title="Karantén" description="A hibás tételsorok kimaradtak az elemzésből (ADR 0021); a többi soron fut az elemzés.">
+            <p className="text-[14px] text-ink">
+              <span className="num font-semibold">{integer(report.coverage.excluded_rows)}</span> sor karanténban
+              ({integer(report.coverage.excluded_lines)} számlasor). Elemzésbe került a nettó árbevétel{" "}
+              <span className="num font-semibold">{percent(Number(report.coverage.covered_share))}</span>-a
+              {report.status === "quality_failed" && <> – a kizárás meghaladja a {percent(Number(report.coverage.max_excluded_share))} küszöböt, ezért nincs elemzés</>}.
+            </p>
+            {Object.keys(report.coverage.customers_over_warning).length > 0 && (
+              <p className="mt-2 text-[13px] text-ink-2">
+                Figyelem: vevőnként 10% feletti kizárás: {Object.entries(report.coverage.customers_over_warning)
+                  .map(([c, s]) => `${c} (${percent(Number(s))})`).join(", ")}.
+              </p>
+            )}
+          </Section>
+        )}
         <MetricStrip
           metrics={[
             { label: "Ellenőrzött sor", value: integer(report.total_rows), detail: `${tables.length} tábla` },
