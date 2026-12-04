@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, PlugZap, ShieldAlert, TriangleAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { MappingEditor } from "@/components/import/MappingEditor";
 import { type Phase, ProcessingTile } from "@/components/import/ProcessingTile";
@@ -16,6 +16,8 @@ import type { Client, InspectResult, MappingSpec, UploadDetail } from "@/types/c
 const NEW = "__new__";
 /** Processing often takes under a second; keep the tile up long enough to read. */
 const MIN_PROCESS_MS = 1400;
+/** After the result is shown, move on to where the data is. */
+const REDIRECT_MS = 1600;
 
 type Step = { kind: "idle" } | { kind: "busy"; phase: Phase; message: string } | { kind: "done"; upload: UploadDetail } | { kind: "error"; message: string };
 
@@ -41,6 +43,23 @@ export function ProcessPanel({
   const [inspected, setInspected] = useState<{ key: string; result: InspectResult } | null>(null);
   const [spec, setSpec] = useState<MappingSpec | null>(null);
   const [inspectError, setInspectError] = useState<string | null>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+
+  // Bring the status into view as soon as work starts (the form can be long).
+  useEffect(() => {
+    if (step.kind !== "idle") statusRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+  }, [step.kind]);
+
+  // When the engine is done, open the result: the overview, or the list of data errors.
+  useEffect(() => {
+    if (step.kind !== "done") return;
+    const u = step.upload;
+    const target = u.status === "ready" ? "/" : u.status === "quality_failed" ? `/quality?upload=${u.upload_id}` : null;
+    if (!target) return;
+    const timer = setTimeout(() => router.push(target), REDIRECT_MS);
+    return () => clearTimeout(timer);
+  }, [step, router]);
+
   const filesKey = files.map((f) => `${f.name}:${f.size}:${f.lastModified}`).join("|");
   const inspectClient = clientId && clientId !== NEW ? clientId : undefined;
 
@@ -130,8 +149,16 @@ export function ProcessPanel({
     }
   }
 
+  const working = step.kind === "busy" || (step.kind === "done" && step.upload.status !== "failed");
+  if (working)
+    return (
+      <div ref={statusRef} className="mt-6 flex flex-col gap-3">
+        <Result step={step} />
+      </div>
+    );
+
   return (
-    <div className="mt-6 flex flex-col gap-4 border border-line bg-panel p-4">
+    <div ref={statusRef} className="mt-6 flex flex-col gap-4 rounded-[10px] border border-line bg-panel p-4">
       <div className="flex flex-wrap items-end gap-3">
         <Select label="Ügyfél" value={clientId} onChange={setClientId}
           options={[...(clients ?? []).map((c) => ({ value: c.client_id, label: `${c.name} (${c.client_id})` })), { value: NEW, label: "+ Új ügyfél" }]} />
@@ -194,7 +221,7 @@ function Result({ step }: { step: Step }) {
       <ProcessingTile phase="ready" detail={u.upload_id} />
       <p className="flex items-start gap-2 text-[13px] text-ink">
         <CircleCheck size={15} className="mt-0.5 shrink-0 text-positive" aria-hidden />
-        <span>{u.upload_id}: hibátlan, a validált rétegbe töltve. <Link href="/" className="text-accent hover:underline">Áttekintés megnyitása →</Link></span>
+        <span>{u.upload_id}: hibátlan, elemezhető. Megnyitjuk az áttekintést… <Link href="/" className="text-accent hover:underline">Áttekintés megnyitása →</Link></span>
       </p>
       </div>
     );
@@ -204,7 +231,7 @@ function Result({ step }: { step: Step }) {
       <ProcessingTile phase="attention" detail={u.upload_id} />
       <p className="flex items-start gap-2 text-[13px] text-ink">
         <ShieldAlert size={15} className="mt-0.5 shrink-0 text-warning" aria-hidden />
-        <span>{u.upload_id}: {u.message}. Az adat nem került elemzésre. <Link href={`/quality?upload=${u.upload_id}`} className="text-accent hover:underline">Hibalista →</Link></span>
+        <span>{u.upload_id}: {u.message}. Az adat nem került elemzésre. Megnyitjuk a hibalistát… <Link href={`/quality?upload=${u.upload_id}`} className="text-accent hover:underline">Hibalista megnyitása →</Link></span>
       </p>
       </div>
     );

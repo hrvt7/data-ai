@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProcessPanel } from "./ProcessPanel";
 
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push }) }));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -48,6 +49,8 @@ describe("ProcessPanel", () => {
     ]);
     expect(screen.getByRole("link", { name: /Hibalista/ })).toHaveAttribute("href", "/quality?upload=up-00002");
     expect(refresh).toHaveBeenCalled();
+    // the result opens by itself: here the list of data errors
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/quality?upload=up-00002"), { timeout: 3000 });
   });
 
   it("blocks processing while required tables are missing", () => {

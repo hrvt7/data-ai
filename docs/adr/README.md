@@ -23,3 +23,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0017](0017-ai-interpretation.md) | AI-értelmezés Claude-dal, számellenőrzéssel és jóváhagyással | Elfogadva |
 | [0018](0018-commercial-pulse.md) | Commercial Pulse havi követő riport | Elfogadva |
 | [0019](0019-metabase.md) | Metabase önkiszolgáló elemzéshez, Parquet-táblákon | Elfogadva |
+| [0020](0020-ui-style-panxo.md) | A felület stílusa: Panxo-referencia, Mona Sans és Inter | Elfogadva |

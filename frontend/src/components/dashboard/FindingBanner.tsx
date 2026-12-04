@@ -50,7 +50,7 @@ export function FindingBanner({ headlines, problem }: { headlines: Headlines | n
           ))}
         </ul>
         {problem && (
-          <Link href={`/customers/${problem.customer_id}`} className="mt-4 flex max-w-3xl items-center justify-between gap-3 rounded-2xl bg-negative-soft px-4 py-3 text-[14px] text-ink hover:bg-[#f7dccf]">
+          <Link href={`/customers/${problem.customer_id}`} className="mt-4 flex max-w-3xl items-center justify-between gap-3 rounded-[10px] bg-negative-soft px-4 py-3 text-[14px] text-ink hover:bg-[#fadcd5]">
             <span>
               Legnagyobb gond: <strong className="font-semibold">{problem.name}</strong> veszteséges, fedezeti hányada{" "}
               <strong className="num font-semibold text-negative">{percent(problem.contribution_margin)}</strong>, kedvezményrátája{" "}
@@ -63,7 +63,7 @@ export function FindingBanner({ headlines, problem }: { headlines: Headlines | n
           {opp.months} hónap adatából, évesítve. Az alsó érték óvatos becslés: a lehetőség fele valósul meg.
         </p>
       </div>
-      <Link href="/reports" className="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-ink px-6 text-[14px] font-medium text-white hover:bg-accent lg:self-end">
+      <Link href="/reports" className="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-ink px-6 text-[14px] font-medium text-white hover:bg-[#3a362f] lg:self-end">
         <FileText size={16} aria-hidden /> Riport letöltése
       </Link>
     </section>
