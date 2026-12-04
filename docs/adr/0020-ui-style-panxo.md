@@ -4,6 +4,10 @@
 - **Dátum:** 2026-12-04
 - **Döntéshozók:** Ádám (jóváhagyás, referencia: Refero „Panxo” stílus és `DESIGN.md`), Claude Code (megvalósítás)
 
+## Kontextus
+
+A korábbi (lime-zöld, hideg szürke) felületet Ádám lecserélni kérte egy melegebb, prémiumabb hatású stílusra, és referenciát adott hozzá. A cél, hogy a váltás a tokenek szintjén történjen, a komponensek átírása nélkül.
+
 ## Döntés
 
 1. **Színek:** meleg pergamen alap (`#f7f3eb`), közel fehér lap (`#fafafa`), fehér kártyák hajszálvékony kerettel, szén-fekete szöveg (`#1c1a17`). Képernyőnként egy sötét, átmenetes kártya. Smaragd = megtartott / aktuális; narancs (`#ff6020`) = elszivárgás jelölése; lila = kizárólag AI által írt szöveg; piros = veszteség; borostyán = figyelmeztetés.
