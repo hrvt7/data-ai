@@ -24,3 +24,4 @@ Minden olyan döntés ide kerül, amely architektúrát, függőséget vagy adat
 | [0018](0018-commercial-pulse.md) | Commercial Pulse havi követő riport | Elfogadva |
 | [0019](0019-metabase.md) | Metabase önkiszolgáló elemzéshez, Parquet-táblákon | Elfogadva |
 | [0020](0020-ui-style-panxo.md) | A felület stílusa: Panxo-referencia, Mona Sans és Inter | Elfogadva |
+| [0021](0021-hetzner-server.md) | Éles üzem Hetzner Cloud szerveren, egy HTTPS-címen, belépéssel | Elfogadva |

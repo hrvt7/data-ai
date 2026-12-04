@@ -1,0 +1,31 @@
+# CRI behind one HTTPS address (ADR 0021). Everything requires a login.
+{
+	email {{ACME_EMAIL}}
+}
+
+{{HOST}} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		-Server
+	}
+	basic_auth {
+{{USERS}}
+	}
+	request_body {
+		max_size 600MB
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000 {
+			transport http {
+				response_header_timeout 10m
+			}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

@@ -1,0 +1,24 @@
+[Unit]
+Description=CRI web app (Next.js, local only)
+After=network.target cri-engine.service
+
+[Service]
+User=cri
+Group=cri
+WorkingDirectory=/srv/cri/app/frontend
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+Environment=NEXT_PUBLIC_CRI_API_URL=/
+Environment=CRI_API_INTERNAL_URL=http://127.0.0.1:8000
+ExecStart=/usr/bin/npm run start -- -p 3000 -H 127.0.0.1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/cri
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
