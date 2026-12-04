@@ -170,3 +170,58 @@ def test_print_refuses_text_with_unknown_numbers(golden, tmp_path: Path) -> None
             premium_report(con, META, "hu", {"status": "draft", "content": bad})
     finally:
         con.close()
+
+
+def explained_content(data) -> dict:
+    """A draft with the longer professional parts: page explanations and reasons."""
+    content = good_content(data)
+    contribution = texts("hu").money(data.report.totals["contribution_eur"])
+    content["explanations"] = {
+        "waterfall": f"Az árlépcső a listaártól a fedezetig vezet; a fedezet {contribution}.",
+        "unknown_page": "Ilyen oldal nincs.",
+    }
+    content["findings"][0]["why"] = "A feltételek évek alatt rakódtak egymásra."
+    return content
+
+
+def test_explanations_and_reasons_are_kept_and_number_checked(golden) -> None:
+    """The longer texts follow the same rule: only computed figures, checked per part."""
+    data, facts = golden
+    draft = draft_interpretation(facts, client=FakeClient(explained_content(data)), model="m")
+    assert draft.check.ok and not draft.dropped
+    assert set(draft.content["explanations"]) == {"waterfall"}  # unknown page keys go
+    assert draft.content["findings"][0]["why"].startswith("A feltételek")
+    assert draft.content["findings"][1]["why"] == ""  # optional part
+
+    bad = explained_content(data)
+    bad["explanations"]["waterfall"] = "A fedezet 7 654 321 € lenne."
+    bad["findings"][0]["why"] = "Ez 31 415 € hatás."
+    problems = check_content(bad, facts).problems
+    assert {(p["where"], p["number"]) for p in problems} == {
+        ("explanations.waterfall", "7654321"),
+        ("findings.1.why", "31415"),
+    }
+    dropped = draft_interpretation(facts, client=FakeClient(bad, bad), model="m")
+    assert dropped.check.ok
+    assert "explanations.waterfall" in dropped.dropped
+    assert "waterfall" not in dropped.content["explanations"]
+
+
+def test_approve_keeps_explanations_and_rejects_unknown_numbers(golden, tmp_path: Path) -> None:
+    data, facts = golden
+    draft = draft_interpretation(facts, client=FakeClient(explained_content(data)), model="m")
+    store.save_draft(tmp_path, draft, facts, NOW)
+    approved = store.approve(tmp_path, "hu", draft.content, facts, NOW, "Fruzsina")
+    assert approved["content"]["explanations"] == draft.content["explanations"]
+    assert approved["content"]["findings"][0]["why"]
+    edited = json.loads(json.dumps(draft.content))
+    edited["explanations"]["waterfall"] = "Kézzel beírt 424 242 €."
+    with pytest.raises(store.InterpretationRejected):
+        store.approve(tmp_path, "hu", edited, facts, NOW, "Fruzsina")
+
+
+def test_prompt_asks_for_professional_explanations() -> None:
+    from cri.ai.interpret import SYSTEM, TOOL
+
+    assert "Explanations" in SYSTEM and "mechanism" in SYSTEM and "never calculate" in SYSTEM
+    assert "explanations" in TOOL["input_schema"]["required"]

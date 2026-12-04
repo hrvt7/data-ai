@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Layers3, LayoutGrid, Menu, Upload, Users, X } from "lucide-react";
+import { FileText, Layers3, LayoutGrid, Menu, Upload, Users, X, Settings2 } from "lucide-react";
 import { useState } from "react";
 
 import { t } from "@/lib/i18n";
@@ -37,7 +37,7 @@ function SourceChip({ mode }: { mode: SourceMode }) {
 /** Primary navigation: a segmented track; the current page is the white chip (black is kept for the import action). */
 function TopNav() {
   const pathname = usePathname();
-  const items = NAV.flatMap((g) => g.items).filter((i) => i.href !== "/import");
+  const items = NAV.flatMap((g) => g.items).filter((i) => i.href !== "/import" && i.href !== "/settings");
   return (
     <nav aria-label="Fő navigáció" className="min-w-0 overflow-x-auto">
       <ul className="flex items-center gap-1 rounded-full bg-[#efede8] p-1">
@@ -139,6 +139,10 @@ export function Sidebar({ mode }: { mode: SourceMode }) {
         </div>
         <div className="flex items-center gap-2">
           <SourceChip mode={mode} />
+          <Link href="/settings" aria-label={t.nav.settings} title={t.nav.settings}
+            className="hidden h-9 w-9 place-items-center rounded-full border border-line-strong bg-panel text-ink-2 hover:border-ink hover:text-ink lg:grid">
+            <Settings2 aria-hidden size={15} strokeWidth={1.7} />
+          </Link>
           <Link href="/import" className="pill hidden h-9 bg-ink text-white hover:bg-ink/85 sm:inline-flex">
             <Upload aria-hidden size={15} strokeWidth={1.8} className="text-lime" />
             {t.nav.import}

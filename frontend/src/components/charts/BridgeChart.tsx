@@ -42,7 +42,7 @@ export function BridgeChart({ bridge, height = 300 }: { bridge: PvmBridge; heigh
             <Bar dataKey="span" stackId="b" isAnimationActive={false} radius={[6, 6, 6, 6]} maxBarSize={44}>
               {data.map((s) => (
                 <Cell key={s.key}
-                  fill={s.kind === "total" ? (s.key === "current" ? "var(--color-lime)" : "var(--color-ink)") : s.value > 0 ? "var(--color-lime)" : "var(--color-rust)"}
+                  fill={s.kind === "total" ? (s.key === "current" ? "var(--color-lime)" : "var(--color-ink)") : s.value > 0 ? "var(--color-positive)" : "var(--color-rust)"}
                   fillOpacity={s.kind === "total" ? 0.9 : 0.75} />
               ))}
             </Bar>

@@ -13,7 +13,10 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-__all__ = ["CheckResult", "check_content", "numbers_in"]
+__all__ = ["FINDING_PARTS", "CheckResult", "check_content", "numbers_in"]
+
+#: Text parts of one finding; ``why`` (the commercial mechanism) is optional.
+FINDING_PARTS = ("title", "finding", "why", "action")
 
 _NUMBER = re.compile(
     r"\d{1,3}(?:\.\d{3})+(?:,\d+)?"  # 1.234.567(,89)   German grouping
@@ -61,7 +64,8 @@ class CheckResult:
 
 
 def check_content(content: dict, facts: dict) -> CheckResult:
-    """Check every text of ``content`` (titles, notes, findings) against ``facts``."""
+    """Check every text of ``content`` (titles, notes, explanations, findings) against
+    ``facts``."""
     names = facts.get("names", [])
     allowed = {n for value in _texts(facts["facts"]) for n in numbers_in(value, names)}
     count, problems = 0, []
@@ -75,10 +79,10 @@ def check_content(content: dict, facts: dict) -> CheckResult:
 
 def _flatten(content: dict) -> list[tuple[str, str]]:
     out = []
-    for group in ("titles", "notes"):
+    for group in ("titles", "notes", "explanations"):
         for key, text in (content.get(group) or {}).items():
             out.append((f"{group}.{key}", text))
     for n, item in enumerate(content.get("findings") or [], start=1):
-        for part in ("title", "finding", "action"):
+        for part in FINDING_PARTS:
             out.append((f"findings.{n}.{part}", item.get(part, "")))
     return out

@@ -121,11 +121,40 @@ export function engineClient(baseUrl: string) {
 
 export type EngineClient = ReturnType<typeof engineClient>;
 
+export const UPLOAD_COOKIE = "cri_upload";
+
+/** The upload picked on the Clients page, read from the cookie on server and client. */
+async function selectedUploadId(): Promise<string | null> {
+  if (typeof document !== "undefined") {
+    const hit = document.cookie.split("; ").find((c) => c.startsWith(`${UPLOAD_COOKIE}=`));
+    return hit ? decodeURIComponent(hit.split("=")[1]) : null;
+  }
+  try {
+    const { cookies } = await import("next/headers");
+    return (await cookies()).get(UPLOAD_COOKIE)?.value ?? null;
+  } catch {
+    return null; // outside a request (build, tests)
+  }
+}
+
+/** Remember which audit to show (client side). */
+export function selectUpload(uploadId: string): void {
+  document.cookie = `${UPLOAD_COOKIE}=${encodeURIComponent(uploadId)}; path=/; max-age=31536000; samesite=lax`;
+}
+
 export function httpSource(baseUrl: string): DataSource {
   const api = engineClient(baseUrl);
   // One dataset per source instance; a new page load gets fresh data.
   let datasetPromise: Promise<(Dataset & { code_version?: string }) | null> | null = null;
-  const current = async () => (await api.current()).upload;
+  // The audit on screen: the one chosen on the Clients page (cookie), else the newest ready one.
+  const current = async () => {
+    const chosen = await selectedUploadId();
+    if (chosen) {
+      const picked = (await api.uploads()).find((u) => u.upload_id === chosen && u.status === "ready");
+      if (picked) return picked;
+    }
+    return (await api.current()).upload;
+  };
   const loadFull = () => {
     datasetPromise ??= current().then((u) => (u ? api.dataset(u.upload_id) : null));
     return datasetPromise;

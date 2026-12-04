@@ -31,3 +31,12 @@ A CLAUDE.md 5. pontja szerint a termékbeli AI szerepe az eredmények értelmez�
 - Negatív: hívásonként költség (nagyságrendileg néhány tíz cent) és hálózati függés; kulcs nélkül az API 503-at ad, a riport AI-szöveg nélkül készül el.
 - A számellenőrzés csak számokat ellenőriz, állításokat nem: az értelmezés helyességét Fruzsina hagyja jóvá.
 - Teendő: Ádám frissíti a CLAUDE.md-t (a Claude API-hívás engedélyezett ebben a modulban).
+
+## Kiegészítés (2026-12-04): szakmai magyarázatok
+
+Ádám kérésére az AI-értelmezés részletesebb és szakmaibb lett:
+
+- Oldalanként új `explanations` szöveg (4–6 mondat): mit mér az ábra, milyen kereskedelmi mechanizmus okozza a mintát, mit jelent a fedezetre, és mit kell az ügyfél saját adataiban ellenőrizni. Ez csak a webes felületen látszik, a PDF-be nem kerül (a riport elrendezése változatlan).
+- Megállapításonként új `why` rész: a valószínű ok, értelmezésként megfogalmazva, a kizárandó alternatív magyarázattal.
+- Az új szövegrészekre ugyanaz a számellenőrzés vonatkozik (tervezetnél és mentésnél is); a hibás rész kiesik, illetve a mentés elutasításra kerül.
+- A korábban mentett tervezetek érvényesek maradnak (a két új rész opcionális).
