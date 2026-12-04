@@ -5,7 +5,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 
 **Alapelv:** minden számot determinisztikus, tesztelt kód állít elő (Python + DuckDB). Az AI később csak tervez, értelmez és tanít, számolni nem számol.
 
-> **Állapot:** a Phase 0 technikai része kész (T01–T14). A teljes lezáráshoz emberi jóváhagyások hiányoznak: aranyadat, szimulátor-paraméterek, leckék végigjátszása, Power BI-próba, ADR 0008–0009. Részletek: [docs/phase-0-review.md](docs/phase-0-review.md). A következő lépés a [Phase 1](docs/phase-1-plan.md): ügyféladat betöltése és az árlépcső.
+> **Állapot (2026-12-04):** a Phase 1 fut. Kész és használható: adatimport sablon- és ügyfélformátumból (hozzárendeléssel), adatminőség-ellenőrzés hibalistával, árlépcső, vevői és termékprofitabilitás, PVM-híd, akcióértékelés, késve átvezetett áremelés, lehetőség-becslés, Net Revenue Check és Commercial Pulse PDF (német, magyar), AI-értelmezés számellenőrzéssel és jóváhagyással, webes felület (Next.js, Vercel) és Metabase. A motor helyben fut (`cri serve`); szerveres üzemeltetés és bejelentkezés még nincs. Valódi ügyféladaton a rendszer még nincs kipróbálva. A `CLAUDE.md` Phase 1-es frissítése jóváhagyásra vár (#14 PR).
 
 ## Dokumentáció
 
@@ -24,7 +24,7 @@ A Python-csomag neve `cri`. A tervekben a projekt munkaneve „ai-ba-workstation
 | [docs/metrics.md](docs/metrics.md) | A Metric Library módszertana: árlépcső, PVM, akcióértékelés, bevételszivárgás |
 | [docs/report.md](docs/report.md) | Net Revenue Check PDF-riport: tartalom, parancsok, jóváhagyás |
 | [docs/frontend-architecture.md](docs/frontend-architecture.md) | Webes felület: oldalak, adatforrás-adapter, Vercel, API-integráció terve |
-| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0018) |
+| [docs/adr/](docs/adr/README.md) | Döntési feljegyzések (ADR 0001–0020) |
 
 ---
 

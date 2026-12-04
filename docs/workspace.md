@@ -54,3 +54,11 @@ uv run --no-project python tools/metabase/configure.py   # első indítás után
 ```
 
 A belépési adatok a `tools/metabase/.local/admin.txt` fájlban vannak (nincs gitben). A Metabase csak megjelenít: a kérdések a motor kiszámolt mezőit összegzik, új képletet nem tartalmaznak.
+
+## Mit kérünk az ügyféltől: mindig a teljes, halmozott exportot
+
+Egy feltöltés egy önálló adatkészlet: a feltöltések adatait a rendszer nem fésüli össze. A havi Commercial Pulse az adott hónapot az előző év azonos hónapjához méri, ezért egy feltöltésnek legalább 13 hónapot kell tartalmaznia. **Az ügyféltől minden hónapban a teljes időszak exportját kérjük (az új hónappal kiegészítve), nem csak az új hónapot.** Ha egy feltöltés 13 hónapnál rövidebb, a Pulse az előző hónaphoz hasonlít (ADR 0018). A feltöltések ügyfélen belüli összefésülése későbbi fejlesztés; addig ez a szabály érvényes.
+
+## Melyik audit látszik
+
+Az Ügyfelek oldalon megnyitott audit adatai látszanak minden oldalon (a böngésző `cri_upload` sütije jegyzi meg), a fejlécben mindig ott az ügyfél neve. Ha még nincs megnyitott audit, a legutóbb hibátlanul feldolgozott feltöltés látszik.
