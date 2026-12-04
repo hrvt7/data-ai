@@ -10,7 +10,7 @@ from decimal import Decimal
 from cri.metrics.pvm import COMPONENTS
 from cri.report.pdf import ReportMeta
 from cri.report.premium.html import HERE as PREMIUM_DIR
-from cri.report.premium.html import _e, _font
+from cri.report.premium.html import _coverage_block, _e, _font
 from cri.report.pulse.content import PeriodTotals, PulseData, change
 from cri.report.pulse.texts import PULSE
 from cri.report.texts import texts
@@ -368,8 +368,9 @@ def _watch(p: _P) -> tuple[str, str]:
 
 def _method(p: _P) -> tuple[str, str]:
     m = p.meta
+    coverage = _coverage_block(p.d.coverage, p.t.lang, p.d.customer_names)
     body = f"""<div class="cols3">
-  <div><p class="k">{_e(p("m_calc"))}</p><p>{_e(p("m_calc_t"))}</p></div>
+  <div><p class="k">{_e(p("m_calc"))}</p><p>{_e(p("m_calc_t"))}</p>{coverage}</div>
   <div><p class="k">{_e(p("m_compare"))}</p><p>{_e(p("m_compare_t"))}</p></div>
   <div><p class="k">{_e(p("m_trace"))}</p><p>{_e(p("m_trace_t", run_id=m.run_id or "–", code=m.code_version or "–"))}</p></div>
 </div>"""

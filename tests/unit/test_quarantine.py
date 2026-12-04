@@ -1,15 +1,13 @@
 """Quarantine of quality findings (ADR 0021): handling, cascades, core load, coverage."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
 
 import duckdb
 import pandas as pd
 import pytest
 
-from cri import db
-from cri.load import insert_raw, load_core
+from cri.load import load_core
 from cri.quality.quarantine import (
     BLOCKING,
     BLOCKING_TABLES,
@@ -23,27 +21,9 @@ from cri.quality.quarantine import (
 from cri.quality.report import Finding
 from cri.schema.contracts import RAW_TABLES, validate_database
 from cri.simulator.dims import build_calendar
+from golden_db import GOLDEN, golden_raw
 
-GOLDEN = Path(__file__).resolve().parents[2] / "data" / "golden"
 SELL_IN = "fact_sell_in.csv"
-
-
-def golden_raw(edit: dict[str, pd.DataFrame] | None = None) -> duckdb.DuckDBPyConnection:
-    """An in-memory database with the golden CSVs in the raw layer (optionally edited)."""
-    con = db.create_database(None)
-    for table in RAW_TABLES:
-        frame = pd.read_csv(GOLDEN / f"{table}.csv", dtype=str, keep_default_na=False)
-        if edit and table in edit:
-            frame = edit[table]
-        insert_raw(
-            con,
-            table,
-            frame,
-            source_file=f"{table}.csv",
-            file_sha256="0" * 64,
-            ingested_at=datetime(2026, 12, 4, tzinfo=UTC),
-        )
-    return con
 
 
 def finding(table: str, row: int, rule_id: str = "REQUIRED") -> Finding:

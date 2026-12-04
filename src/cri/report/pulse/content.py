@@ -18,6 +18,8 @@ from cri.metrics.leakage import late_pass_through
 from cri.metrics.promo import promo_evaluation
 from cri.metrics.pvm import PvmResult, pvm
 from cri.metrics.waterfall import MEASURES, customer_profitability, price_waterfall
+from cri.quality.quarantine import Coverage
+from cri.report.coverage import report_coverage
 from cri.report.model import share
 
 __all__ = [
@@ -105,6 +107,8 @@ class PulseData:
     trend: list[PeriodTotals]
     customer_names: dict[str, str]
     sku_names: dict[str, str]
+    #: What the figures rest on (ADR 0021); None for a database built before it.
+    coverage: Coverage | None = None
 
 
 def _totals(waterfall: pd.DataFrame, month: str) -> PeriodTotals | None:
@@ -262,6 +266,7 @@ def build_pulse(con: duckdb.DuckDBPyConnection, month: str | None = None) -> Pul
             for m in months
             if shift_month(month, -12) <= m <= month and (t := _totals(waterfall, m)) is not None
         ],
+        coverage=report_coverage(con),
     )
 
 

@@ -16,6 +16,8 @@ import pandas as pd
 from cri.metrics.opportunity import OpportunitySummary, opportunity_sizing
 from cri.metrics.promo import promo_evaluation, promo_summary
 from cri.metrics.waterfall import MEASURES, customer_profitability, price_waterfall
+from cri.quality.quarantine import Coverage
+from cri.report.coverage import report_coverage
 from cri.report.model import ReportData, build_report, share
 
 __all__ = ["BandRow", "FocusCustomer", "PremiumData", "build_premium", "price_band"]
@@ -58,6 +60,8 @@ class PremiumData:
     band: list[BandRow]
     focus: FocusCustomer | None
     customer_names: dict[str, str]
+    #: What the figures rest on (ADR 0021); None for a database built before it.
+    coverage: Coverage | None = None
 
 
 def price_band(waterfall: pd.DataFrame, names: dict[str, str]) -> tuple[str | None, list[BandRow]]:
@@ -154,4 +158,5 @@ def build_premium(con: duckdb.DuckDBPyConnection) -> PremiumData:
         band=band,
         focus=_focus(con, waterfall, report, opportunity),
         customer_names=names,
+        coverage=report_coverage(con),
     )

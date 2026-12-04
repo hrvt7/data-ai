@@ -214,7 +214,8 @@ PREMIUM: dict[str, dict[str, str]] = {
         "m_calc": "Berechnung",
         "m_calc_t": (
             "Alle Zahlen stammen aus der deterministischen CRI-Engine (Python, DuckDB, "
-            "centgenaue Dezimalrechnung). Ausgewertet werden nur fehlerfrei validierte Daten."
+            "centgenaue Dezimalrechnung). Ausgewertet werden nur validierte Daten; fehlerhafte "
+            "Einzelzeilen bleiben in Quarantäne und werden unten ausgewiesen."
         ),
         "m_currency": "Währung",
         "m_currency_t": "EUR; Fremdwährungen mit dem festen Monatskurs ihres Rechnungsmonats.",
@@ -439,7 +440,8 @@ PREMIUM: dict[str, dict[str, str]] = {
         "m_calc": "Számítás",
         "m_calc_t": (
             "Minden szám a CRI determinisztikus motorjából jön (Python, DuckDB, centre pontos "
-            "decimális számítás). Csak hibátlanul validált adat kerül elemzésre."
+            "decimális számítás). Csak validált adat kerül elemzésre; a hibás tételsorok "
+            "karanténba kerülnek, ezt lent kimutatjuk."
         ),
         "m_currency": "Pénznem",
         "m_currency_t": "EUR; a devizás számlák a számla hónapjának rögzített havi árfolyamával.",

@@ -13,6 +13,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from cri.metrics.pvm import COMPONENTS
+from cri.report.coverage import COVERAGE_TEXTS, cover_note, coverage_paragraphs
 from cri.report.pdf import ReportMeta
 from cri.report.premium.content import PremiumData
 from cri.report.premium.texts import PREMIUM
@@ -132,6 +133,13 @@ def _cover(p: _Page) -> str:
         pills += f'<span class="pill ghost">{_e(p("synthetic"))}</span>'
     d = r.data
     lines = d.invoice_lines + d.credit_note_lines
+    note = cover_note(p.d.coverage, p.t.lang)
+    basis = p(
+        "basis_value",
+        lines=p.t.integer(lines),
+        customers=p.t.integer(d.customer_count),
+        skus=p.t.integer(d.sku_count),
+    ) + (f" · {note}" if note else "")
     return f"""
 <section class="page cover">
   <div class="cv-top">{pills}</div>
@@ -143,16 +151,7 @@ def _cover(p: _Page) -> str:
   <div class="cv-meta">
     <div><span>{_e(p("client"))}</span><b>{_e(p.meta.client_name)}</b></div>
     <div><span>{_e(p("period"))}</span><b>{_e(p.t.period(d.first_month, d.last_month))}</b></div>
-    <div><span>{_e(p("basis"))}</span><b>{
-        _e(
-            p(
-                "basis_value",
-                lines=p.t.integer(lines),
-                customers=p.t.integer(d.customer_count),
-                skus=p.t.integer(d.sku_count),
-            )
-        )
-    }</b></div>
+    <div><span>{_e(p("basis"))}</span><b>{_e(basis)}</b></div>
     <div><span>{_e(p("date"))}</span><b>{_e(p.t.date(p.meta.report_date))}</b></div>
   </div>
   <svg class="cv-art" viewBox="0 0 520 310">{"".join(art)}</svg>
@@ -760,12 +759,22 @@ def _evaluation(p: _Page) -> tuple[str, str]:
 # ------------------------------------------------------------------ method
 
 
+def _coverage_block(cov: object, lang: str, names: dict[str, str]) -> str:
+    """Methodology block on data coverage (ADR 0021); empty for an old database."""
+    paragraphs = coverage_paragraphs(cov, lang, names)
+    if not paragraphs:
+        return ""
+    title = f'<p class="k">{_e(COVERAGE_TEXTS[lang]["title"])}</p>'
+    return title + "".join(f"<p>{_e(text)}</p>" for text in paragraphs)
+
+
 def _method(p: _Page) -> tuple[str, str]:
     m = p.meta
+    coverage = _coverage_block(p.d.coverage, p.t.lang, p.d.customer_names)
     body = f"""
 <div class="cols3">
   <div><p class="k">{_e(p("m_calc"))}</p><p>{_e(p("m_calc_t"))}</p>
-       <p class="k">{_e(p("m_currency"))}</p><p>{_e(p("m_currency_t"))}</p></div>
+       <p class="k">{_e(p("m_currency"))}</p><p>{_e(p("m_currency_t"))}</p>{coverage}</div>
   <div><p class="k">{_e(p("m_opp"))}</p><p>{p("m_opp_off")}</p><p>{p("m_opp_promo")}</p><p>{p("m_opp_pass")}</p>
        <p>{_e(p("m_opp_year", months=p.d.opportunity.months))}</p></div>
   <div><p class="k">{_e(p("m_limits"))}</p><p>{_e(p("m_limits_t"))}</p>
