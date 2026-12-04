@@ -40,7 +40,7 @@ describe("ProcessPanel", () => {
     await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue("cl-00001"));
     await waitFor(() => expect(screen.getByRole("button", { name: "Feltöltés és feldolgozás" })).toBeEnabled());
     await userEvent.click(screen.getByRole("button", { name: "Feltöltés és feldolgozás" }));
-    await screen.findByText(/2 adatminőségi hiba/);
+    await screen.findByText(/2 adatminőségi hiba/, undefined, { timeout: 3000 }); // the tile stays up ≥ 1.4 s
     expect(calls.filter((c) => !c.startsWith("POST /api/inspect"))).toEqual([
       "GET /api/clients",
       "POST /api/clients/cl-00001/uploads",

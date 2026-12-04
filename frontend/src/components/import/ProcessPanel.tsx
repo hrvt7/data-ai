@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleCheck, Loader2, PlugZap, ShieldAlert, TriangleAlert } from "lucide-react";
+import { CircleCheck, PlugZap, ShieldAlert, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { MappingEditor } from "@/components/import/MappingEditor";
+import { type Phase, ProcessingTile } from "@/components/import/ProcessingTile";
 import { Select } from "@/components/ui/Select";
 import { getEngineClient } from "@/lib/api";
 import { EngineError } from "@/lib/api/http";
@@ -13,8 +14,10 @@ import { hasBlockingIssues, mappingIssues } from "@/lib/mapping";
 import type { Client, InspectResult, MappingSpec, UploadDetail } from "@/types/cri";
 
 const NEW = "__new__";
+/** Processing often takes under a second; keep the tile up long enough to read. */
+const MIN_PROCESS_MS = 1400;
 
-type Step = { kind: "idle" } | { kind: "busy"; message: string } | { kind: "done"; upload: UploadDetail } | { kind: "error"; message: string };
+type Step = { kind: "idle" } | { kind: "busy"; phase: Phase; message: string } | { kind: "done"; upload: UploadDetail } | { kind: "error"; message: string };
 
 /** Sends the selected files to the Python engine and runs the real pipeline. */
 export function ProcessPanel({
@@ -107,16 +110,19 @@ export function ProcessPanel({
     try {
       let target = clientId;
       if (target === NEW) {
-        setStep({ kind: "busy", message: "Ügyfél létrehozása…" });
+        setStep({ kind: "busy", phase: "client", message: newName.trim() });
         const created = await api.createClient({ name: newName.trim(), country: newCountry.trim() || undefined });
         target = created.client_id;
         setClients((prev) => [...(prev ?? []), created]);
         setClientId(target);
       }
-      setStep({ kind: "busy", message: `${files.length} fájl feltöltése…` });
+      setStep({ kind: "busy", phase: "upload", message: `${files.length} fájl` });
       const upload = await api.upload(target, files, label.trim() || undefined, mappingMode ? spec : null);
-      setStep({ kind: "busy", message: "Feldolgozás: beolvasás, minőségellenőrzés, elemzés…" });
-      const processed = await api.process(upload.upload_id);
+      setStep({ kind: "busy", phase: "process", message: `${files.length} fájl, ${upload.upload_id}` });
+      const [processed] = await Promise.all([
+        api.process(upload.upload_id),
+        new Promise((resolve) => setTimeout(resolve, MIN_PROCESS_MS)),
+      ]);
       setStep({ kind: "done", upload: processed });
       router.refresh();
     } catch (e) {
@@ -174,12 +180,7 @@ export function ProcessPanel({
 
 function Result({ step }: { step: Step }) {
   if (step.kind === "idle") return null;
-  if (step.kind === "busy")
-    return (
-      <p role="status" className="flex items-center gap-2 text-[13px] text-ink-2">
-        <Loader2 size={15} className="animate-spin text-accent" aria-hidden /> {step.message}
-      </p>
-    );
+  if (step.kind === "busy") return <ProcessingTile phase={step.phase} detail={step.message} />;
   if (step.kind === "error")
     return (
       <p role="alert" className="flex items-start gap-2 text-[13px] text-negative">
@@ -189,17 +190,23 @@ function Result({ step }: { step: Step }) {
   const u = step.upload;
   if (u.status === "ready")
     return (
+      <div className="flex flex-col gap-3">
+      <ProcessingTile phase="ready" detail={u.upload_id} />
       <p className="flex items-start gap-2 text-[13px] text-ink">
         <CircleCheck size={15} className="mt-0.5 shrink-0 text-positive" aria-hidden />
         <span>{u.upload_id}: hibátlan, a validált rétegbe töltve. <Link href="/" className="text-accent hover:underline">Áttekintés megnyitása →</Link></span>
       </p>
+      </div>
     );
   if (u.status === "quality_failed")
     return (
+      <div className="flex flex-col gap-3">
+      <ProcessingTile phase="attention" detail={u.upload_id} />
       <p className="flex items-start gap-2 text-[13px] text-ink">
         <ShieldAlert size={15} className="mt-0.5 shrink-0 text-warning" aria-hidden />
         <span>{u.upload_id}: {u.message}. Az adat nem került elemzésre. <Link href={`/quality?upload=${u.upload_id}`} className="text-accent hover:underline">Hibalista →</Link></span>
       </p>
+      </div>
     );
   return (
     <p role="alert" className="flex items-start gap-2 text-[13px] text-negative">
