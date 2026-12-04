@@ -58,3 +58,14 @@ Kötöttségek:
 - Pozitív: valódi adaton is készül riport; minden kizárás visszakövethető a forrássorig; a riport őszintén megmondja, mekkora részen alapul.
 - Negatív / kockázat: a karantén torzíthat, ha a kizárt sorok nem véletlenszerűek (pl. egy vevő minden sora). Ezért a lefedettséget vevőnként is ki kell mutatni, és a küszöb mellett vevőnkénti figyelmeztetés kell, ha egy vevő nettó árbevételének 10%-a fölött kizárás van.
 - Mit kell ezért másképp csinálni: `cri.quality.rules.Rule` új `severity` mezővel; `core.load_log` tábla; a pipeline új állapottal; tesztek: a piszkos szimulátoradatból a kizárt sorok pontosan a `defects.json` karanténos hibái, a tiszta adat `core` rétege bájtra változatlan, blokkoló hiba továbbra is megállít. Megvalósítás: `docs/phase-2-plan.md` P2-03.
+
+## Megvalósítási megjegyzések (P2-03, 2026-12-04)
+
+Az ADR szövegétől eltérő vagy azt pontosító megoldások – Ádám és Fruzsina átnézésére:
+
+- **Nincs új `ready_with_exclusions` állapot.** A feltöltés állapota `ready`; a karantén az üzenetben („N sor karanténban (lefedettség X)”), a `quality.json` `coverage` kulcsában, a minőségi oldalon és a riportban látszik. Indok: az új állapot a felület kb. 12 pontját érintette volna funkciófagyasztás alatt.
+- **A mező neve `handling`, nem `severity`,** mert a `severity` már a hibakategória súlyát jelöli (`high` / `medium`). A szint a `cri.quality.quarantine.handling_of(tábla, szabály)` függvényből jön, nem a `Rule` osztályból: ma a tábla dönt (törzs/referencia → blokkoló, tételsor → karantén); figyelmeztetési szabály még nincs (`WARNING_RULES` üres).
+- **A `map_retailer_sku` is blokkoló**, mert referenciatábla (a sell-out hozzárendelése).
+- **Olvashatatlan összeg:** a küszöbnél az érték és a sorszám szerinti kizárási arány közül a nagyobb számít (az ismeretlen értékű sor nem tűnhet kisebbnek, mint a sorok aránya).
+- **Láncolt kizárás** a 3. pont szerint mindkét irányban: jóváírás → eredeti számlasor, számlasor → akció; a láncolt sor szabálya `REF_QUARANTINED`.
+- A ReportLab-alapú részletes melléklet még nem írja ki a lefedettséget (a prémium riport és a Pulse igen).

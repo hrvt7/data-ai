@@ -22,6 +22,10 @@ A 3 hetes *Net Revenue Check* diagnózis zárójelentése. A riport a Python-mot
 
 A **megállapítások** szabályok: mindegyik egy kulcs és a kiszámolt értékek (`cri.report.model.Finding`), a mondatot a `cri.report.texts` sablonja írja meg. AI nem fogalmaz és nem értékel bele. Szabályok: különbség a listaártól a nettó-nettóig; a legalacsonyabb (vagy negatív) fedezeti hányadú vevő; késve átvezetett áremelések; megtérült akciók; az árbevétel-híd legnagyobb tényezője.
 
+## Lefedettség (ADR 0021)
+
+Ha a feldolgozás karanténba tett sorokat, a prémium riport fedőlapja („· lefedettség X”) és módszertani oldala, valamint a Commercial Pulse módszertani része kimondja, hány sor és a nettó árbevétel hány százaléka került az elemzésbe, táblánként a kizárt sorok számával, és megnevezi a 10% feletti kizárású vevőket. Teljes adatnál a módszertan azt írja, hogy minden sor elemzésbe került. A számot a `cri.quality.quarantine.coverage` számolja a `core.load_log` alapján (`cri.report.coverage`). A részletes (ReportLab) melléklet még nem írja ki.
+
 ## Kerekítés
 
 A számítás kerekítés nélküli `Decimal`. A riport az összegeket egész euróra, az arányokat egy tizedesre kerekíti (félig felfelé), egy helyen (`texts.money`, `texts.pct`). Emiatt a táblázat sorainak összege néhány euróval eltérhet a kiírt végösszegtől; ezt a módszertani oldal is kimondja.

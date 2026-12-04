@@ -1,4 +1,4 @@
-# Munkaterület és feldolgozás (Phase 1, ADR 0011)
+# Munkaterület és feldolgozás (ADR 0011, 0021)
 
 A webalkalmazás és a motor közös munkaterülete a `workspace/` mappa. Ügyféladat van benne, ezért soha nem kerül gitbe.
 
@@ -27,8 +27,14 @@ Az Excelben valódi dátumként vagy számként tárolt cellákat a rendszer sab
 
 1. **Beolvasás** a sablon szerint. Hibás fájlnév, ismeretlen oszlop vagy hiányzó kötelező tábla esetén a feltöltés „hibás” állapotba kerül, érthető magyar üzenettel.
 2. **Nyers réteg:** minden érték szövegként, forrásfájllal, forrássorral és fájllenyomattal.
-3. **Adatminőség:** mind a 31 szabály lefut. A hibák kategóriánként (hiányzó érték, duplikáció, pénznem, hiányzó önköltség, hivatkozás, gyanús érték, időszak, formátum) és soronként, okkal együtt látszanak. **Semmi nem törlődik.**
-4. **Validált réteg csak hibamentes adatból:** ha van minőségi hiba, a feltöltés megáll „adatminőségi hiba” állapotban, és elemzés nem fut rajta. Ha nincs hiba, az adat a `core` rétegbe kerül (listaár, EUR-értékek, naptár), és „feldolgozva, elemezhető” lesz.
+3. **Adatminőség:** mind a 31 szabály lefut. A hibák kategóriánként (hiányzó érték, duplikáció, pénznem, hiányzó önköltség, hivatkozás, gyanús érték, időszak, formátum) és soronként, okkal együtt látszanak. **A nyers rétegből semmi nem törlődik.**
+4. **Validált réteg karanténnal (ADR 0021):** minden hiba kap kezelési szintet (`handling` a `quality.json`-ban):
+   - **blokkoló** – bármilyen hiba a törzs- és referenciatáblákban (`dim_product`, `dim_customer`, `dim_price_list`, `dim_fx_rate`, `fact_cogs`, `map_retailer_sku`). A feltöltés „adatminőségi hiba” állapotban megáll, elemzés nem fut.
+   - **karantén** – hiba egy tételsoron (`fact_sell_in`, `fact_promo`, `fact_off_invoice`, `fact_sell_out`). A sor nem kerül a `core`-ba; a kizárás a `core.load_log` táblába kerül (tábla, forrásfájl, forrássor, szabály, ok). A `raw` réteg érintetlen. Duplikátumnál **minden** példány kimarad, nem választunk.
+   - **Láncolt kizárás** (`REF_QUARANTINED`): a karanténba került számlasorra hivatkozó jóváírás, illetve a karanténba került akcióra hivatkozó számlasor (és annak jóváírásai) is kimarad.
+   - **Küszöb:** ha a kizárt számlasorok nettó árbevétele (abszolút érték, EUR a `dim_fx_rate` havi árfolyamával) meghaladja a teljes **5%-át** (`MAX_QUARANTINE_SHARE`), a feltöltés „túl sok hibás sor” üzenettel megáll. Ha egy kizárt sor összege nem olvasható, az érték szerinti és a sorszám szerinti arány közül a nagyobb számít.
+   - **Vevőnkénti figyelmeztetés:** ha egy vevő nettó árbevételének 10%-a fölött van kizárás (`CUSTOMER_WARNING_SHARE`), a napló és a minőségi oldal megnevezi.
+   - Különben az adat a `core` rétegbe kerül (listaár, EUR-értékek, naptár), és „feldolgozva, elemezhető” lesz; az üzenet kimondja a karanténsorok számát és a lefedettséget (pl. „39 sor karanténban (lefedettség 99,8%)”). A lefedettséget a `quality.json` `coverage` kulcsa, a minőségi oldal, a hibalista és a riport fedőlapja, módszertani része is mutatja.
 
 Minden lépés bekerül a feldolgozási naplóba. Ügyfelenként egyszerre egy feldolgozás futhat.
 

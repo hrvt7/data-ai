@@ -19,7 +19,7 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 | --- | --- | --- | --- |
 | P2-01 | Rendrakás: CLAUDE.md, README, ADR-index, egy feladatlista | Claude Code, Ádám jóváhagy | **kész** (Ádám jóváhagyta, 2026-12-04) |
 | P2-02 | Döntés: súlyossági szintek és karantén (ADR 0021) | Ádám, Fruzsina | **elfogadva** (Ádám); Fruzsina besorolás-átnézése hátravan |
-| P2-03 | Karantén megvalósítása, lefedettség a riportban | Claude Code | folyamatban |
+| P2-03 | Karantén megvalósítása, lefedettség a riportban | Claude Code | **kész** (2026-12-04; eltérések: ADR 0021 megvalósítási megjegyzései) |
 | P2-04 | Kézzel ellenőrzött várt eredmény a riport fő számaihoz | Claude Code + Fruzsina | – |
 | P2-05 | Hiányos bemenet: riport COGS vagy off-invoice nélkül is | Claude Code | – |
 | P2-06 | Adatkérő csomag (DE, HU), NDA- és AVV-sablon | Fruzsina + Claude Code | – |
@@ -27,6 +27,7 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 | P2-08 | Lehetőség-becslés megerősítése | Claude Code, Fruzsina módszertan | – |
 | P2-09 | Akcióértékelés: utóakciós visszaesés, sell-out ha van | Claude Code, Fruzsina módszertan | – |
 | P2-10 | `gold_run`: teljes visszakövethetőség | Claude Code | – |
+| P2-11 | Üzemeltetés Hetzner-szerveren: döntés (ADR 0022) | Ádám, Claude Code javaslat | – |
 
 **A repón kívüli, párhuzamos kereskedelmi teendők** (nem Claude Code-feladat, de a Phase 2 sikere ezen múlik): árazás és ajánlatsablon; 2–3 design partner kiválasztása (Fruzsina korábbi munkáltatóinak ügyfelei kizárva); demóforgatókönyv a szintetikus Alpenkorn-riporttal.
 
@@ -102,3 +103,9 @@ Ugyanazok, mint eddig (CLAUDE.md 8. pont): egyszerre egy feladat, sorrendben; te
 
 - **Mit:** a `phase-1-plan.md` P1-03 leírása szerint: `gold_run` tábla, minden gold eredmény `run_id`-t hordoz, a riport láblécében is szerepel.
 - **Kész:** azonos bemenet és kód → azonos tartalmi lenyomat; bármely bemenet változása új `run_id`-t ad (teszt).
+
+## P2-11 – Üzemeltetés Hetzner-szerveren (döntés)
+
+- **Mit:** ADR 0022 javaslat: a motor, az API, a felület és a Metabase egy Hetzner-szerveren (EU, német adatközpont), ügyfélenként elkülönített munkaterülettel. Tárgyalja: bejelentkezés (ma nincs), HTTPS és nyilvános hálózat (a CLAUDE.md szerint csak ADR-rel), titkok kezelése (`ANTHROPIC_API_KEY`), titkosítás nyugalmi állapotban, mentés és visszaállítás, naplózás, adatfeldolgozási szerződés (AVV/DPA) – a P2-06-tal összhangban.
+- **Miért:** a design partnerek valódi adatát nem lehet egy fejlesztői gépen tartani; az EU-s (német) adattárolás eladási érv a DACH-piacon.
+- **Kész:** Ádám elfogadta az ADR-t. A megvalósítás (szerver, bejelentkezés, telepítés) külön feladat(ok), csak az elfogadás után; a funkciófagyasztás alól Ádám kifejezett kérése mentesít.
