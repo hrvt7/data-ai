@@ -14,8 +14,8 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
           <ComposedChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
             <defs>
               <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity={0.28} />
-                <stop offset="100%" stopColor="#10b981" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="#ffcf33" stopOpacity={0.5} />
+                <stop offset="100%" stopColor="#ffcf33" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="2 4" />
@@ -63,7 +63,7 @@ export function TrendChart({ data, height = 260 }: { data: MonthPoint[]; height?
               type="monotone"
               dataKey="net_invoice_eur"
               name={t.measures.net_invoice_eur}
-              stroke="var(--color-lime)"
+              stroke="var(--color-lime-deep)"
               strokeWidth={2}
               fill="url(#trendFill)"
               fillOpacity={1}

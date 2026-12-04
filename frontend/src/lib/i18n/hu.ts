@@ -11,6 +11,7 @@ export const hu = {
     groupAnalysis: "Elemzés",
     groupData: "Adat",
     groupSystem: "Rendszer",
+    clients: "Ügyfelek",
     dashboard: "Áttekintés",
     customers: "Vevők",
     products: "Termékek",

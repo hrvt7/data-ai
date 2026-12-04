@@ -9,7 +9,7 @@ import { MappingEditor } from "@/components/import/MappingEditor";
 import { type Phase, ProcessingTile } from "@/components/import/ProcessingTile";
 import { Select } from "@/components/ui/Select";
 import { getEngineClient } from "@/lib/api";
-import { EngineError } from "@/lib/api/http";
+import { EngineError, selectUpload } from "@/lib/api/http";
 import { hasBlockingIssues, mappingIssues } from "@/lib/mapping";
 import type { Client, InspectResult, MappingSpec, UploadDetail } from "@/types/cri";
 
@@ -142,6 +142,7 @@ export function ProcessPanel({
         api.process(upload.upload_id),
         new Promise((resolve) => setTimeout(resolve, MIN_PROCESS_MS)),
       ]);
+      if (processed.status === "ready") selectUpload(processed.upload_id);
       setStep({ kind: "done", upload: processed });
       router.refresh();
     } catch (e) {
