@@ -31,3 +31,20 @@ A CLAUDE.md 5. pontja szerint a termékbeli AI szerepe az eredmények értelmez�
 - Negatív: hívásonként költség (nagyságrendileg néhány tíz cent) és hálózati függés; kulcs nélkül az API 503-at ad, a riport AI-szöveg nélkül készül el.
 - A számellenőrzés csak számokat ellenőriz, állításokat nem: az értelmezés helyességét Fruzsina hagyja jóvá.
 - Teendő: Ádám frissíti a CLAUDE.md-t (a Claude API-hívás engedélyezett ebben a modulban).
+
+## Kiegészítés (2026-12-04): szakmai magyarázatok
+
+Ádám kérésére az AI-értelmezés részletesebb és szakmaibb lett:
+
+- Oldalanként új `explanations` szöveg (4–6 mondat): mit mér az ábra, milyen kereskedelmi mechanizmus okozza a mintát, mit jelent a fedezetre, és mit kell az ügyfél saját adataiban ellenőrizni. Ez csak a webes felületen látszik, a PDF-be nem kerül (a riport elrendezése változatlan).
+- Megállapításonként új `why` rész: a valószínű ok, értelmezésként megfogalmazva, a kizárandó alternatív magyarázattal.
+- Az új szövegrészekre ugyanaz a számellenőrzés vonatkozik (tervezetnél és mentésnél is); a hibás rész kiesik, illetve a mentés elutasításra kerül.
+- A korábban mentett tervezetek érvényesek maradnak (a két új rész opcionális).
+
+## Kiegészítés (2026-12-04): nevek kitakarása az AI-hívás előtt
+
+Az AI-értelmezéshez a riport számai az Anthropic API-ra mennek, amely az EU-n kívül is feldolgozhat adatot. Ezért:
+
+- A vevő- és terméknevek alapértelmezésben **kódként** (`N001`, `N002`, …) hagyják el a gépet; a válaszban a motor helyben írja vissza a valódi neveket (`cri.ai.interpret.mask_names`, `unmask`). Kikapcsolás: `CRI_AI_MASK_NAMES=0`.
+- Az ügyfél (a gyártó) neve nem része a küldött adatnak.
+- A számok (árbevétel, fedezet, kedvezmények) továbbra is elmennek: ezek nélkül nincs értelmezés. **Az ügyfélszerződésbe ezért adatfeldolgozói pont kell** (az AI-szolgáltató megnevezésével), vagy az ügyfélnél az AI-értelmezést nem használjuk; a riport enélkül is teljes (szabályalapú címekkel).

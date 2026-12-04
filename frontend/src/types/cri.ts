@@ -387,7 +387,9 @@ export type ReportLang = "de" | "hu";
 export interface InterpretationContent {
   titles: Record<string, string>;
   notes: Record<string, string>;
-  findings: { title: string; finding: string; action: string }[];
+  /** Longer professional explanation per page (web only, not printed). */
+  explanations?: Record<string, string>;
+  findings: { title: string; finding: string; why?: string; action: string }[];
 }
 
 /** A stored AI interpretation of one upload and language. */

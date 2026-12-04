@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 
 import { FindingsTable, severityTone } from "@/components/quality/FindingsTable";
 import { StatusText } from "@/components/ui/StatusText";
+import { FindingsCsvButton } from "@/components/quality/FindingsCsvButton";
 import { MetricStrip } from "@/components/ui/Metrics";
 import { WorkflowSteps } from "@/components/ui/WorkflowSteps";
 import { PageBody, PageHeader } from "@/components/ui/PageHeader";
@@ -60,13 +61,18 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
           {engineUrl && <> <a href={`${engineUrl.replace(/\/+$/, "")}/api/uploads/${encodeURIComponent(report.upload_id)}/quality.md`} download className="text-accent hover:underline">Hibalista letöltése (Markdown)</a></>}</>} />
       <PageBody>
         {report.status === "quality_failed" && (
-          <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div className="flex items-start gap-3">
-              <ShieldAlert size={20} className="mt-0.5 shrink-0 text-warning" aria-hidden />
-              <p className="text-[14px] text-ink-2"><strong className="font-semibold text-ink">Ez a feltöltés nem került elemzésre.</strong>{" "}
-                Javítsd az alábbi {integer(causes.length)} hibaokot a forrásfájlban, majd töltsd fel újra.</p>
+          <div className="tile tile-ink flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="flex items-center gap-2 text-[12.5px] font-medium text-white/70"><ShieldAlert size={15} aria-hidden className="text-lime" /> Ez a feltöltés nem került elemzésre</p>
+              <p className="display mt-3 text-[28px] leading-[1.08] font-bold tracking-[-0.03em] text-white sm:text-[36px]">
+                <span className="text-lime">{integer(report.invalid_rows)}</span> hibás sor, {integer(causes.length)} javítandó ok.
+              </p>
+              <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-white/70">Egy ok javítása a forrásfájlban az összes érintett sort rendbe teszi. Javítás után töltsd fel újra a fájlokat.</p>
             </div>
-            <Link href="/import" className="pill h-11 shrink-0 justify-center bg-ink font-medium text-white hover:bg-ink-2">Javított fájl feltöltése</Link>
+            <div className="flex flex-wrap gap-2">
+              <FindingsCsvButton findings={report.findings} uploadId={report.upload_id} />
+              <Link href="/import" className="pill h-11 shrink-0 justify-center bg-lime font-semibold text-ink hover:bg-[#ffdb5c]">Javított fájl feltöltése</Link>
+            </div>
           </div>
         )}
         <MetricStrip
@@ -76,8 +82,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
               detail: `${percent(report.total_rows ? report.invalid_rows / report.total_rows : 0)} az összesből` },
             { label: "Hibaok", value: integer(causes.length), tone: causes.length ? "default" : "positive",
               detail: `${integer(report.finding_count)} megállapítás mögött` },
-            { label: "Állapot", value: <span className="text-[18px] font-normal tracking-[-0.02em] sm:text-[22px]">{t.status[report.status]}</span>,
-              detail: report.status === "quality_failed" ? "nem került elemzésre" : undefined },
+            { label: "Hibátlan tábla", value: `${integer(tables.filter(([name]) => !perTable.get(name)).length)} / ${integer(tables.length)}`, detail: "tábla hiba nélkül" },
           ]}
         />
         {causes.length > 0 && (
@@ -91,7 +96,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
                       <StatusText tone={severityTone[c.first.severity]}>{t.severity[c.first.severity]}</StatusText>
                     </p>
                     <p className="mt-1 text-[13px] text-ink-2">{c.first.reason}</p>
-                    <p className="mt-1 text-[12px] text-ink-2"><code>{c.first.source_file}</code>, sor: <span className="num">{c.rows.slice(0, 6).join(", ")}{c.rows.length > 6 ? ", …" : ""}</span></p>
+                    <p className="mt-1 text-[12px] text-ink-2"><code>{c.first.source_file}</code>, sor: <span className="num">{c.rows.slice(0, 12).join(", ")}{c.rows.length > 12 ? ` és még ${c.rows.length - 12}` : ""}</span></p>
                   </div>
                   <span className="num whitespace-nowrap text-[14px] font-semibold text-ink">{integer(c.rows.length)} sor</span>
                 </li>
@@ -106,7 +111,6 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
                 <li key={c.id} className="grid grid-cols-[1fr_6rem_2.5rem] items-center gap-3 border-b border-line py-2.5">
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-[13px] text-ink">{c.label} <StatusText tone={severityTone[c.severity]}>{t.severity[c.severity]}</StatusText></p>
-                    <p className="hidden break-all text-[11.5px] text-ink-2 sm:block">{c.rules.join(", ")}</p>
                   </div>
                   <ShareBar value={c.count} max={maxCount} />
                   <span className={`num text-right text-[13px] ${c.count ? "text-ink" : "text-faint"}`}>{c.count}</span>
@@ -130,7 +134,7 @@ export default async function QualityPage({ searchParams }: PageProps<"/quality"
                   <tr key={name} className="border-b border-line">
                     <td className="py-2"><code>{name}</code></td>
                     <td className="num py-2 text-right text-ink-2">{integer(rows)}</td>
-                    <td className={`num py-2 text-right ${perTable.get(name) ? "font-medium text-ink" : "text-ink-2"}`}>{perTable.get(name) ?? 0}</td>
+                    <td className={`num py-2 text-right ${perTable.get(name) ? "font-semibold text-negative" : "text-faint"}`}>{perTable.get(name) ?? 0}</td>
                   </tr>
                 ))}
               </tbody>

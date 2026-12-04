@@ -9,7 +9,7 @@
  * coal ink. Mona Sans 700 with tight tracking for headings and numerals (24 px and
  * up), Inter for everything else. Colour is rationed:
  *   ink = neutral emphasis and the primary action (filled pill),
- *   emerald ("lime" token) = kept / current, as a mark or a highlight on dark,
+ *   warm yellow ("lime" token) = kept / current: a tile, a mark, a highlight on dark,
  *   orange ("rust" token, smolder) = leakage marks and the one promoted link,
  *   violet = AI-written text only, red = loss only, amber = warning.
  */
@@ -19,8 +19,8 @@
   --font-serif: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  --color-canvas: #f7f3eb;
-  --color-paper: #fafafa;
+  --color-canvas: #ebe5d9;
+  --color-paper: #f6f3ec;
   --color-panel: #ffffff;
   --color-ink: #1c1a17;
   --color-ink-2: #5a5957;
@@ -33,7 +33,8 @@
   --color-accent-2: #ff6020;
   --color-accent-soft: #fff0e8;
   --color-accent-ink: #7c2d12;
-  --color-lime: #10b981;
+  --color-lime: #ffcf33;
+  --color-lime-deep: #d99a00;
   --color-rust: #ff6020;
   --color-violet: #5b54e6;
   --color-violet-2: #731fff;
@@ -42,7 +43,7 @@
   --color-positive: #05933b;
   --color-negative: #c8321e;
   --color-negative-soft: #fdebe7;
-  --color-warning: #a8650a;
+  --color-warning: #8a5300;
   --color-warning-soft: #fbf1dc;
 
   --radius-xs: 6px;
@@ -79,10 +80,10 @@
     color: #ffffff;
   }
 
+  /* Display face only on page titles and text of 24 px and up (class .display). */
   h1,
-  h2 {
+  .display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
   }
 
 
@@ -144,10 +145,11 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
   }
-  /* Kept / current: a light metric cell. */
+  /* Kept / current: the warm yellow tile, ink text. */
   .tile-lime {
-    background: var(--color-panel);
+    background: linear-gradient(160deg, #ffe07a 0%, var(--color-lime) 70%);
     color: var(--color-ink);
+    box-shadow: none;
   }
   /* The one dark surface per screen. */
   .tile-ink {
@@ -285,17 +287,65 @@
 }
 @keyframes wf-pulse {
   50% {
-    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.3);
+    box-shadow: 0 0 0 4px rgb(255 207 51 / 0.3);
   }
 }
 
 /* Mona Sans: plain lining figures (its tabular set has a slashed zero). Unlayered on purpose. */
 h1,
-h2,
+.display,
 h1 .num,
-h2 .num,
+.display .num,
 .display-num,
 .display-num .num {
   font-feature-settings: normal;
   font-variant-numeric: lining-nums;
+}
+
+/* Client folders: a tab above a body; the open one is the dark surface. */
+.folder {
+  position: relative;
+  display: block;
+  padding-top: 12px;
+  --folder: var(--color-panel);
+  --folder-ink: var(--color-ink);
+  --folder-sub: var(--color-ink-2);
+  color: var(--folder-ink);
+  filter: drop-shadow(0 0 0.5px rgb(95 99 106 / 0.5)) drop-shadow(0 1px 1px rgb(43 43 48 / 0.08));
+}
+.folder:hover {
+  box-shadow: none;
+}
+.folder-active {
+  --folder: var(--color-ink);
+  --folder-ink: #ffffff;
+  --folder-sub: rgb(255 255 255 / 0.68);
+}
+.folder-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 24px;
+  background: var(--folder);
+  border-radius: 10px 14px 0 0;
+  clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%);
+}
+.folder-active .folder-tab::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 6px;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-lime);
+}
+.folder-body {
+  position: relative;
+  background: var(--folder);
+  border-radius: 0 10px 10px 10px;
+}
+.folder-sub {
+  color: var(--folder-sub);
 }

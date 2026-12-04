@@ -12,7 +12,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from cri.ai.check import check_content
+from cri.ai.check import FINDING_PARTS, check_content
 from cri.ai.interpret import Interpretation
 
 __all__ = ["InterpretationRejected", "approve", "facts_digest", "load", "save_draft"]
@@ -89,8 +89,13 @@ def approve(
         "notes": {
             k: str(v).strip() for k, v in (content.get("notes") or {}).items() if str(v).strip()
         },
+        "explanations": {
+            k: str(v).strip()
+            for k, v in (content.get("explanations") or {}).items()
+            if str(v).strip()
+        },
         "findings": [
-            {k: str(f.get(k, "")).strip() for k in ("title", "finding", "action")}
+            {k: str(f.get(k, "")).strip() for k in FINDING_PARTS}
             for f in (content.get("findings") or [])
             if str(f.get("title", "")).strip()
         ],

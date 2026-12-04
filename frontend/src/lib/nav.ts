@@ -1,5 +1,6 @@
 import {
   FileText,
+  FolderClosed,
   LayoutGrid,
   Layers3,
   Package,
@@ -27,6 +28,7 @@ export const NAV: NavGroup[] = [
   {
     label: t.nav.groupAnalysis,
     items: [
+      { href: "/clients", label: t.nav.clients, icon: FolderClosed },
       { href: "/", label: t.nav.dashboard, icon: LayoutGrid },
       { href: "/customers", label: t.nav.customers, icon: Users },
       { href: "/products", label: t.nav.products, icon: Package },

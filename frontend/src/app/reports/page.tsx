@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: "Riportok" };
 
 const REPORTS = [
   { name: "Power BI", desc: "A kiszámolt táblák Power BI-ban is megnyithatók: a meglévő riportok mellé, saját vizualizációval, ugyanazokkal a számokkal.",
-    status: "planned" as const, needs: "Fejlesztés alatt" },
+    status: "planned" as const, needs: "" },
   { name: "Önkiszolgáló elemzés (Metabase)", desc: "Saját kérdések és diagramok a kiszámolt táblákon, böngészőben, Macen is. Minden hibátlan feltöltés után frissül.",
-    status: "available" as const, needs: "Helyi gépen: localhost:3001, indítás: tools/metabase/start.sh" },
+    status: "available" as const, needs: "A telepített rendszer mellett fut, külön ablakban" },
   { name: "Adatminőségi hibalista", desc: "Feltöltésenként, forrásfájllal és sorszámmal, az ügyfél IT-csapatának.",
     status: "available" as const, needs: "Az Adatminőség oldalon", href: "/quality" },
   { name: "Táblázatos exportok", desc: "Minden elemzés táblája CSV-ben.",
@@ -38,7 +38,7 @@ export default function ReportsPage() {
                 <div>
                   <p className="text-[14px] font-medium text-ink">{r.href ? <Link href={r.href} className="hover:text-accent">{r.name}</Link> : r.name}</p>
                   <p className="mt-0.5 text-[13px] text-ink-2">{r.desc}</p>
-                  <p className="mt-1 text-[12.5px] text-ink-2">{r.needs}</p>
+                  {r.needs && <p className="mt-1 text-[12.5px] text-ink-2">{r.needs}</p>}
                 </div>
                 <div className="justify-self-start sm:justify-self-end">
                   {r.status === "available" ? <StatusText tone="positive">Elérhető</StatusText> : <StatusText tone="warning">Fejlesztés alatt</StatusText>}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Layers3, LayoutGrid, Menu, Upload, Users, X } from "lucide-react";
+import { FileText, Layers3, LayoutGrid, Menu, Upload, X, Settings2, FolderClosed } from "lucide-react";
 import { useState } from "react";
 
 import { t } from "@/lib/i18n";
@@ -25,19 +25,22 @@ function Brand() {
   );
 }
 
-function SourceChip({ mode }: { mode: SourceMode }) {
+/** Whose data is on screen. Links to the client folders, where another audit can be opened. */
+function SourceChip({ mode, client }: { mode: SourceMode; client: string | null }) {
   return (
-    <span className="pill h-8 border border-line-strong bg-panel/70 px-3 text-[12px] text-ink-2">
-      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${mode === "demo" ? "bg-warning" : "bg-positive"}`} />
-      {mode === "demo" ? "Mintaadat" : "Élő adat"}
-    </span>
+    <Link href="/clients" title="Ügyfelek és auditok"
+      className="pill h-9 max-w-[11rem] border border-line-strong bg-panel px-3 text-[12.5px] text-ink hover:border-ink sm:max-w-[16rem]">
+      <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${mode === "demo" ? "bg-warning" : client ? "bg-positive" : "bg-faint"}`} />
+      <span className="truncate font-medium">{client ?? "Nincs megnyitott audit"}</span>
+      {mode === "demo" && <span className="shrink-0 text-ink-2">· minta</span>}
+    </Link>
   );
 }
 
 /** Primary navigation: a segmented track; the current page is the white chip (black is kept for the import action). */
 function TopNav() {
   const pathname = usePathname();
-  const items = NAV.flatMap((g) => g.items).filter((i) => i.href !== "/import");
+  const items = NAV.flatMap((g) => g.items).filter((i) => i.href !== "/import" && i.href !== "/settings");
   return (
     <nav aria-label="Fő navigáció" className="min-w-0 overflow-x-auto">
       <ul className="flex items-center gap-1 rounded-full bg-[#efede8] p-1">
@@ -96,8 +99,8 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
 function BottomNav() {
   const pathname = usePathname();
   const tabs = [
+    { href: "/clients", label: t.nav.clients, icon: FolderClosed },
     { href: "/", label: t.nav.dashboard, icon: LayoutGrid },
-    { href: "/customers", label: t.nav.customers, icon: Users },
     { href: "/analysis", label: t.nav.analysis, icon: Layers3 },
     { href: "/reports", label: t.nav.reports, icon: FileText },
   ];
@@ -128,7 +131,7 @@ function BottomNav() {
 }
 
 /** Application header: brand, page pills, data source and the import action. */
-export function Sidebar({ mode }: { mode: SourceMode }) {
+export function Sidebar({ mode, client = null }: { mode: SourceMode; client?: string | null }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -138,7 +141,11 @@ export function Sidebar({ mode }: { mode: SourceMode }) {
           <TopNav />
         </div>
         <div className="flex items-center gap-2">
-          <SourceChip mode={mode} />
+          <SourceChip mode={mode} client={client} />
+          <Link href="/settings" aria-label={t.nav.settings} title={t.nav.settings}
+            className="hidden h-9 w-9 place-items-center rounded-full border border-line-strong bg-panel text-ink-2 hover:border-ink hover:text-ink lg:grid">
+            <Settings2 aria-hidden size={15} strokeWidth={1.7} />
+          </Link>
           <Link href="/import" className="pill hidden h-9 bg-ink text-white hover:bg-ink/85 sm:inline-flex">
             <Upload aria-hidden size={15} strokeWidth={1.8} className="text-lime" />
             {t.nav.import}

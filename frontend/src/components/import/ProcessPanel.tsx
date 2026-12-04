@@ -9,7 +9,7 @@ import { MappingEditor } from "@/components/import/MappingEditor";
 import { type Phase, ProcessingTile } from "@/components/import/ProcessingTile";
 import { Select } from "@/components/ui/Select";
 import { getEngineClient } from "@/lib/api";
-import { EngineError } from "@/lib/api/http";
+import { EngineError, selectUpload } from "@/lib/api/http";
 import { hasBlockingIssues, mappingIssues } from "@/lib/mapping";
 import type { Client, InspectResult, MappingSpec, UploadDetail } from "@/types/cri";
 
@@ -105,11 +105,11 @@ export function ProcessPanel({
           <div className="text-[13px]">
             <p className="font-medium text-ink">A feldolgozás most nem érhető el</p>
             <p className="text-muted">
-              A fájlok formáját ellenőrizzük; a feldolgozás a motor csatlakoztatása után indítható.
+              Bemutató nézet: a feldolgozás a telepített rendszerben indítható.
             </p>
           </div>
         </div>
-        <button type="button" disabled title="Az elemzőmotor nincs csatlakoztatva"
+        <button type="button" disabled title="Bemutató nézetben nem indítható"
           className="shrink-0 cursor-not-allowed rounded-full border border-line-strong bg-canvas px-3 py-1.5 text-[13px] text-faint">
           Feldolgozás indítása
         </button>
@@ -142,6 +142,7 @@ export function ProcessPanel({
         api.process(upload.upload_id),
         new Promise((resolve) => setTimeout(resolve, MIN_PROCESS_MS)),
       ]);
+      if (processed.status === "ready") selectUpload(processed.upload_id);
       setStep({ kind: "done", upload: processed });
       router.refresh();
     } catch (e) {

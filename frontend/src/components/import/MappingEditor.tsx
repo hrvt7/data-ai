@@ -47,7 +47,7 @@ export function MappingEditor({
               <ChevronDown size={15} className="text-muted transition-transform group-open:rotate-180" aria-hidden />
               <span className="text-[13.5px] font-medium text-ink">{TABLE_LABELS[table] ?? table}</span>
               <code className="text-[11.5px] text-muted">{table}</code>
-              {target.required ? <Badge tone="accent">kötelező</Badge> : <Badge>opcionális</Badge>}
+              {target.required ? <span className="rounded-[6px] bg-paper px-2 py-0.5 text-[11.5px] font-semibold text-ink">kötelező</span> : <span className="rounded-[6px] bg-paper px-2 py-0.5 text-[11.5px] text-ink-2">opcionális</span>}
               <span className="ml-auto flex items-center gap-2 text-[12px] text-muted">
                 {source ? `${source.source_id} · ${mapped}/${target.columns.length} mező` : "nincs forrás"}
                 {own.some((i) => i.level === "error") ? <Badge tone="negative">hiba</Badge> : own.length ? <Badge tone="warning">figyelem</Badge> : entry ? <Badge tone="positive">rendben</Badge> : null}
